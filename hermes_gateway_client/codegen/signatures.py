@@ -70,7 +70,6 @@ class Method:
     name: str
     function: str
     fields: list[Parameter]
-    params: list[str]
     results: list[str]
     overloads: list[Signature]
     summary: str
@@ -118,7 +117,6 @@ def method_signature(
         name,
         function,
         sorted(merged, key=lambda f: not f.required),
-        list(dict.fromkeys(op.params for op in variants)),
         results,
         overloads,
         variants[0].summary,

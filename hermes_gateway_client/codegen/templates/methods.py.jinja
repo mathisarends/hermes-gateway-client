@@ -16,21 +16,11 @@ async def {{ rpc.function }}(
 {% if rpc.summary %}
         {{ rpc.summary | docstring | indent(8) }}
 {% endif %}
-{% if rpc.params | length == 1 %}
-{% set model = rpc.params[0] %}
-{% else %}
-        params_type = self._executor.params_type({{ command }}.{{ rpc.function.upper() }})
-{% set model = "params_type" %}
-{% endif %}
-        params = {{ model }}{% if rpc.fields %}.from_fields{% endif %}(
+        rpc_reply = await self._executor.call(
+            {{ command }}.{{ rpc.function.upper() }}, {{ rpc.timeout_name }},
 {% for field in rpc.fields %}
             {{ field.name }}={{ field.name }},
 {% endfor %}
-        )
-        rpc_reply = await self._executor.execute(
-            method={{ command }}.{{ rpc.function.upper() }},
-            params=params,
-            timeout={{ rpc.timeout_name }},
         )
         return decode_result({% if rpc.results | length == 1 %}{{ rpc.results[0] }}{% else %}({{ rpc.results | join(", ") }}){% endif %}, rpc_reply)
 {% endmacro %}

@@ -6,6 +6,7 @@ from typing import Any, TypeVar, overload
 
 from pydantic import BaseModel, ValidationError
 
+from ._compat import MISSING
 from ._model import RequestParams
 from .errors import GatewayProtocolError, GatewayRPCError
 
@@ -44,6 +45,15 @@ class RpcExecutor:
         """Resolve the request model for a method with dialect-specific fields."""
         params, _ = self._models_for(method)
         return params
+
+    async def call(self, method: str, timeout: float, /, **fields: Any) -> RpcReply:
+        """Validate the supplied fields against the negotiated request schema."""
+        model = self.params_type(method)
+        supplied = {key: value for key, value in fields.items() if value is not MISSING}
+        params = model.model_validate(
+            supplied, extra="forbid", strict=True, by_name=True
+        )
+        return await self.execute(method=method, params=params, timeout=timeout)
 
     async def execute(
         self, *, method: str, params: RequestParams, timeout: float

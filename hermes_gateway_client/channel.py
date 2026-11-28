@@ -1,7 +1,5 @@
 """Bidirectional JSON-RPC. The reader never executes an application callback inline."""
 
-from __future__ import annotations
-
 import asyncio
 import itertools
 import json

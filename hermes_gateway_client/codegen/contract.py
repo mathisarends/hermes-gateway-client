@@ -1,7 +1,5 @@
 """Read the OpenRPC method tables and prepare JSON Schema for model generation."""
 
-from __future__ import annotations
-
 import json
 import keyword
 import re

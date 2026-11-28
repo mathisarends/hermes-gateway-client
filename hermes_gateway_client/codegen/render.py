@@ -65,8 +65,6 @@ def render_sources(
     def model_imports(group: list[Method]) -> list[str]:
         deps = {name for rpc in group for name in rpc.results}
         for rpc in group:
-            if len(rpc.params) == 1:
-                deps.add(rpc.params[0])
             for field in rpc.fields:
                 deps.update(field.dependencies & locations.keys())
         return sorted(deps)
@@ -90,9 +88,9 @@ def render_sources(
             imports[package].append(model)
         cls = namespaces[module]
         files[f"domains/{module}/__init__.py"] = (
-            f'"""{name} gateway namespace."""\nfrom .api import {cls} as {cls}'
+            f'"""{name} gateway namespace."""\nfrom .methods import {cls} as {cls}'
         )
-        files[f"domains/{module}/api.py"] = domain.render(
+        files[f"domains/{module}/methods.py"] = domain.render(
             methods=group,
             imports=imports,
             class_name=cls,
