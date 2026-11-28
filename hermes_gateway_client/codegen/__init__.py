@@ -1,4 +1,4 @@
-"""Generate the typed API from an immutable Hermes OpenRPC revision."""
+﻿"""Generate the typed API from an immutable Hermes OpenRPC revision."""
 from __future__ import annotations
 
 import argparse
@@ -35,21 +35,26 @@ def facade(methods: dict, canonical: dict) -> str:
         params, results = (list(dict.fromkeys(column)) for column in zip(*variants))
         p = " | ".join("m." + model for model in params)
         r = " | ".join("m." + model for model in results)
-        body = [
+        body = []
+        if len(params) > 1 and len(results) > 1:
+            for param, result in variants:
+                body.extend(["    @overload",
+                             f"    async def {identifier(leaf or name)}(self, params: m.{param}, *, timeout: float = 30) -> m.{result}: ..."])
+        body.extend([
             f"    async def {identifier(leaf or name)}(self, params: {p}, *, timeout: float = 30) -> {r}:",
             f"        return cast({r}, await self._invoke({name!r}, params, timeout))",
-        ]
+        ])
         groups[namespace if dot else ""].append("\n".join(body))
 
     source = ["from __future__ import annotations", "from collections.abc import Awaitable, Callable",
-              "from typing import cast", "from pydantic import BaseModel", "from . import models as m",
+              "from typing import cast, overload", "from pydantic import BaseModel", "from . import models as m",
               "\nInvoke = Callable[[str, BaseModel, float], Awaitable[BaseModel]]",
               "\nclass _Namespace:\n    def __init__(self, invoke: Invoke) -> None:\n        self._invoke = invoke"]
     root = groups.pop("", [])
     for group, functions in groups.items():
         source.append(f"\nclass {title(group)}API(_Namespace):")
         source.extend("\n" + f for f in functions)
-    source.append("\nclass GatewayAPI(_Namespace):\n    def __init__(self, invoke: Invoke) -> None:\n        super().__init__(invoke)")
+    source.append("\nclass GatewayFacade(_Namespace):\n    def __init__(self, invoke: Invoke) -> None:\n        super().__init__(invoke)")
     source.extend(f"        self.{identifier(g)} = {title(g)}API(invoke)" for g in groups)
     source.extend("\n" + f for f in root)
     return "\n".join(source)
@@ -114,7 +119,8 @@ def generate(raw: bytes, version: str, out: Path) -> None:
                         "--input-file-type", "jsonschema", "--output", str(model_path),
                         "--output-model-type", "pydantic_v2.BaseModel", "--use-annotated",
                         "--enum-field-as-literal", "all", "--keep-enum-literal-aliases",
-                        "--target-python-version", "3.11", "--disable-timestamp"], check=True)
+                        "--keep-field-defaults-off-branch-roots", "--strict-nullable",
+                        "--formatters", "black", "isort", "--target-python-version", "3.11", "--disable-timestamp"], check=True)
         models = model_path.read_text(encoding="utf-8")
     emitted = set(re.findall(r"^class (\w+)\(", models, re.M))
 
@@ -158,3 +164,4 @@ def main() -> None:
         with urlopen(url, timeout=30) as response:
             raw = response.read()
     generate(raw, args.version, args.output)
+

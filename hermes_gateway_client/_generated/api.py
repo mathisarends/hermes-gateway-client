@@ -2,7 +2,7 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 from collections.abc import Awaitable, Callable
-from typing import cast
+from typing import cast, overload
 from pydantic import BaseModel
 from . import models as m
 
@@ -30,6 +30,10 @@ class ApprovalAPI(_Namespace):
     async def received(self, params: m.ApprovalReceivedParams, *, timeout: float = 30) -> m.ApprovalReceivedResult:
         return cast(m.ApprovalReceivedResult, await self._invoke('approval.received', params, timeout))
 
+    @overload
+    async def respond(self, params: m.ApprovalRespondParams, *, timeout: float = 30) -> m.ApprovalRespondResult: ...
+    @overload
+    async def respond(self, params: m.CanonicalApprovalParams, *, timeout: float = 30) -> m.PromptResponseResult: ...
     async def respond(self, params: m.ApprovalRespondParams | m.CanonicalApprovalParams, *, timeout: float = 30) -> m.ApprovalRespondResult | m.PromptResponseResult:
         return cast(m.ApprovalRespondResult | m.PromptResponseResult, await self._invoke('approval.respond', params, timeout))
 
@@ -579,6 +583,10 @@ class ProfilesAPI(_Namespace):
     async def get_asset(self, params: m.ProfilesGetAssetParams, *, timeout: float = 30) -> m.ProfilesGetAssetResult:
         return cast(m.ProfilesGetAssetResult, await self._invoke('profiles.get_asset', params, timeout))
 
+    @overload
+    async def list(self, params: m.ProfilesListParams, *, timeout: float = 30) -> m.ProfilesListResult: ...
+    @overload
+    async def list(self, params: m.CanonicalProfilesParams, *, timeout: float = 30) -> m.CanonicalProfilesResult: ...
     async def list(self, params: m.ProfilesListParams | m.CanonicalProfilesParams, *, timeout: float = 30) -> m.ProfilesListResult | m.CanonicalProfilesResult:
         return cast(m.ProfilesListResult | m.CanonicalProfilesResult, await self._invoke('profiles.list', params, timeout))
 
@@ -660,6 +668,10 @@ class PromptAPI(_Namespace):
     async def steer_queued(self, params: m.CanonicalSteerQueuedParams, *, timeout: float = 30) -> m.AdmissionStatus:
         return cast(m.AdmissionStatus, await self._invoke('prompt.steer_queued', params, timeout))
 
+    @overload
+    async def submit(self, params: m.PromptSubmitParams, *, timeout: float = 30) -> m.PromptSubmitResult: ...
+    @overload
+    async def submit(self, params: m.CanonicalSubmitParams, *, timeout: float = 30) -> m.CanonicalSubmitResult: ...
     async def submit(self, params: m.PromptSubmitParams | m.CanonicalSubmitParams, *, timeout: float = 30) -> m.PromptSubmitResult | m.CanonicalSubmitResult:
         return cast(m.PromptSubmitResult | m.CanonicalSubmitResult, await self._invoke('prompt.submit', params, timeout))
 
@@ -736,6 +748,10 @@ class SessionAPI(_Namespace):
     async def control_read(self, params: m.SessionControlReadParams, *, timeout: float = 30) -> m.SessionControlReadResult:
         return cast(m.SessionControlReadResult, await self._invoke('session.control.read', params, timeout))
 
+    @overload
+    async def create(self, params: m.SessionCreateParams, *, timeout: float = 30) -> m.SessionCreateResult: ...
+    @overload
+    async def create(self, params: m.CanonicalCreateParams, *, timeout: float = 30) -> m.CanonicalSnapshot: ...
     async def create(self, params: m.SessionCreateParams | m.CanonicalCreateParams, *, timeout: float = 30) -> m.SessionCreateResult | m.CanonicalSnapshot:
         return cast(m.SessionCreateResult | m.CanonicalSnapshot, await self._invoke('session.create', params, timeout))
 
@@ -748,6 +764,10 @@ class SessionAPI(_Namespace):
     async def detach(self, params: m.SessionDetachParams, *, timeout: float = 30) -> m.SessionDetachResult:
         return cast(m.SessionDetachResult, await self._invoke('session.detach', params, timeout))
 
+    @overload
+    async def events_since(self, params: m.SessionEventsSinceParams, *, timeout: float = 30) -> m.SessionEventsSinceResult: ...
+    @overload
+    async def events_since(self, params: m.CanonicalEventsParams, *, timeout: float = 30) -> m.CanonicalEventsResult: ...
     async def events_since(self, params: m.SessionEventsSinceParams | m.CanonicalEventsParams, *, timeout: float = 30) -> m.SessionEventsSinceResult | m.CanonicalEventsResult:
         return cast(m.SessionEventsSinceResult | m.CanonicalEventsResult, await self._invoke('session.events.since', params, timeout))
 
@@ -772,9 +792,17 @@ class SessionAPI(_Namespace):
     async def info(self, params: m.CanonicalSessionInfoParams, *, timeout: float = 30) -> m.CanonicalSessionInfo:
         return cast(m.CanonicalSessionInfo, await self._invoke('session.info', params, timeout))
 
+    @overload
+    async def interrupt(self, params: m.SessionInterruptParams, *, timeout: float = 30) -> m.SessionInterruptResult: ...
+    @overload
+    async def interrupt(self, params: m.CanonicalControlParams, *, timeout: float = 30) -> m.CanonicalSessionHandle: ...
     async def interrupt(self, params: m.SessionInterruptParams | m.CanonicalControlParams, *, timeout: float = 30) -> m.SessionInterruptResult | m.CanonicalSessionHandle:
         return cast(m.SessionInterruptResult | m.CanonicalSessionHandle, await self._invoke('session.interrupt', params, timeout))
 
+    @overload
+    async def list(self, params: m.SessionListParams, *, timeout: float = 30) -> m.SessionListResult: ...
+    @overload
+    async def list(self, params: m.CanonicalListParams, *, timeout: float = 30) -> m.CanonicalListResult: ...
     async def list(self, params: m.SessionListParams | m.CanonicalListParams, *, timeout: float = 30) -> m.SessionListResult | m.CanonicalListResult:
         return cast(m.SessionListResult | m.CanonicalListResult, await self._invoke('session.list', params, timeout))
 
@@ -787,9 +815,17 @@ class SessionAPI(_Namespace):
     async def prune(self, params: m.SessionPruneParams, *, timeout: float = 30) -> m.SessionPruneResult:
         return cast(m.SessionPruneResult, await self._invoke('session.prune', params, timeout))
 
+    @overload
+    async def redirect(self, params: m.SessionCorrectionParams, *, timeout: float = 30) -> m.SessionCorrectionResult: ...
+    @overload
+    async def redirect(self, params: m.CanonicalCorrectionParams, *, timeout: float = 30) -> m.CanonicalCorrectionResult: ...
     async def redirect(self, params: m.SessionCorrectionParams | m.CanonicalCorrectionParams, *, timeout: float = 30) -> m.SessionCorrectionResult | m.CanonicalCorrectionResult:
         return cast(m.SessionCorrectionResult | m.CanonicalCorrectionResult, await self._invoke('session.redirect', params, timeout))
 
+    @overload
+    async def resume(self, params: m.SessionResumeParams, *, timeout: float = 30) -> m.SessionResumeResult: ...
+    @overload
+    async def resume(self, params: m.CanonicalResumeParams, *, timeout: float = 30) -> m.CanonicalSnapshot: ...
     async def resume(self, params: m.SessionResumeParams | m.CanonicalResumeParams, *, timeout: float = 30) -> m.SessionResumeResult | m.CanonicalSnapshot:
         return cast(m.SessionResumeResult | m.CanonicalSnapshot, await self._invoke('session.resume', params, timeout))
 
@@ -805,6 +841,10 @@ class SessionAPI(_Namespace):
     async def status(self, params: m.SessionStatusParams, *, timeout: float = 30) -> m.SessionStatusResult:
         return cast(m.SessionStatusResult, await self._invoke('session.status', params, timeout))
 
+    @overload
+    async def steer(self, params: m.SessionCorrectionParams, *, timeout: float = 30) -> m.SessionCorrectionResult: ...
+    @overload
+    async def steer(self, params: m.CanonicalCorrectionParams, *, timeout: float = 30) -> m.CanonicalCorrectionResult: ...
     async def steer(self, params: m.SessionCorrectionParams | m.CanonicalCorrectionParams, *, timeout: float = 30) -> m.SessionCorrectionResult | m.CanonicalCorrectionResult:
         return cast(m.SessionCorrectionResult | m.CanonicalCorrectionResult, await self._invoke('session.steer', params, timeout))
 
@@ -1033,7 +1073,7 @@ class WorkerAPI(_Namespace):
     async def register(self, params: m.WorkerRegisterParams, *, timeout: float = 30) -> m.WorkerExecution:
         return cast(m.WorkerExecution, await self._invoke('worker.register', params, timeout))
 
-class GatewayAPI(_Namespace):
+class GatewayFacade(_Namespace):
     def __init__(self, invoke: Invoke) -> None:
         super().__init__(invoke)
         self.a2a = A2aAPI(invoke)

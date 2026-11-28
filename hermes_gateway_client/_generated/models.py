@@ -146,8 +146,8 @@ class ApprovalRequestParams(BaseModel):
     )
     session_id: Annotated[str, Field(title='Session Id')]
     request_id: Annotated[str, Field(title='Request Id')]
-    command: Annotated[str | None, Field(title='Command')] = ''
-    description: Annotated[str | None, Field(title='Description')] = ''
+    command: Annotated[str, Field(title='Command')] = ''
+    description: Annotated[str, Field(title='Description')] = ''
     choices: Annotated[list[ApprovalChoice] | None, Field(title='Choices')] = None
     allow_permanent: Annotated[bool | None, Field(title='Allow Permanent')] = None
     allow_session: Annotated[bool | None, Field(title='Allow Session')] = None
@@ -250,7 +250,7 @@ class BillingAutoReloadParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    enabled: Annotated[bool | None, Field(title='Enabled')] = False
+    enabled: Annotated[bool, Field(title='Enabled')] = False
     threshold: Annotated[float | str | None, Field(title='Threshold')] = None
     top_up_amount: Annotated[float | str | None, Field(title='Top Up Amount')] = None
 
@@ -337,7 +337,7 @@ class BillingKeepGoingOnCreditsParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    enabled: Annotated[bool | None, Field(title='Enabled')] = False
+    enabled: Annotated[bool, Field(title='Enabled')] = False
 
 
 class BillingMonthlyCap(BaseModel):
@@ -500,8 +500,8 @@ class BrowserManageParams(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    action: Annotated[BrowserAction | None, Field(validate_default=True)] = cast(
-        'BrowserAction | None', 'status'
+    action: Annotated[BrowserAction, Field(validate_default=True)] = cast(
+        'BrowserAction', 'status'
     )
     url: Annotated[str | None, Field(title='Url')] = None
     session_id: Annotated[str | None, Field(title='Session Id')] = None
@@ -621,7 +621,7 @@ class CanonicalConfigSetParams(BaseModel):
     profile: Annotated[str | None, Field(title='Profile')] = None
     session_id: Annotated[str | None, Field(title='Session Id')] = None
     key: Annotated[str, Field(title='Key')]
-    value: Annotated[Any | None, Field(title='Value')] = None
+    value: Annotated[Any, Field(title='Value')] = None
     confirm_expensive_model: Annotated[
         bool | None, Field(title='Confirm Expensive Model')
     ] = None
@@ -667,8 +667,7 @@ class CanonicalCreateParams(BaseModel):
     profile: Annotated[str | None, Field(title='Profile')] = None
     request_id: Annotated[str | None, Field(title='Request Id')] = None
     source: Annotated[
-        Literal['cli', 'tui', 'gui', 'acp', 'tool', 'oneshot'] | None,
-        Field(title='Source'),
+        Literal['cli', 'tui', 'gui', 'acp', 'tool', 'oneshot'], Field(title='Source')
     ] = 'cli'
     cwd: Annotated[str | None, Field(title='Cwd')] = None
     row_cwd: Annotated[str | None, Field(title='Row Cwd')] = None
@@ -679,26 +678,24 @@ class CanonicalCreateParams(BaseModel):
     toolsets: Annotated[list[str] | None, Field(title='Toolsets')] = None
     reasoning: Annotated[str | None, Field(title='Reasoning')] = None
     max_turns: Annotated[int | str | None, Field(title='Max Turns')] = None
-    ignore_rules: Annotated[bool | None, Field(title='Ignore Rules')] = False
-    yolo: Annotated[bool | None, Field(title='Yolo')] = False
-    safe_mode: Annotated[bool | None, Field(title='Safe Mode')] = False
-    ignore_user_config: Annotated[bool | None, Field(title='Ignore User Config')] = (
-        False
-    )
+    ignore_rules: Annotated[bool, Field(title='Ignore Rules')] = False
+    yolo: Annotated[bool, Field(title='Yolo')] = False
+    safe_mode: Annotated[bool, Field(title='Safe Mode')] = False
+    ignore_user_config: Annotated[bool, Field(title='Ignore User Config')] = False
     skills: Annotated[list[str] | None, Field(title='Skills')] = None
-    checkpoints: Annotated[bool | None, Field(title='Checkpoints')] = False
-    accept_hooks: Annotated[bool | None, Field(title='Accept Hooks')] = False
-    pass_session_id: Annotated[bool | None, Field(title='Pass Session Id')] = False
+    checkpoints: Annotated[bool, Field(title='Checkpoints')] = False
+    accept_hooks: Annotated[bool, Field(title='Accept Hooks')] = False
+    pass_session_id: Annotated[bool, Field(title='Pass Session Id')] = False
     editor: Annotated[dict[str, Any] | None, Field(title='Editor')] = None
     title: Annotated[str | None, Field(title='Title')] = None
-    hidden: Annotated[bool | None, Field(title='Hidden')] = False
+    hidden: Annotated[bool, Field(title='Hidden')] = False
     follow_profile_config: Annotated[
         bool | None, Field(title='Follow Profile Config')
     ] = None
     service_tier: Annotated[str | None, Field(title='Service Tier')] = None
     cwd_explicit: Annotated[bool | None, Field(title='Cwd Explicit')] = None
     run_budget: Annotated[float | None, Field(title='Run Budget')] = None
-    verbose: Annotated[bool | None, Field(title='Verbose')] = False
+    verbose: Annotated[bool, Field(title='Verbose')] = False
     client_env: Annotated[dict[str, str] | None, Field(title='Client Env')] = None
     client: CanonicalClientIdentity | None = None
 
@@ -709,8 +706,8 @@ class CanonicalEventsParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     session_id: Annotated[str, Field(title='Session Id')]
-    last_sequence: Annotated[int | None, Field(title='Last Sequence')] = 0
-    last_seen: Annotated[int | None, Field(title='Last Seen')] = 0
+    last_sequence: Annotated[int, Field(title='Last Sequence')] = 0
+    last_seen: Annotated[int, Field(title='Last Seen')] = 0
     replay_epoch: Annotated[str | None, Field(title='Replay Epoch')] = None
 
 
@@ -724,7 +721,7 @@ class CanonicalGroupsPeerInviteParams(BaseModel):
     authority_gateway_id: Annotated[str, Field(title='Authority Gateway Id')]
     authority_epoch: Annotated[int, Field(title='Authority Epoch')]
     member_id: Annotated[str, Field(title='Member Id')]
-    ttl_seconds: Annotated[float | None, Field(title='Ttl Seconds')] = 3600
+    ttl_seconds: Annotated[float, Field(title='Ttl Seconds')] = 3600
     status_ttl_seconds: Annotated[float | None, Field(title='Status Ttl Seconds')] = (
         None
     )
@@ -756,12 +753,12 @@ class CanonicalListParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    scope: Annotated[Literal['live', 'stored'] | None, Field(title='Scope')] = 'live'
-    limit: Annotated[int | None, Field(title='Limit')] = 200
+    scope: Annotated[Literal['live', 'stored'], Field(title='Scope')] = 'live'
+    limit: Annotated[int, Field(title='Limit')] = 200
     title: Annotated[str | None, Field(title='Title')] = None
-    include_hidden: Annotated[bool | None, Field(title='Include Hidden')] = False
+    include_hidden: Annotated[bool, Field(title='Include Hidden')] = False
     workspace: Annotated[str | None, Field(title='Workspace')] = None
-    picker: Annotated[bool | None, Field(title='Picker')] = False
+    picker: Annotated[bool, Field(title='Picker')] = False
     query: Annotated[str | None, Field(title='Query')] = None
     cursor: Annotated[str | None, Field(title='Cursor')] = None
 
@@ -796,7 +793,7 @@ class CanonicalProfilesParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    include_sessions: Annotated[bool | None, Field(title='Include Sessions')] = True
+    include_sessions: Annotated[bool, Field(title='Include Sessions')] = True
 
 
 class CanonicalReplaceQueuedParams(BaseModel):
@@ -838,19 +835,17 @@ class CanonicalResumeParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    session_id: Annotated[str | None, Field(title='Session Id')] = ''
+    session_id: Annotated[str, Field(title='Session Id')] = ''
     title: Annotated[str | None, Field(title='Title')] = None
     latest: Annotated[Literal['cli', 'tui'] | None, Field(title='Latest')] = None
     workspace: Annotated[str | None, Field(title='Workspace')] = None
     source: Annotated[str | None, Field(title='Source')] = None
     editor: Annotated[dict[str, Any] | None, Field(title='Editor')] = None
     api_key: Annotated[str | None, Field(title='Api Key')] = None
-    defer_history: Annotated[bool | None, Field(title='Defer History')] = False
-    omit_messages: Annotated[bool | None, Field(title='Omit Messages')] = False
+    defer_history: Annotated[bool, Field(title='Defer History')] = False
+    omit_messages: Annotated[bool, Field(title='Omit Messages')] = False
     cols: Annotated[int | None, Field(title='Cols')] = None
-    display_projection: Annotated[bool | None, Field(title='Display Projection')] = (
-        False
-    )
+    display_projection: Annotated[bool, Field(title='Display Projection')] = False
 
 
 class CanonicalRoomApproveParams(BaseModel):
@@ -939,7 +934,7 @@ class CanonicalTurnAuthor(BaseModel):
     )
     id: Annotated[str | None, Field(title='Id')] = None
     name: Annotated[str | None, Field(title='Name')] = None
-    is_bot: Annotated[bool | None, Field(title='Is Bot')] = False
+    is_bot: Annotated[bool, Field(title='Is Bot')] = False
     origin: Annotated[str | None, Field(title='Origin')] = None
 
 
@@ -955,7 +950,7 @@ class CapabilityEntry(BaseModel):
         extra='allow',
     )
     name: Annotated[str, Field(title='Name')]
-    enabled: Annotated[bool | None, Field(title='Enabled')] = True
+    enabled: Annotated[bool, Field(title='Enabled')] = True
 
 
 class CatalogAppState(
@@ -1022,7 +1017,7 @@ class ClarifyLockParams(BaseModel):
     )
     request_id: Annotated[str, Field(title='Request Id')]
     question_id: Annotated[str, Field(title='Question Id')]
-    answer: Annotated[Any | None, Field(title='Answer')] = ''
+    answer: Annotated[Any, Field(title='Answer')] = ''
     profile: Annotated[str | None, Field(title='Profile')] = None
 
 
@@ -1037,7 +1032,7 @@ class ClarifyQuestion(BaseModel):
     qid: Annotated[str, Field(title='Qid')]
     question: Annotated[str, Field(title='Question')]
     choices: Annotated[list[str] | None, Field(title='Choices')] = None
-    multi_select: Annotated[bool | None, Field(title='Multi Select')] = False
+    multi_select: Annotated[bool, Field(title='Multi Select')] = False
 
 
 class ClarifyRequestParams(BaseModel):
@@ -1099,16 +1094,16 @@ class ClientActivityParams(BaseModel):
     sessions: Annotated[list[Session], Field(max_length=16, title='Sessions')]
     idle_seconds: Annotated[float, Field(ge=0.0, title='Idle Seconds')]
     basis: Annotated[Literal['system', 'page'], Field(title='Basis')]
-    can_alert: Annotated[bool | None, Field(title='Can Alert')] = True
-    away: Annotated[bool | None, Field(title='Away')] = False
+    can_alert: Annotated[bool, Field(title='Can Alert')] = True
+    away: Annotated[bool, Field(title='Away')] = False
 
 
 class ClientCapabilitiesParams(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    server_requests: Annotated[bool | None, Field(title='Server Requests')] = False
-    desktop_local: Annotated[bool | None, Field(title='Desktop Local')] = False
+    server_requests: Annotated[bool, Field(title='Server Requests')] = False
+    desktop_local: Annotated[bool, Field(title='Desktop Local')] = False
     client: CanonicalClientIdentity | None = None
 
 
@@ -1117,13 +1112,11 @@ class ClientCapabilitiesResult(BaseModel):
         extra='allow',
     )
     server_requests: Annotated[list[str], Field(title='Server Requests')]
-    declines_not_shown: Annotated[bool | None, Field(title='Declines Not Shown')] = (
+    declines_not_shown: Annotated[bool, Field(title='Declines Not Shown')] = False
+    canonical_clarify_batch: Annotated[bool, Field(title='Canonical Clarify Batch')] = (
         False
     )
-    canonical_clarify_batch: Annotated[
-        bool | None, Field(title='Canonical Clarify Batch')
-    ] = False
-    client_activity: Annotated[bool | None, Field(title='Client Activity')] = False
+    client_activity: Annotated[bool, Field(title='Client Activity')] = False
 
 
 class ClipboardPasteParams(BaseModel):
@@ -1229,8 +1222,8 @@ class CompletionItem(BaseModel):
         extra='allow',
     )
     text: Annotated[str, Field(title='Text')]
-    display: Annotated[str | None, Field(title='Display')] = ''
-    meta: Annotated[str | None, Field(title='Meta')] = ''
+    display: Annotated[str, Field(title='Display')] = ''
+    meta: Annotated[str, Field(title='Meta')] = ''
     kind: Annotated[str | None, Field(title='Kind')] = None
 
 
@@ -1245,12 +1238,12 @@ class CompressionSummary(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    noop: Annotated[bool | None, Field(title='Noop')] = False
-    aborted: Annotated[bool | None, Field(title='Aborted')] = False
+    noop: Annotated[bool, Field(title='Noop')] = False
+    aborted: Annotated[bool, Field(title='Aborted')] = False
     refused_would_grow: Annotated[bool | None, Field(title='Refused Would Grow')] = None
     fallback_used: Annotated[bool | None, Field(title='Fallback Used')] = None
-    headline: Annotated[str | None, Field(title='Headline')] = ''
-    token_line: Annotated[str | None, Field(title='Token Line')] = ''
+    headline: Annotated[str, Field(title='Headline')] = ''
+    token_line: Annotated[str, Field(title='Token Line')] = ''
     note: Annotated[str | None, Field(title='Note')] = None
 
 
@@ -1271,7 +1264,7 @@ class ConfigProviderRef(BaseModel):
     id: Annotated[str, Field(title='Id')]
     label: Annotated[str, Field(title='Label')]
     aliases: Annotated[list[str] | None, Field(title='Aliases')] = None
-    authenticated: Annotated[bool | None, Field(title='Authenticated')] = False
+    authenticated: Annotated[bool, Field(title='Authenticated')] = False
 
 
 class ConfigSection(BaseModel):
@@ -1288,12 +1281,12 @@ class ConfigSetParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     key: Annotated[str, Field(title='Key')]
-    value: Annotated[Any | None, Field(title='Value')] = ''
+    value: Annotated[Any, Field(title='Value')] = ''
     session_id: Annotated[str | None, Field(title='Session Id')] = None
     scope: Annotated[str | None, Field(title='Scope')] = None
-    confirm_expensive_model: Annotated[
-        bool | None, Field(title='Confirm Expensive Model')
-    ] = False
+    confirm_expensive_model: Annotated[bool, Field(title='Confirm Expensive Model')] = (
+        False
+    )
 
 
 class ConfigShowParams(BaseModel):
@@ -1447,9 +1440,7 @@ class ConnectorAccountStatus(
 
 
 class Connector(RootModel[str]):
-    root: Annotated[str, Field(pattern='^[a-z0-9][a-z0-9_-]*$', title='Connector')] = (
-        None
-    )
+    root: Annotated[str, Field(pattern='^[a-z0-9][a-z0-9_-]*$', title='Connector')]
 
 
 class ConnectorAccountsParams(BaseModel):
@@ -1598,7 +1589,7 @@ class ConnectorToolsParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     slug: Annotated[str, Field(title='Slug')]
-    refresh: Annotated[bool | None, Field(title='Refresh')] = False
+    refresh: Annotated[bool, Field(title='Refresh')] = False
 
 
 class ConnectorToolsSource(RootModel[Literal['cache', 'network', 'revalidated']]):
@@ -1619,13 +1610,11 @@ class Connector1(RootModel[str]):
 
 
 class Alias(RootModel[str]):
-    root: Annotated[str, Field(pattern='^[a-z0-9][a-z0-9-]{0,31}$', title='Alias')] = (
-        None
-    )
+    root: Annotated[str, Field(pattern='^[a-z0-9][a-z0-9-]{0,31}$', title='Alias')]
 
 
 class ConnectionId(RootModel[str]):
-    root: Annotated[str, Field(min_length=1, title='Connection Id')] = None
+    root: Annotated[str, Field(min_length=1, title='Connection Id')]
 
 
 class ConnectorsListResult(BaseModel):
@@ -1690,14 +1679,14 @@ class CronJobRow(BaseModel):
         extra='allow',
     )
     job_id: Annotated[str, Field(title='Job Id')]
-    name: Annotated[str | None, Field(title='Name')] = ''
+    name: Annotated[str, Field(title='Name')] = ''
     skill: Annotated[str | None, Field(title='Skill')] = None
     skills: Annotated[list[str] | None, Field(title='Skills')] = None
-    prompt_preview: Annotated[str | None, Field(title='Prompt Preview')] = ''
+    prompt_preview: Annotated[str, Field(title='Prompt Preview')] = ''
     model: Annotated[str | None, Field(title='Model')] = None
     provider: Annotated[str | None, Field(title='Provider')] = None
     base_url: Annotated[str | None, Field(title='Base Url')] = None
-    schedule: Annotated[str | None, Field(title='Schedule')] = '?'
+    schedule: Annotated[str, Field(title='Schedule')] = '?'
     repeat: Annotated[int | str | None, Field(title='Repeat')] = None
     deliver: Annotated[str | None, Field(title='Deliver')] = None
     next_run_at: Annotated[str | None, Field(title='Next Run At')] = None
@@ -1711,7 +1700,7 @@ class CronJobRow(BaseModel):
     ] = None
     last_fire_error: Annotated[str | None, Field(title='Last Fire Error')] = None
     last_error: Annotated[str | None, Field(title='Last Error')] = None
-    enabled: Annotated[bool | None, Field(title='Enabled')] = True
+    enabled: Annotated[bool, Field(title='Enabled')] = True
     state: Annotated[str | None, Field(title='State')] = None
     paused_at: Annotated[str | None, Field(title='Paused At')] = None
     paused_reason: Annotated[str | None, Field(title='Paused Reason')] = None
@@ -1734,8 +1723,8 @@ class CronManageParams(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    action: Annotated[CronAction | None, Field(validate_default=True)] = cast(
-        'CronAction | None', 'list'
+    action: Annotated[CronAction, Field(validate_default=True)] = cast(
+        'CronAction', 'list'
     )
     name: Annotated[str | None, Field(title='Name')] = None
     include_disabled: Annotated[bool | str | None, Field(title='Include Disabled')] = (
@@ -1754,7 +1743,7 @@ class CronRemovedJob(BaseModel):
         extra='allow',
     )
     id: Annotated[str, Field(title='Id')]
-    name: Annotated[str | None, Field(title='Name')] = ''
+    name: Annotated[str, Field(title='Name')] = ''
     schedule: Annotated[str | None, Field(title='Schedule')] = None
 
 
@@ -1817,7 +1806,7 @@ class DelegationPauseParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    paused: Annotated[bool | None, Field(title='Paused')] = True
+    paused: Annotated[bool, Field(title='Paused')] = True
 
 
 class DelegationPauseResult(BaseModel):
@@ -1862,9 +1851,9 @@ class DiscoveredRepo(BaseModel):
         extra='allow',
     )
     root: Annotated[str, Field(title='Root')]
-    label: Annotated[str | None, Field(title='Label')] = ''
-    sessions: Annotated[int | None, Field(title='Sessions')] = 0
-    last_active: Annotated[float | None, Field(title='Last Active')] = 0.0
+    label: Annotated[str, Field(title='Label')] = ''
+    sessions: Annotated[int, Field(title='Sessions')] = 0
+    last_active: Annotated[float, Field(title='Last Active')] = 0.0
 
 
 class DispatchType(
@@ -1952,7 +1941,7 @@ class DisplaySwitchSandboxImageParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    approve: Annotated[bool | None, Field(title='Approve')] = True
+    approve: Annotated[bool, Field(title='Approve')] = True
 
 
 class DisplayThumbnailResult(BaseModel):
@@ -1988,9 +1977,9 @@ class FailedDelegation(BaseModel):
         extra='allow',
     )
     delegation_id: Annotated[str, Field(title='Delegation Id')]
-    task_index: Annotated[int | None, Field(title='Task Index')] = 0
+    task_index: Annotated[int, Field(title='Task Index')] = 0
     status: Annotated[str, Field(title='Status')]
-    goal: Annotated[str | None, Field(title='Goal')] = ''
+    goal: Annotated[str, Field(title='Goal')] = ''
     error: Annotated[str | None, Field(title='Error')] = None
     dispatched_at: Annotated[float | None, Field(title='Dispatched At')] = None
     completed_at: Annotated[float | None, Field(title='Completed At')] = None
@@ -2036,7 +2025,7 @@ class FreeTierChallengePayload(BaseModel):
     required: Annotated[bool, Field(title='Required')]
     expires_in: Annotated[int, Field(title='Expires In')]
     message: Annotated[str, Field(title='Message')]
-    attempt: Annotated[int | None, Field(title='Attempt')] = 0
+    attempt: Annotated[int, Field(title='Attempt')] = 0
 
 
 class FreeTierChallengeResult(BaseModel):
@@ -2052,7 +2041,7 @@ class FreeTierChallengeResultParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     url: Annotated[str, Field(title='Url')]
-    attempt: Annotated[int | None, Field(title='Attempt')] = 0
+    attempt: Annotated[int, Field(title='Attempt')] = 0
     outcome: Annotated[
         Literal[
             'done', 'failed', 'closed', 'timeout', 'refused', 'error', 'unsupported'
@@ -2066,7 +2055,7 @@ class FreeTierClaimNudgeParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    kind: Annotated[Literal['trial', 'connector'] | None, Field(title='Kind')] = 'trial'
+    kind: Annotated[Literal['trial', 'connector'], Field(title='Kind')] = 'trial'
 
 
 class FreeTierClaimNudgeResult(BaseModel):
@@ -2122,11 +2111,11 @@ class GoalContractSnapshot(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    outcome: Annotated[str | None, Field(title='Outcome')] = ''
-    verification: Annotated[str | None, Field(title='Verification')] = ''
-    constraints: Annotated[str | None, Field(title='Constraints')] = ''
-    boundaries: Annotated[str | None, Field(title='Boundaries')] = ''
-    stop_when: Annotated[str | None, Field(title='Stop When')] = ''
+    outcome: Annotated[str, Field(title='Outcome')] = ''
+    verification: Annotated[str, Field(title='Verification')] = ''
+    constraints: Annotated[str, Field(title='Constraints')] = ''
+    boundaries: Annotated[str, Field(title='Boundaries')] = ''
+    stop_when: Annotated[str, Field(title='Stop When')] = ''
 
 
 class GoalGateSnapshot(BaseModel):
@@ -2157,7 +2146,7 @@ class GroupsApproveResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    approved: Annotated[bool | None, Field(title='Approved')] = True
+    approved: Annotated[bool, Field(title='Approved')] = True
     result: Annotated[dict[str, Any], Field(title='Result')]
 
 
@@ -2324,7 +2313,7 @@ class GroupsPeerRegisterResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    registered: Annotated[bool | None, Field(title='Registered')] = True
+    registered: Annotated[bool, Field(title='Registered')] = True
     mode: Annotated[str, Field(title='Mode')]
     transport_security: Annotated[str, Field(title='Transport Security')]
     target_install_id: Annotated[str, Field(title='Target Install Id')]
@@ -2343,7 +2332,7 @@ class GroupsPeerRevokeResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    revoked: Annotated[bool | None, Field(title='Revoked')] = True
+    revoked: Annotated[bool, Field(title='Revoked')] = True
 
 
 class GroupsPromoteParams(BaseModel):
@@ -2558,8 +2547,8 @@ class ImageRenderParams(BaseModel):
     path: Annotated[str, Field(title='Path')]
     cols: Annotated[int, Field(title='Cols')]
     rows: Annotated[int, Field(title='Rows')]
-    graphics: Annotated[bool | None, Field(title='Graphics')] = False
-    terminal: Annotated[Literal['kitty', 'unicode'] | None, Field(title='Terminal')] = (
+    graphics: Annotated[bool, Field(title='Graphics')] = False
+    terminal: Annotated[Literal['kitty', 'unicode'], Field(title='Terminal')] = (
         'unicode'
     )
 
@@ -2581,9 +2570,9 @@ class InflightTurn(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    assistant: Annotated[str | None, Field(title='Assistant')] = ''
-    streaming: Annotated[bool | None, Field(title='Streaming')] = False
-    user: Annotated[str | None, Field(title='User')] = ''
+    assistant: Annotated[str, Field(title='Assistant')] = ''
+    streaming: Annotated[bool, Field(title='Streaming')] = False
+    user: Annotated[str, Field(title='User')] = ''
     display_kind: Annotated[str | None, Field(title='Display Kind')] = None
     display_metadata: Annotated[
         dict[str, Any] | None, Field(title='Display Metadata')
@@ -2957,8 +2946,8 @@ class McpServerEntry(BaseModel):
         extra='allow',
     )
     name: Annotated[str, Field(title='Name')]
-    enabled: Annotated[bool | None, Field(title='Enabled')] = True
-    transport: Annotated[str | None, Field(title='Transport')] = 'stdio'
+    enabled: Annotated[bool, Field(title='Enabled')] = True
+    transport: Annotated[str, Field(title='Transport')] = 'stdio'
 
 
 class McpServerNameParams(BaseModel):
@@ -2977,7 +2966,7 @@ class McpServerStatus(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    name: Annotated[str | None, Field(title='Name')] = ''
+    name: Annotated[str, Field(title='Name')] = ''
     status: Annotated[str | None, Field(title='Status')] = None
     tool_count: Annotated[int | None, Field(title='Tool Count')] = None
     error: Annotated[str | None, Field(title='Error')] = None
@@ -3168,8 +3157,8 @@ class ModelCapabilities(BaseModel):
         extra='allow',
     )
     fast: Annotated[bool, Field(title='Fast')]
-    ultrafast: Annotated[bool | None, Field(title='Ultrafast')] = False
-    daybreak: Annotated[bool | None, Field(title='Daybreak')] = False
+    ultrafast: Annotated[bool, Field(title='Ultrafast')] = False
+    daybreak: Annotated[bool, Field(title='Daybreak')] = False
     reasoning: Annotated[bool, Field(title='Reasoning')]
     can_disable_reasoning: Annotated[
         bool | None, Field(title='Can Disable Reasoning')
@@ -3199,11 +3188,9 @@ class ModelOptionsParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     session_id: Annotated[str | None, Field(title='Session Id')] = None
-    explicit_only: Annotated[bool | None, Field(title='Explicit Only')] = False
-    include_unconfigured: Annotated[
-        bool | None, Field(title='Include Unconfigured')
-    ] = False
-    refresh: Annotated[bool | None, Field(title='Refresh')] = False
+    explicit_only: Annotated[bool, Field(title='Explicit Only')] = False
+    include_unconfigured: Annotated[bool, Field(title='Include Unconfigured')] = False
+    refresh: Annotated[bool, Field(title='Refresh')] = False
 
 
 class ModelPricing(BaseModel):
@@ -3262,7 +3249,7 @@ class NousUsageBar(BaseModel):
     kind: Annotated[Literal['plan', 'topup'], Field(title='Kind')]
     remaining_usd: Annotated[float, Field(title='Remaining Usd')]
     total_usd: Annotated[float, Field(title='Total Usd')]
-    spent_usd: Annotated[float | None, Field(title='Spent Usd')] = 0.0
+    spent_usd: Annotated[float, Field(title='Spent Usd')] = 0.0
 
 
 class NousUsageDollars(BaseModel):
@@ -3270,7 +3257,7 @@ class NousUsageDollars(BaseModel):
         extra='allow',
     )
     available: Annotated[bool, Field(title='Available')]
-    status: Annotated[str | None, Field(title='Status')] = 'free'
+    status: Annotated[str, Field(title='Status')] = 'free'
     plan_name: Annotated[str | None, Field(title='Plan Name')] = None
     renews_at: Annotated[str | None, Field(title='Renews At')] = None
     renews_display: Annotated[str | None, Field(title='Renews Display')] = None
@@ -3291,7 +3278,7 @@ class OkResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    ok: Annotated[bool | None, Field(title='Ok')] = True
+    ok: Annotated[bool, Field(title='Ok')] = True
 
 
 class OnboardingCatalogPlugin(BaseModel):
@@ -3333,9 +3320,7 @@ class OnboardingSetRunParams(BaseModel):
         extra='forbid',
     )
     run: Annotated[bool, Field(title='Run')]
-    mark_profile_offered: Annotated[
-        bool | None, Field(title='Mark Profile Offered')
-    ] = False
+    mark_profile_offered: Annotated[bool, Field(title='Mark Profile Offered')] = False
 
 
 class OnboardingSkipParams(BaseModel):
@@ -3357,12 +3342,12 @@ class OnboardingStartParams(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    rerun: Annotated[bool | None, Field(title='Rerun')] = False
-    fresh_launch: Annotated[bool | None, Field(title='Fresh Launch')] = False
-    assume_fresh: Annotated[bool | None, Field(title='Assume Fresh')] = False
-    facts_source: Annotated[
-        OnboardingFactsSource | None, Field(validate_default=True)
-    ] = cast('OnboardingFactsSource | None', 'local')
+    rerun: Annotated[bool, Field(title='Rerun')] = False
+    fresh_launch: Annotated[bool, Field(title='Fresh Launch')] = False
+    assume_fresh: Annotated[bool, Field(title='Assume Fresh')] = False
+    facts_source: Annotated[OnboardingFactsSource, Field(validate_default=True)] = cast(
+        'OnboardingFactsSource', 'local'
+    )
     locale: Annotated[str | None, Field(title='Locale')] = None
 
 
@@ -3380,7 +3365,7 @@ class OnboardingStateParams(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    assume_fresh: Annotated[bool | None, Field(title='Assume Fresh')] = False
+    assume_fresh: Annotated[bool, Field(title='Assume Fresh')] = False
 
 
 class OpenRequestEntry(BaseModel):
@@ -3514,8 +3499,8 @@ class PetCellsParams(BaseModel):
     profile: Annotated[str | None, Field(title='Profile')] = None
     state: Annotated[str | None, Field(title='State')] = None
     cols: Annotated[int | None, Field(title='Cols')] = None
-    graphics: Annotated[bool | None, Field(title='Graphics')] = False
-    terminal: Annotated[Literal['kitty', 'unicode'] | None, Field(title='Terminal')] = (
+    graphics: Annotated[bool, Field(title='Graphics')] = False
+    terminal: Annotated[Literal['kitty', 'unicode'], Field(title='Terminal')] = (
         'unicode'
     )
 
@@ -3578,9 +3563,9 @@ class PetGalleryEntry(BaseModel):
     slug: Annotated[str, Field(title='Slug')]
     displayName: Annotated[str, Field(title='Displayname')]
     installed: Annotated[bool, Field(title='Installed')]
-    spritesheetUrl: Annotated[str | None, Field(title='Spritesheeturl')] = ''
+    spritesheetUrl: Annotated[str, Field(title='Spritesheeturl')] = ''
     curated: Annotated[bool | None, Field(title='Curated')] = None
-    generated: Annotated[bool | None, Field(title='Generated')] = False
+    generated: Annotated[bool, Field(title='Generated')] = False
 
 
 class PetGalleryParams(BaseModel):
@@ -3588,7 +3573,7 @@ class PetGalleryParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    localOnly: Annotated[bool | None, Field(title='Localonly')] = False
+    localOnly: Annotated[bool, Field(title='Localonly')] = False
 
 
 class PetGalleryResult(BaseModel):
@@ -3596,7 +3581,7 @@ class PetGalleryResult(BaseModel):
         extra='allow',
     )
     enabled: Annotated[bool, Field(title='Enabled')]
-    active: Annotated[str | None, Field(title='Active')] = ''
+    active: Annotated[str, Field(title='Active')] = ''
     pets: Annotated[list[PetGalleryEntry] | None, Field(title='Pets')] = None
 
 
@@ -3734,7 +3719,7 @@ class PetScaleParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    scale: Annotated[Any | None, Field(title='Scale')] = None
+    scale: Annotated[Any, Field(title='Scale')] = None
 
 
 class PetScaleResult(BaseModel):
@@ -3832,8 +3817,8 @@ class PlanUsageGauge(BaseModel):
     left_fraction: Annotated[float, Field(title='Left Fraction')]
     style: Annotated[str, Field(title='Style')]
     resets_at_ms: Annotated[int | None, Field(title='Resets At Ms')] = None
-    scope: Annotated[str | None, Field(title='Scope')] = 'all'
-    title: Annotated[str | None, Field(title='Title')] = ''
+    scope: Annotated[str, Field(title='Scope')] = 'all'
+    title: Annotated[str, Field(title='Title')] = ''
 
 
 class PluginCardDirectivePayload(BaseModel):
@@ -3862,7 +3847,7 @@ class PluginCatalogLookupEntry(BaseModel):
     repo: Annotated[str, Field(title='Repo')]
     sha: Annotated[str, Field(title='Sha')]
     subdir: Annotated[str, Field(title='Subdir')]
-    tier: Annotated[str | None, Field(title='Tier')] = 'community'
+    tier: Annotated[str, Field(title='Tier')] = 'community'
 
 
 class PluginCatalogLookupParams(BaseModel):
@@ -3897,7 +3882,7 @@ class PluginLiveSkill(BaseModel):
         extra='allow',
     )
     name: Annotated[str, Field(title='Name')]
-    description: Annotated[str | None, Field(title='Description')] = ''
+    description: Annotated[str, Field(title='Description')] = ''
 
 
 class PluginRestartTarget(RootModel[Literal['gateway', 'backend']]):
@@ -4050,8 +4035,8 @@ class PluginsManageParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    action: Annotated[PluginsAction | None, Field(validate_default=True)] = cast(
-        'PluginsAction | None', 'list'
+    action: Annotated[PluginsAction, Field(validate_default=True)] = cast(
+        'PluginsAction', 'list'
     )
     key: Annotated[str | None, Field(title='Key')] = None
     name: Annotated[str | None, Field(title='Name')] = None
@@ -4073,7 +4058,7 @@ class PreviewClosePayload(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    url: Annotated[str | None, Field(title='Url')] = ''
+    url: Annotated[str, Field(title='Url')] = ''
 
 
 class PreviewOpenPayload(BaseModel):
@@ -4081,7 +4066,7 @@ class PreviewOpenPayload(BaseModel):
         extra='allow',
     )
     url: Annotated[str, Field(title='Url')]
-    label: Annotated[str | None, Field(title='Label')] = ''
+    label: Annotated[str, Field(title='Label')] = ''
 
 
 class PreviewRestartParams(BaseModel):
@@ -4118,14 +4103,14 @@ class ProcessEntry(BaseModel):
         extra='allow',
     )
     session_id: Annotated[str, Field(title='Session Id')]
-    command: Annotated[str | None, Field(title='Command')] = ''
+    command: Annotated[str, Field(title='Command')] = ''
     cwd: Annotated[str | None, Field(title='Cwd')] = None
     pid: Annotated[int | None, Field(title='Pid')] = None
     owner_task_id: Annotated[str | None, Field(title='Owner Task Id')] = None
     started_at: Annotated[str | None, Field(title='Started At')] = None
     uptime_seconds: Annotated[int | None, Field(title='Uptime Seconds')] = None
-    status: Annotated[str | None, Field(title='Status')] = 'running'
-    output_preview: Annotated[str | None, Field(title='Output Preview')] = ''
+    status: Annotated[str, Field(title='Status')] = 'running'
+    output_preview: Annotated[str, Field(title='Output Preview')] = ''
     output_tail: Annotated[str | None, Field(title='Output Tail')] = None
     session_scoped: Annotated[bool | None, Field(title='Session Scoped')] = None
     watch_patterns: Annotated[list[str] | None, Field(title='Watch Patterns')] = None
@@ -4184,7 +4169,7 @@ class ProcessStopResult(BaseModel):
         extra='allow',
     )
     killed: Annotated[int, Field(title='Killed')]
-    delegations: Annotated[int | None, Field(title='Delegations')] = 0
+    delegations: Annotated[int, Field(title='Delegations')] = 0
 
 
 class ProfileCanonicalSession(BaseModel):
@@ -4193,12 +4178,12 @@ class ProfileCanonicalSession(BaseModel):
     )
     id: Annotated[str, Field(title='Id')]
     resolved_id: Annotated[str, Field(title='Resolved Id')]
-    root_title: Annotated[str | None, Field(title='Root Title')] = ''
-    title: Annotated[str | None, Field(title='Title')] = ''
-    preview: Annotated[str | None, Field(title='Preview')] = ''
-    started_at: Annotated[float | int | None, Field(title='Started At')] = 0
-    last_active: Annotated[float | int | None, Field(title='Last Active')] = 0
-    message_count: Annotated[int | None, Field(title='Message Count')] = 0
+    root_title: Annotated[str, Field(title='Root Title')] = ''
+    title: Annotated[str, Field(title='Title')] = ''
+    preview: Annotated[str, Field(title='Preview')] = ''
+    started_at: Annotated[float | int, Field(title='Started At')] = 0
+    last_active: Annotated[float | int, Field(title='Last Active')] = 0
+    message_count: Annotated[int, Field(title='Message Count')] = 0
     live_message_count: Annotated[int | None, Field(title='Live Message Count')] = None
 
 
@@ -4227,18 +4212,18 @@ class ProfileMirrored(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    env: Annotated[bool | None, Field(title='Env')] = False
-    auth: Annotated[bool | Literal['shared'] | None, Field(title='Auth')] = False
-    model_inherited: Annotated[bool | None, Field(title='Model Inherited')] = False
-    voice: Annotated[bool | None, Field(title='Voice')] = False
+    env: Annotated[bool, Field(title='Env')] = False
+    auth: Annotated[bool | Literal['shared'], Field(title='Auth')] = False
+    model_inherited: Annotated[bool, Field(title='Model Inherited')] = False
+    voice: Annotated[bool, Field(title='Voice')] = False
 
 
 class ProfileModelPin(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    provider: Annotated[str | None, Field(title='Provider')] = ''
-    default: Annotated[str | None, Field(title='Default')] = ''
+    provider: Annotated[str, Field(title='Provider')] = ''
+    default: Annotated[str, Field(title='Default')] = ''
 
 
 class ProfileNameParams(BaseModel):
@@ -4261,11 +4246,11 @@ class ProfileSessionPreview(BaseModel):
         extra='allow',
     )
     id: Annotated[str, Field(title='Id')]
-    title: Annotated[str | None, Field(title='Title')] = ''
-    preview: Annotated[str | None, Field(title='Preview')] = ''
-    started_at: Annotated[float | int | None, Field(title='Started At')] = 0
-    last_active: Annotated[float | int | None, Field(title='Last Active')] = 0
-    message_count: Annotated[int | None, Field(title='Message Count')] = 0
+    title: Annotated[str, Field(title='Title')] = ''
+    preview: Annotated[str, Field(title='Preview')] = ''
+    started_at: Annotated[float | int, Field(title='Started At')] = 0
+    last_active: Annotated[float | int, Field(title='Last Active')] = 0
+    message_count: Annotated[int, Field(title='Message Count')] = 0
     live_message_count: Annotated[int | None, Field(title='Live Message Count')] = None
 
 
@@ -4274,9 +4259,9 @@ class ProfileWorkerSession(BaseModel):
         extra='allow',
     )
     id: Annotated[str, Field(title='Id')]
-    source: Annotated[str | None, Field(title='Source')] = ''
-    title: Annotated[str | None, Field(title='Title')] = ''
-    last_active: Annotated[float | int | None, Field(title='Last Active')] = 0
+    source: Annotated[str, Field(title='Source')] = ''
+    title: Annotated[str, Field(title='Title')] = ''
+    last_active: Annotated[float | int, Field(title='Last Active')] = 0
 
 
 class ProfilesConfigureParams(BaseModel):
@@ -4333,13 +4318,13 @@ class ProfilesCreateResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    ok: Annotated[bool | None, Field(title='Ok')] = True
+    ok: Annotated[bool, Field(title='Ok')] = True
     name: Annotated[str, Field(title='Name')]
     path: Annotated[str, Field(title='Path')]
-    soul_written: Annotated[bool | None, Field(title='Soul Written')] = False
-    model_set: Annotated[bool | None, Field(title='Model Set')] = False
+    soul_written: Annotated[bool, Field(title='Soul Written')] = False
+    model_set: Annotated[bool, Field(title='Model Set')] = False
     mirrored: ProfileMirrored
-    warnings: Annotated[list[str] | None, Field(title='Warnings')] = []
+    warnings: Annotated[list[str], Field(title='Warnings')] = []
     receipt: ProfileCreateReceipt | None = None
 
 
@@ -4387,9 +4372,9 @@ class ProfilesSetAssetResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    ok: Annotated[bool | None, Field(title='Ok')] = True
+    ok: Annotated[bool, Field(title='Ok')] = True
     asset: Annotated[str, Field(title='Asset')]
-    size: Annotated[int | None, Field(title='Size')] = 0
+    size: Annotated[int, Field(title='Size')] = 0
     removed: Annotated[int | None, Field(title='Removed')] = None
 
 
@@ -4425,7 +4410,7 @@ class ProjectFolder(BaseModel):
     )
     path: Annotated[str, Field(title='Path')]
     label: Annotated[str | None, Field(title='Label')] = None
-    is_primary: Annotated[bool | None, Field(title='Is Primary')] = False
+    is_primary: Annotated[bool, Field(title='Is Primary')] = False
     added_at: Annotated[int | None, Field(title='Added At')] = None
 
 
@@ -4458,7 +4443,7 @@ class ProjectInfo(BaseModel):
     color: Annotated[str | None, Field(title='Color')] = None
     board_slug: Annotated[str | None, Field(title='Board Slug')] = None
     primary_path: Annotated[str | None, Field(title='Primary Path')] = None
-    archived: Annotated[bool | None, Field(title='Archived')] = False
+    archived: Annotated[bool, Field(title='Archived')] = False
     created_at: Annotated[int, Field(title='Created At')]
     folders: Annotated[list[ProjectFolder] | None, Field(title='Folders')] = None
 
@@ -4492,11 +4477,11 @@ class ProjectTreeSession(BaseModel):
     started_at: Annotated[float | None, Field(title='Started At')] = None
     ended_at: Annotated[float | None, Field(title='Ended At')] = None
     last_active: Annotated[float | None, Field(title='Last Active')] = None
-    message_count: Annotated[int | None, Field(title='Message Count')] = 0
-    tool_call_count: Annotated[int | None, Field(title='Tool Call Count')] = 0
-    input_tokens: Annotated[int | None, Field(title='Input Tokens')] = 0
-    output_tokens: Annotated[int | None, Field(title='Output Tokens')] = 0
-    is_active: Annotated[bool | None, Field(title='Is Active')] = False
+    message_count: Annotated[int, Field(title='Message Count')] = 0
+    tool_call_count: Annotated[int, Field(title='Tool Call Count')] = 0
+    input_tokens: Annotated[int, Field(title='Input Tokens')] = 0
+    output_tokens: Annotated[int, Field(title='Output Tokens')] = 0
+    is_active: Annotated[bool, Field(title='Is Active')] = False
     cwd: Annotated[str | None, Field(title='Cwd')] = None
     git_branch: Annotated[str | None, Field(title='Git Branch')] = None
     git_repo_root: Annotated[str | None, Field(title='Git Repo Root')] = None
@@ -4528,7 +4513,7 @@ class ProjectsAddFolderParams(BaseModel):
     id: Annotated[str, Field(title='Id')]
     path: Annotated[str, Field(title='Path')]
     label: Annotated[str | None, Field(title='Label')] = None
-    is_primary: Annotated[bool | None, Field(title='Is Primary')] = False
+    is_primary: Annotated[bool, Field(title='Is Primary')] = False
 
 
 class ProjectsArchiveParams(BaseModel):
@@ -4537,7 +4522,7 @@ class ProjectsArchiveParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     id: Annotated[str, Field(title='Id')]
-    restore: Annotated[bool | None, Field(title='Restore')] = False
+    restore: Annotated[bool, Field(title='Restore')] = False
 
 
 class ProjectsCreateParams(BaseModel):
@@ -4553,7 +4538,7 @@ class ProjectsCreateParams(BaseModel):
     icon: Annotated[str | None, Field(title='Icon')] = None
     color: Annotated[str | None, Field(title='Color')] = None
     board_slug: Annotated[str | None, Field(title='Board Slug')] = None
-    use: Annotated[bool | None, Field(title='Use')] = False
+    use: Annotated[bool, Field(title='Use')] = False
 
 
 class ProjectsDiscoverReposParams(BaseModel):
@@ -4561,7 +4546,7 @@ class ProjectsDiscoverReposParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    scan: Annotated[bool | None, Field(title='Scan')] = False
+    scan: Annotated[bool, Field(title='Scan')] = False
 
 
 class ProjectsForCwdParams(BaseModel):
@@ -4578,7 +4563,7 @@ class ProjectsForCwdResult(BaseModel):
     )
     project: ProjectInfo | None = None
     cwd: Annotated[str, Field(title='Cwd')]
-    branch: Annotated[str | None, Field(title='Branch')] = ''
+    branch: Annotated[str, Field(title='Branch')] = ''
 
 
 class ProjectsPayload(BaseModel):
@@ -4638,9 +4623,9 @@ class PromptCacheWindow(BaseModel):
     confidence: Annotated[str, Field(title='Confidence')]
     reason: Annotated[str, Field(title='Reason')]
     refreshed_at: Annotated[float | None, Field(title='Refreshed At')] = None
-    coverage: Annotated[dict[str, float] | None, Field(title='Coverage')] = {}
-    warming_off: Annotated[bool | None, Field(title='Warming Off')] = False
-    tier_pending: Annotated[bool | None, Field(title='Tier Pending')] = False
+    coverage: Annotated[dict[str, float], Field(title='Coverage')] = {}
+    warming_off: Annotated[bool, Field(title='Warming Off')] = False
+    tier_pending: Annotated[bool, Field(title='Tier Pending')] = False
     learned: Annotated[str | None, Field(title='Learned')] = None
 
 
@@ -4701,7 +4686,7 @@ class PromptSubmitParams(BaseModel):
     )
     session_id: Annotated[str, Field(title='Session Id')]
     profile: Annotated[str | None, Field(title='Profile')] = None
-    text: Annotated[Any | None, Field(title='Text')] = ''
+    text: Annotated[Any, Field(title='Text')] = ''
     display_kind: Annotated[str | None, Field(title='Display Kind')] = None
     interrupted: Annotated[bool | None, Field(title='Interrupted')] = None
     queued: Annotated[bool | None, Field(title='Queued')] = None
@@ -4755,9 +4740,7 @@ class ProviderUsageWindow(BaseModel):
     label: Annotated[str, Field(title='Label')]
     used_percent: Annotated[float, Field(title='Used Percent')]
     resets_at: Annotated[str | None, Field(title='Resets At')] = None
-    scope: Annotated[Literal['account', 'model'] | None, Field(title='Scope')] = (
-        'account'
-    )
+    scope: Annotated[Literal['account', 'model'], Field(title='Scope')] = 'account'
 
 
 class QueuedPrompt(BaseModel):
@@ -4842,8 +4825,8 @@ class ReloadMcpParams(BaseModel):
         extra='forbid',
     )
     session_id: Annotated[str | None, Field(title='Session Id')] = None
-    confirm: Annotated[bool | None, Field(title='Confirm')] = False
-    always: Annotated[bool | None, Field(title='Always')] = False
+    confirm: Annotated[bool, Field(title='Confirm')] = False
+    always: Annotated[bool, Field(title='Always')] = False
     rev: Annotated[str | None, Field(title='Rev')] = None
 
 
@@ -4924,9 +4907,9 @@ class RollbackCheckpoint(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    hash: Annotated[str | None, Field(title='Hash')] = ''
-    timestamp: Annotated[str | None, Field(title='Timestamp')] = ''
-    message: Annotated[str | None, Field(title='Message')] = ''
+    hash: Annotated[str, Field(title='Hash')] = ''
+    timestamp: Annotated[str, Field(title='Timestamp')] = ''
+    message: Annotated[str, Field(title='Message')] = ''
 
 
 class RollbackDiffParams(BaseModel):
@@ -4942,8 +4925,8 @@ class RollbackDiffResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    stat: Annotated[str | None, Field(title='Stat')] = ''
-    diff: Annotated[str | None, Field(title='Diff')] = ''
+    stat: Annotated[str, Field(title='Stat')] = ''
+    diff: Annotated[str, Field(title='Diff')] = ''
     rendered: Annotated[str | None, Field(title='Rendered')] = None
 
 
@@ -5003,11 +4986,11 @@ class RollbackSessionDiffResult(BaseModel):
         extra='allow',
     )
     enabled: Annotated[bool, Field(title='Enabled')]
-    success: Annotated[bool | None, Field(title='Success')] = False
-    stat: Annotated[str | None, Field(title='Stat')] = ''
-    diff: Annotated[str | None, Field(title='Diff')] = ''
-    diff_lines: Annotated[int | None, Field(title='Diff Lines')] = 0
-    empty: Annotated[bool | None, Field(title='Empty')] = False
+    success: Annotated[bool, Field(title='Success')] = False
+    stat: Annotated[str, Field(title='Stat')] = ''
+    diff: Annotated[str, Field(title='Diff')] = ''
+    diff_lines: Annotated[int, Field(title='Diff Lines')] = 0
+    empty: Annotated[bool, Field(title='Empty')] = False
     error: Annotated[str | None, Field(title='Error')] = None
 
 
@@ -5069,10 +5052,10 @@ class RoomContext(BaseModel):
     )
     purpose: Annotated[str, Field(title='Purpose')]
     notes: Annotated[str, Field(title='Notes')]
-    routing: Annotated[
-        Literal['everyone', 'lead', 'auto'] | None, Field(title='Routing')
-    ] = 'everyone'
-    lead_member_id: Annotated[str | None, Field(title='Lead Member Id')] = ''
+    routing: Annotated[Literal['everyone', 'lead', 'auto'], Field(title='Routing')] = (
+        'everyone'
+    )
+    lead_member_id: Annotated[str, Field(title='Lead Member Id')] = ''
 
 
 class RoomEvent(BaseModel):
@@ -5087,7 +5070,7 @@ class RoomEvent(BaseModel):
     authority_epoch: Annotated[int | None, Field(title='Authority Epoch')] = None
     payload: Annotated[dict[str, Any], Field(title='Payload')]
     created_at: Annotated[float, Field(title='Created At')]
-    idempotent: Annotated[bool | None, Field(title='Idempotent')] = False
+    idempotent: Annotated[bool, Field(title='Idempotent')] = False
 
 
 class RoomExecutionPolicy(BaseModel):
@@ -5202,7 +5185,7 @@ class SessionAccountUsage(BaseModel):
         extra='allow',
     )
     lines: Annotated[list[str], Field(title='Lines')]
-    nous_lines: Annotated[list[str] | None, Field(title='Nous Lines')] = []
+    nous_lines: Annotated[list[str], Field(title='Nous Lines')] = []
     nous_route: Annotated[bool, Field(title='Nous Route')]
     nous_usage: NousUsageDollars | None = None
 
@@ -5221,7 +5204,7 @@ class SessionActivateParams(BaseModel):
     session_id: Annotated[str, Field(title='Session Id')]
     profile: Annotated[str | None, Field(title='Profile')] = None
     cols: Annotated[int | None, Field(title='Cols')] = None
-    omit_messages: Annotated[bool | None, Field(title='Omit Messages')] = False
+    omit_messages: Annotated[bool, Field(title='Omit Messages')] = False
 
 
 class SessionActiveItem(BaseModel):
@@ -5262,7 +5245,7 @@ class SessionArchiveParams(BaseModel):
     )
     session_id: Annotated[str | None, Field(title='Session Id')] = None
     session_key: Annotated[str | None, Field(title='Session Key')] = None
-    archived: Annotated[bool | None, Field(title='Archived')] = True
+    archived: Annotated[bool, Field(title='Archived')] = True
     profile: Annotated[str | None, Field(title='Profile')] = None
 
 
@@ -5373,8 +5356,7 @@ class SessionContextBreakdownResult(BaseModel):
     context_source: Annotated[str, Field(title='Context Source')]
     model: Annotated[str, Field(title='Model')]
     context_files: Annotated[
-        list[ContextFileSource] | None,
-        Field(title='Context Files', validate_default=True),
+        list[ContextFileSource], Field(title='Context Files', validate_default=True)
     ] = []
     prompt_cache: PromptCacheWindow | None = None
 
@@ -5458,14 +5440,10 @@ class SessionCreateParams(BaseModel):
     reasoning_effort: Annotated[str | None, Field(title='Reasoning Effort')] = None
     fast: Annotated[bool | None, Field(title='Fast')] = None
     service_tier: Annotated[str | None, Field(title='Service Tier')] = None
-    close_on_disconnect: Annotated[bool | None, Field(title='Close On Disconnect')] = (
-        False
-    )
-    hidden: Annotated[bool | None, Field(title='Hidden')] = False
-    room_plumbing: Annotated[bool | None, Field(title='Room Plumbing')] = False
-    follow_profile_config: Annotated[
-        bool | None, Field(title='Follow Profile Config')
-    ] = False
+    close_on_disconnect: Annotated[bool, Field(title='Close On Disconnect')] = False
+    hidden: Annotated[bool, Field(title='Hidden')] = False
+    room_plumbing: Annotated[bool, Field(title='Room Plumbing')] = False
+    follow_profile_config: Annotated[bool, Field(title='Follow Profile Config')] = False
     idempotency_key: Annotated[str | None, Field(title='Idempotency Key')] = None
 
 
@@ -5558,8 +5536,8 @@ class SessionExportParams(BaseModel):
     )
     session_id: Annotated[str, Field(title='Session Id')]
     profile: Annotated[str | None, Field(title='Profile')] = None
-    format: Annotated[str | None, Field(title='Format')] = 'json'
-    redact: Annotated[bool | None, Field(title='Redact')] = False
+    format: Annotated[str, Field(title='Format')] = 'json'
+    redact: Annotated[bool, Field(title='Redact')] = False
 
 
 class SessionExportResult(BaseModel):
@@ -5584,7 +5562,7 @@ class SessionForeignImportResult(BaseModel):
         extra='allow',
     )
     session_id: Annotated[str, Field(title='Session Id')]
-    already_imported: Annotated[bool | None, Field(title='Already Imported')] = False
+    already_imported: Annotated[bool, Field(title='Already Imported')] = False
 
 
 class SessionForeignListParams(BaseModel):
@@ -5602,8 +5580,8 @@ class SessionForeignPreviewResult(BaseModel):
         extra='allow',
     )
     messages: Annotated[list[ForeignTurn] | None, Field(title='Messages')] = None
-    total: Annotated[int | None, Field(title='Total')] = 0
-    truncated: Annotated[bool | None, Field(title='Truncated')] = False
+    total: Annotated[int, Field(title='Total')] = 0
+    truncated: Annotated[bool, Field(title='Truncated')] = False
     already_imported: Annotated[str | None, Field(title='Already Imported')] = None
     cwd: Annotated[str | None, Field(title='Cwd')] = None
 
@@ -5644,7 +5622,7 @@ class SessionListParams(BaseModel):
     profile: Annotated[str | None, Field(title='Profile')] = None
     title: Annotated[str | None, Field(title='Title')] = None
     limit: Annotated[int | None, Field(title='Limit')] = None
-    include_hidden: Annotated[bool | None, Field(title='Include Hidden')] = False
+    include_hidden: Annotated[bool, Field(title='Include Hidden')] = False
 
 
 class SessionListRow(BaseModel):
@@ -5653,12 +5631,12 @@ class SessionListRow(BaseModel):
     )
     id: Annotated[str, Field(title='Id')]
     resolved_id: Annotated[str | None, Field(title='Resolved Id')] = None
-    title: Annotated[str | None, Field(title='Title')] = ''
-    preview: Annotated[str | None, Field(title='Preview')] = ''
-    started_at: Annotated[float | None, Field(title='Started At')] = 0
-    message_count: Annotated[int | None, Field(title='Message Count')] = 0
+    title: Annotated[str, Field(title='Title')] = ''
+    preview: Annotated[str, Field(title='Preview')] = ''
+    started_at: Annotated[float, Field(title='Started At')] = 0
+    message_count: Annotated[int, Field(title='Message Count')] = 0
     live_message_count: Annotated[int | None, Field(title='Live Message Count')] = None
-    source: Annotated[str | None, Field(title='Source')] = ''
+    source: Annotated[str, Field(title='Source')] = ''
     field_lineage_root_id: Annotated[
         str | None, Field(alias='_lineage_root_id', title='Lineage Root Id')
     ] = None
@@ -5754,14 +5732,12 @@ class SessionResumeParams(BaseModel):
     profile: Annotated[str | None, Field(title='Profile')] = None
     cols: Annotated[int | None, Field(title='Cols')] = None
     source: Annotated[str | None, Field(title='Source')] = None
-    lazy: Annotated[bool | None, Field(title='Lazy')] = False
-    defer_history: Annotated[bool | None, Field(title='Defer History')] = False
-    omit_messages: Annotated[bool | None, Field(title='Omit Messages')] = False
-    eager_build: Annotated[bool | None, Field(title='Eager Build')] = False
-    close_on_disconnect: Annotated[bool | None, Field(title='Close On Disconnect')] = (
-        False
-    )
-    inline_images: Annotated[bool | None, Field(title='Inline Images')] = True
+    lazy: Annotated[bool, Field(title='Lazy')] = False
+    defer_history: Annotated[bool, Field(title='Defer History')] = False
+    omit_messages: Annotated[bool, Field(title='Omit Messages')] = False
+    eager_build: Annotated[bool, Field(title='Eager Build')] = False
+    close_on_disconnect: Annotated[bool, Field(title='Close On Disconnect')] = False
+    inline_images: Annotated[bool, Field(title='Inline Images')] = True
 
 
 class SessionResumeProgressPayload(BaseModel):
@@ -5898,14 +5874,14 @@ class SessionUsageResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    model: Annotated[str | None, Field(title='Model')] = ''
-    input: Annotated[int | None, Field(title='Input')] = 0
-    output: Annotated[int | None, Field(title='Output')] = 0
-    reasoning: Annotated[int | None, Field(title='Reasoning')] = 0
-    prompt: Annotated[int | None, Field(title='Prompt')] = 0
-    completion: Annotated[int | None, Field(title='Completion')] = 0
-    total: Annotated[int | None, Field(title='Total')] = 0
-    calls: Annotated[int | None, Field(title='Calls')] = 0
+    model: Annotated[str, Field(title='Model')] = ''
+    input: Annotated[int, Field(title='Input')] = 0
+    output: Annotated[int, Field(title='Output')] = 0
+    reasoning: Annotated[int, Field(title='Reasoning')] = 0
+    prompt: Annotated[int, Field(title='Prompt')] = 0
+    completion: Annotated[int, Field(title='Completion')] = 0
+    total: Annotated[int, Field(title='Total')] = 0
+    calls: Annotated[int, Field(title='Calls')] = 0
     compressions: Annotated[int | None, Field(title='Compressions')] = None
     context_used: Annotated[int | None, Field(title='Context Used')] = None
     context_max: Annotated[int | None, Field(title='Context Max')] = None
@@ -6044,7 +6020,7 @@ class SetupReadyPayload(BaseModel):
     free_tier_route: Annotated[bool, Field(title='Free Tier Route')]
     has_identity: Annotated[bool, Field(title='Has Identity')]
     other_providers: Annotated[bool, Field(title='Other Providers')]
-    error: Annotated[str | None, Field(title='Error')] = ''
+    error: Annotated[str, Field(title='Error')] = ''
     error_code: Annotated[str | None, Field(title='Error Code')] = None
     retryable: Annotated[bool | None, Field(title='Retryable')] = None
     retry_after: Annotated[int | None, Field(title='Retry After')] = None
@@ -6123,7 +6099,7 @@ class SharedMetricsConsentResult(BaseModel):
     enabled: Annotated[bool, Field(title='Enabled')]
     send: Annotated[bool, Field(title='Send')]
     decided: Annotated[bool, Field(title='Decided')]
-    reask: Annotated[bool | None, Field(title='Reask')] = False
+    reask: Annotated[bool, Field(title='Reask')] = False
 
 
 class SharedMetricsDesktopActionDay(BaseModel):
@@ -6148,7 +6124,7 @@ class SharedMetricsDesktopDislikeParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     signal: Annotated[str, Field(title='Signal')]
-    target: Annotated[str | None, Field(title='Target')] = ''
+    target: Annotated[str, Field(title='Target')] = ''
     setting: Annotated[str | None, Field(title='Setting')] = None
 
 
@@ -6189,7 +6165,7 @@ class SharedMetricsDesktopLongFramesParams(BaseModel):
     frames: Annotated[
         list[SharedMetricsDesktopLongFrameCount] | None, Field(title='Frames')
     ] = None
-    visible_ms: Annotated[float | None, Field(title='Visible Ms')] = 0
+    visible_ms: Annotated[float, Field(title='Visible Ms')] = 0
 
 
 class SharedMetricsDesktopModeDay(BaseModel):
@@ -6197,8 +6173,8 @@ class SharedMetricsDesktopModeDay(BaseModel):
         extra='allow',
     )
     mode: Annotated[Literal['bots', 'sessions'], Field(title='Mode')]
-    active_ms: Annotated[float | None, Field(title='Active Ms')] = 0
-    messages_sent: Annotated[int | None, Field(title='Messages Sent')] = 0
+    active_ms: Annotated[float, Field(title='Active Ms')] = 0
+    messages_sent: Annotated[int, Field(title='Messages Sent')] = 0
 
 
 class SharedMetricsDesktopOnboardingParams(BaseModel):
@@ -6216,8 +6192,8 @@ class SharedMetricsSetParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     enabled: Annotated[bool, Field(title='Enabled')]
-    send: Annotated[bool | None, Field(title='Send')] = False
-    first_run: Annotated[bool | None, Field(title='First Run')] = False
+    send: Annotated[bool, Field(title='Send')] = False
+    first_run: Annotated[bool, Field(title='First Run')] = False
 
 
 class SharedMetricsSlashCommandParams(BaseModel):
@@ -6313,9 +6289,9 @@ class SkillBrowseItem(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    name: Annotated[str | None, Field(title='Name')] = ''
-    description: Annotated[str | None, Field(title='Description')] = ''
-    source: Annotated[str | None, Field(title='Source')] = ''
+    name: Annotated[str, Field(title='Name')] = ''
+    description: Annotated[str, Field(title='Description')] = ''
+    source: Annotated[str, Field(title='Source')] = ''
     trust: Annotated[str | None, Field(title='Trust')] = None
     identifier: Annotated[str | None, Field(title='Identifier')] = None
 
@@ -6324,8 +6300,8 @@ class SkillCatalogEntry(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    usage: Annotated[int | None, Field(title='Usage')] = 0
-    origin: Annotated[str | None, Field(title='Origin')] = 'local'
+    usage: Annotated[int, Field(title='Usage')] = 0
+    origin: Annotated[str, Field(title='Origin')] = 'local'
 
 
 class SkillCommandRef(BaseModel):
@@ -6333,7 +6309,7 @@ class SkillCommandRef(BaseModel):
         extra='allow',
     )
     name: Annotated[str, Field(title='Name')]
-    description: Annotated[str | None, Field(title='Description')] = ''
+    description: Annotated[str, Field(title='Description')] = ''
 
 
 class SkillHubHit(BaseModel):
@@ -6370,8 +6346,8 @@ class SkillsManageParams(BaseModel):
         extra='forbid',
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
-    action: Annotated[SkillsAction | None, Field(validate_default=True)] = cast(
-        'SkillsAction | None', 'list'
+    action: Annotated[SkillsAction, Field(validate_default=True)] = cast(
+        'SkillsAction', 'list'
     )
     query: Annotated[str | None, Field(title='Query')] = None
     page: Annotated[int | None, Field(title='Page')] = None
@@ -6400,8 +6376,8 @@ class SkillsReloadDiff(BaseModel):
     added: Annotated[list[SkillCommandRef] | None, Field(title='Added')] = None
     removed: Annotated[list[SkillCommandRef] | None, Field(title='Removed')] = None
     unchanged: Annotated[list[str] | None, Field(title='Unchanged')] = None
-    total: Annotated[int | None, Field(title='Total')] = 0
-    commands: Annotated[int | None, Field(title='Commands')] = 0
+    total: Annotated[int, Field(title='Total')] = 0
+    commands: Annotated[int, Field(title='Commands')] = 0
 
 
 class SkillsReloadParams(BaseModel):
@@ -6424,16 +6400,16 @@ class SkinPayload(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    name: Annotated[str | None, Field(title='Name')] = ''
-    description: Annotated[str | None, Field(title='Description')] = ''
+    name: Annotated[str, Field(title='Name')] = ''
+    description: Annotated[str, Field(title='Description')] = ''
     colors: Annotated[dict[str, str] | None, Field(title='Colors')] = None
     light_colors: Annotated[dict[str, str] | None, Field(title='Light Colors')] = None
     dark_colors: Annotated[dict[str, str] | None, Field(title='Dark Colors')] = None
     branding: Annotated[dict[str, str] | None, Field(title='Branding')] = None
-    banner_logo: Annotated[str | None, Field(title='Banner Logo')] = ''
-    banner_hero: Annotated[str | None, Field(title='Banner Hero')] = ''
-    tool_prefix: Annotated[str | None, Field(title='Tool Prefix')] = ''
-    help_header: Annotated[str | None, Field(title='Help Header')] = ''
+    banner_logo: Annotated[str, Field(title='Banner Logo')] = ''
+    banner_hero: Annotated[str, Field(title='Banner Hero')] = ''
+    tool_prefix: Annotated[str, Field(title='Tool Prefix')] = ''
+    help_header: Annotated[str, Field(title='Help Header')] = ''
 
 
 class SlashExecParams(BaseModel):
@@ -6468,8 +6444,8 @@ class SpawnTreeEntry(BaseModel):
     session_id: Annotated[str | None, Field(title='Session Id')] = None
     started_at: Annotated[float | None, Field(title='Started At')] = None
     finished_at: Annotated[float | None, Field(title='Finished At')] = None
-    label: Annotated[str | None, Field(title='Label')] = ''
-    count: Annotated[int | None, Field(title='Count')] = 0
+    label: Annotated[str, Field(title='Label')] = ''
+    count: Annotated[int, Field(title='Count')] = 0
 
 
 class SpawnTreeListParams(BaseModel):
@@ -6478,7 +6454,7 @@ class SpawnTreeListParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     session_id: Annotated[str | None, Field(title='Session Id')] = None
-    cross_session: Annotated[bool | None, Field(title='Cross Session')] = False
+    cross_session: Annotated[bool, Field(title='Cross Session')] = False
     limit: Annotated[int | None, Field(title='Limit')] = None
 
 
@@ -6557,11 +6533,9 @@ class StoredTranscriptParams(BaseModel):
     session_id: Annotated[str, Field(title='Session Id')]
     subagent_id: Annotated[str | None, Field(title='Subagent Id')] = None
     cursor: Annotated[str | None, Field(title='Cursor')] = None
-    limit: Annotated[int | None, Field(title='Limit')] = 100
-    order: Annotated[Literal['oldest', 'latest'] | None, Field(title='Order')] = (
-        'oldest'
-    )
-    inline_images: Annotated[bool | None, Field(title='Inline Images')] = False
+    limit: Annotated[int, Field(title='Limit')] = 100
+    order: Annotated[Literal['oldest', 'latest'], Field(title='Order')] = 'oldest'
+    inline_images: Annotated[bool, Field(title='Inline Images')] = False
 
 
 class StreamDeltaPayload(BaseModel):
@@ -6604,8 +6578,8 @@ class SubagentRosterEntry(BaseModel):
         extra='allow',
     )
     session_id: Annotated[str, Field(title='Session Id')]
-    subagents: Annotated[int | None, Field(title='Subagents')] = 0
-    background: Annotated[int | None, Field(title='Background')] = 0
+    subagents: Annotated[int, Field(title='Subagents')] = 0
+    background: Annotated[int, Field(title='Background')] = 0
 
 
 class SubagentRosterResult(BaseModel):
@@ -6671,9 +6645,9 @@ class SubagentTailResult(BaseModel):
         extra='allow',
     )
     subagent_id: Annotated[str, Field(title='Subagent Id')]
-    available: Annotated[bool | None, Field(title='Available')] = False
-    text: Annotated[str | None, Field(title='Text')] = ''
-    truncated: Annotated[bool | None, Field(title='Truncated')] = False
+    available: Annotated[bool, Field(title='Available')] = False
+    text: Annotated[str, Field(title='Text')] = ''
+    truncated: Annotated[bool, Field(title='Truncated')] = False
 
 
 class SubscriptionChangeEffect(
@@ -6693,7 +6667,7 @@ class SubscriptionChangeParams(BaseModel):
     subscription_type_id: Annotated[str | None, Field(title='Subscription Type Id')] = (
         None
     )
-    cancel: Annotated[bool | None, Field(title='Cancel')] = False
+    cancel: Annotated[bool, Field(title='Cancel')] = False
 
 
 class SubscriptionContext(RootModel[Literal['personal', 'team']]):
@@ -6787,7 +6761,7 @@ class SudoRequestParams(BaseModel):
         extra='allow',
     )
     session_id: Annotated[str, Field(title='Session Id')]
-    command: Annotated[str | None, Field(title='Command')] = ''
+    command: Annotated[str, Field(title='Command')] = ''
 
 
 class SystemBatteryParams(BaseModel):
@@ -6804,8 +6778,8 @@ class SystemBatteryResult(BaseModel):
     available: Annotated[bool, Field(title='Available')]
     percent: Annotated[int | None, Field(title='Percent')] = None
     plugged: Annotated[bool | None, Field(title='Plugged')] = None
-    category: Annotated[BatteryCategory | None, Field(validate_default=True)] = cast(
-        'BatteryCategory | None', 'dim'
+    category: Annotated[BatteryCategory, Field(validate_default=True)] = cast(
+        'BatteryCategory', 'dim'
     )
 
 
@@ -6982,10 +6956,10 @@ class ToolsetEntry(BaseModel):
         extra='allow',
     )
     name: Annotated[str, Field(title='Name')]
-    enabled: Annotated[bool | None, Field(title='Enabled')] = True
-    label: Annotated[str | None, Field(title='Label')] = ''
-    description: Annotated[str | None, Field(title='Description')] = ''
-    tool_count: Annotated[int | None, Field(title='Tool Count')] = 0
+    enabled: Annotated[bool, Field(title='Enabled')] = True
+    label: Annotated[str, Field(title='Label')] = ''
+    description: Annotated[str, Field(title='Description')] = ''
+    tool_count: Annotated[int, Field(title='Tool Count')] = 0
 
 
 class ToolsetRow(BaseModel):
@@ -7037,8 +7011,8 @@ class UiMetaConflict(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    expected: Annotated[Any | None, Field(title='Expected')] = None
-    actual: Annotated[int | None, Field(title='Actual')] = 0
+    expected: Annotated[Any, Field(title='Expected')] = None
+    actual: Annotated[int, Field(title='Actual')] = 0
 
 
 class UndoIntent(RootModel[Literal['retry', 'undo']]):
@@ -7057,14 +7031,14 @@ class Usage(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    model: Annotated[str | None, Field(title='Model')] = ''
-    input: Annotated[int | None, Field(title='Input')] = 0
-    output: Annotated[int | None, Field(title='Output')] = 0
-    reasoning: Annotated[int | None, Field(title='Reasoning')] = 0
-    prompt: Annotated[int | None, Field(title='Prompt')] = 0
-    completion: Annotated[int | None, Field(title='Completion')] = 0
-    total: Annotated[int | None, Field(title='Total')] = 0
-    calls: Annotated[int | None, Field(title='Calls')] = 0
+    model: Annotated[str, Field(title='Model')] = ''
+    input: Annotated[int, Field(title='Input')] = 0
+    output: Annotated[int, Field(title='Output')] = 0
+    reasoning: Annotated[int, Field(title='Reasoning')] = 0
+    prompt: Annotated[int, Field(title='Prompt')] = 0
+    completion: Annotated[int, Field(title='Completion')] = 0
+    total: Annotated[int, Field(title='Total')] = 0
+    calls: Annotated[int, Field(title='Calls')] = 0
     compressions: Annotated[int | None, Field(title='Compressions')] = None
     context_used: Annotated[int | None, Field(title='Context Used')] = None
     context_max: Annotated[int | None, Field(title='Context Max')] = None
@@ -7103,7 +7077,7 @@ class UsageLimitSuggestion(BaseModel):
     model: Annotated[str, Field(title='Model')]
     label: Annotated[str, Field(title='Label')]
     note: Annotated[str, Field(title='Note')]
-    provider: Annotated[str | None, Field(title='Provider')] = 'nous'
+    provider: Annotated[str, Field(title='Provider')] = 'nous'
 
 
 class ValueResult(BaseModel):
@@ -7137,7 +7111,7 @@ class VaultItem(BaseModel):
     kind: Annotated[str, Field(title='Kind')]
     label: Annotated[str, Field(title='Label')]
     origin: Annotated[str | None, Field(title='Origin')] = None
-    created_at: Annotated[str | None, Field(title='Created At')] = ''
+    created_at: Annotated[str, Field(title='Created At')] = ''
     identifier: Annotated[str | None, Field(title='Identifier')] = None
     identifier_type: Annotated[str | None, Field(title='Identifier Type')] = None
     has_otp: Annotated[bool | None, Field(title='Has Otp')] = None
@@ -7168,7 +7142,7 @@ class VaultLockResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    locked: Annotated[bool | None, Field(title='Locked')] = True
+    locked: Annotated[bool, Field(title='Locked')] = True
 
 
 class VaultPreviewFillParams(BaseModel):
@@ -7274,7 +7248,7 @@ class VaultUnlockResult(BaseModel):
         extra='allow',
     )
     name: Annotated[str, Field(title='Name')]
-    unlocked: Annotated[bool | None, Field(title='Unlocked')] = True
+    unlocked: Annotated[bool, Field(title='Unlocked')] = True
 
 
 class VerificationEvidenceRow(BaseModel):
@@ -7338,8 +7312,8 @@ class VoiceRecordParams(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    action: Annotated[VoiceRecordAction | None, Field(validate_default=True)] = cast(
-        'VoiceRecordAction | None', 'start'
+    action: Annotated[VoiceRecordAction, Field(validate_default=True)] = cast(
+        'VoiceRecordAction', 'start'
     )
     session_id: Annotated[str | None, Field(title='Session Id')] = None
     profile: Annotated[str | None, Field(title='Profile')] = None
@@ -7368,8 +7342,8 @@ class VoiceToggleParams(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    action: Annotated[VoiceToggleAction | None, Field(validate_default=True)] = cast(
-        'VoiceToggleAction | None', 'status'
+    action: Annotated[VoiceToggleAction, Field(validate_default=True)] = cast(
+        'VoiceToggleAction', 'status'
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
 
@@ -7419,7 +7393,7 @@ class WaitBarrierTarget(BaseModel):
     )
     type: Annotated[Literal['session', 'pid'], Field(title='Type')]
     target: Annotated[str | int, Field(title='Target')]
-    reason: Annotated[str | None, Field(title='Reason')] = ''
+    reason: Annotated[str, Field(title='Reason')] = ''
 
 
 class WaitBarrierUntil(BaseModel):
@@ -7428,7 +7402,7 @@ class WaitBarrierUntil(BaseModel):
     )
     type: Annotated[Literal['until'], Field(title='Type')]
     until_at: Annotated[float, Field(title='Until At')]
-    reason: Annotated[str | None, Field(title='Reason')] = ''
+    reason: Annotated[str, Field(title='Reason')] = ''
 
 
 class WakeControlParams(BaseModel):
@@ -7890,12 +7864,12 @@ class CanonicalProfileRow(BaseModel):
     )
     name: Annotated[str, Field(title='Name')]
     path: Annotated[str, Field(title='Path')]
-    is_default: Annotated[bool | None, Field(title='Is Default')] = False
+    is_default: Annotated[bool, Field(title='Is Default')] = False
     model: Annotated[str | None, Field(title='Model')] = None
     provider: Annotated[str | None, Field(title='Provider')] = None
-    description: Annotated[str | None, Field(title='Description')] = ''
-    display_name: Annotated[str | None, Field(title='Display Name')] = ''
-    skill_count: Annotated[int | None, Field(title='Skill Count')] = 0
+    description: Annotated[str, Field(title='Description')] = ''
+    display_name: Annotated[str, Field(title='Display Name')] = ''
+    skill_count: Annotated[int, Field(title='Skill Count')] = 0
     previous_names: Annotated[list[str] | None, Field(title='Previous Names')] = None
     last_session: ProfileCanonicalSession | None = None
     worker_session: ProfileWorkerSession | None = None
@@ -7904,7 +7878,7 @@ class CanonicalProfileRow(BaseModel):
         dict[str, int] | None, Field(title='Ui Meta Revisions')
     ] = None
     ui_meta: Annotated[dict[str, Any] | None, Field(title='Ui Meta')] = None
-    has_avatar: Annotated[bool | None, Field(title='Has Avatar')] = False
+    has_avatar: Annotated[bool, Field(title='Has Avatar')] = False
 
 
 class CanonicalProfilesResult(BaseModel):
@@ -7912,8 +7886,8 @@ class CanonicalProfilesResult(BaseModel):
         extra='allow',
     )
     profiles: Annotated[list[CanonicalProfileRow], Field(title='Profiles')]
-    bot_mode_protocol: Annotated[bool | None, Field(title='Bot Mode Protocol')] = True
-    install_id: Annotated[str | None, Field(title='Install Id')] = ''
+    bot_mode_protocol: Annotated[bool, Field(title='Bot Mode Protocol')] = True
+    install_id: Annotated[str, Field(title='Install Id')] = ''
 
 
 class CanonicalRoomCreateParams(BaseModel):
@@ -8078,16 +8052,16 @@ class CanonicalSubmitParams(BaseModel):
     text: Annotated[str, Field(title='Text')]
     submission_id: Annotated[str | None, Field(title='Submission Id')] = None
     input_id: Annotated[str | None, Field(title='Input Id')] = None
-    queued: Annotated[bool | None, Field(title='Queued')] = False
+    queued: Annotated[bool, Field(title='Queued')] = False
     attachments: Annotated[
         list[CanonicalAttachment] | None, Field(title='Attachments')
     ] = None
-    finite: Annotated[bool | None, Field(title='Finite')] = False
-    unattended: Annotated[bool | None, Field(title='Unattended')] = False
+    finite: Annotated[bool, Field(title='Finite')] = False
+    unattended: Annotated[bool, Field(title='Unattended')] = False
     surface: Annotated[str | None, Field(title='Surface')] = None
     voice_context: Annotated[str | None, Field(title='Voice Context')] = None
-    interrupted: Annotated[bool | None, Field(title='Interrupted')] = False
-    voice_turn: Annotated[bool | None, Field(title='Voice Turn')] = False
+    interrupted: Annotated[bool, Field(title='Interrupted')] = False
+    voice_turn: Annotated[bool, Field(title='Voice Turn')] = False
     display_kind: Annotated[Literal['hidden'] | None, Field(title='Display Kind')] = (
         None
     )
@@ -8095,7 +8069,7 @@ class CanonicalSubmitParams(BaseModel):
     turn_author: CanonicalTurnAuthor | None = None
     api_text: Annotated[str | None, Field(title='Api Text')] = None
     model_override: CanonicalModelOverride | None = None
-    clarify_batch: Annotated[bool | None, Field(title='Clarify Batch')] = False
+    clarify_batch: Annotated[bool, Field(title='Clarify Batch')] = False
 
 
 class CanonicalSubmitResult(RootModel[AdmissionStatus | CanonicalVoiceStopped]):
@@ -8152,11 +8126,9 @@ class CommandsCatalogResult(BaseModel):
         None
     )
     skills: Annotated[dict[str, SkillCatalogEntry] | None, Field(title='Skills')] = None
-    skill_count: Annotated[int | None, Field(title='Skill Count')] = 0
-    warning: Annotated[str | None, Field(title='Warning')] = ''
-    plugin_discovery_error: Annotated[
-        str | None, Field(title='Plugin Discovery Error')
-    ] = ''
+    skill_count: Annotated[int, Field(title='Skill Count')] = 0
+    warning: Annotated[str, Field(title='Warning')] = ''
+    plugin_discovery_error: Annotated[str, Field(title='Plugin Discovery Error')] = ''
     plugin_commands: Annotated[
         dict[str, str] | None, Field(title='Plugin Commands')
     ] = None
@@ -8246,7 +8218,7 @@ class ConnectorAccountRow(BaseModel):
     label: Annotated[str, Field(title='Label')]
     alias: Annotated[str | None, Field(title='Alias')] = None
     active: Annotated[bool, Field(title='Active')]
-    disabled: Annotated[bool | None, Field(title='Disabled')] = False
+    disabled: Annotated[bool, Field(title='Disabled')] = False
     created_at: Annotated[str, Field(title='Created At')]
     updated_at: Annotated[str, Field(title='Updated At')]
 
@@ -8368,7 +8340,7 @@ class ConnectorsConnectParams(BaseModel):
         SessionOwner | AccountOwner, Field(discriminator='type', title='Owner')
     ]
     connectors: Annotated[list[Connector1], Field(min_length=1, title='Connectors')]
-    reconnect: Annotated[bool | None, Field(title='Reconnect')] = False
+    reconnect: Annotated[bool, Field(title='Reconnect')] = False
     alias: Annotated[Alias | None, Field(title='Alias')] = None
     connection_id: Annotated[ConnectionId | None, Field(title='Connection Id')] = None
 
@@ -8417,7 +8389,7 @@ class DisplayLease(BaseModel):
     viewer_hash: Annotated[str | None, Field(title='Viewer Hash')] = None
     since: Annotated[float, Field(title='Since')]
     epoch: Annotated[int, Field(title='Epoch')]
-    reason: Annotated[str | None, Field(title='Reason')] = ''
+    reason: Annotated[str, Field(title='Reason')] = ''
 
 
 class DisplayLeasePayload(BaseModel):
@@ -8455,7 +8427,7 @@ class DisplayObserveResult(BaseModel):
         None
     )
     memory_limit_mb: Annotated[int | None, Field(title='Memory Limit Mb')] = None
-    placement: Annotated[str | None, Field(title='Placement')] = 'gateway'
+    placement: Annotated[str, Field(title='Placement')] = 'gateway'
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
     profile_key: Annotated[str, Field(title='Profile Key')]
@@ -8484,7 +8456,7 @@ class DisplayStatus(BaseModel):
         None
     )
     memory_limit_mb: Annotated[int | None, Field(title='Memory Limit Mb')] = None
-    placement: Annotated[str | None, Field(title='Placement')] = 'gateway'
+    placement: Annotated[str, Field(title='Placement')] = 'gateway'
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
     profile_key: Annotated[str, Field(title='Profile Key')]
@@ -8510,7 +8482,7 @@ class DisplayStatusPayload(BaseModel):
         None
     )
     memory_limit_mb: Annotated[int | None, Field(title='Memory Limit Mb')] = None
-    placement: Annotated[str | None, Field(title='Placement')] = 'gateway'
+    placement: Annotated[str, Field(title='Placement')] = 'gateway'
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
     profile_key: Annotated[str, Field(title='Profile Key')]
@@ -8536,7 +8508,7 @@ class DisplayStopResult(BaseModel):
         None
     )
     memory_limit_mb: Annotated[int | None, Field(title='Memory Limit Mb')] = None
-    placement: Annotated[str | None, Field(title='Placement')] = 'gateway'
+    placement: Annotated[str, Field(title='Placement')] = 'gateway'
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
     profile_key: Annotated[str, Field(title='Profile Key')]
@@ -8563,7 +8535,7 @@ class DisplaySwitchSandboxImageResult(BaseModel):
         None
     )
     memory_limit_mb: Annotated[int | None, Field(title='Memory Limit Mb')] = None
-    placement: Annotated[str | None, Field(title='Placement')] = 'gateway'
+    placement: Annotated[str, Field(title='Placement')] = 'gateway'
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
     profile_key: Annotated[str, Field(title='Profile Key')]
@@ -8589,11 +8561,11 @@ class ForeignSessionRow(BaseModel):
     id: Annotated[str, Field(title='Id')]
     source: ForeignSource
     label: Annotated[str, Field(title='Label')]
-    title: Annotated[str | None, Field(title='Title')] = ''
+    title: Annotated[str, Field(title='Title')] = ''
     cwd: Annotated[str | None, Field(title='Cwd')] = None
     mtime: Annotated[float, Field(title='Mtime')]
-    turn_count: Annotated[int | None, Field(title='Turn Count')] = 0
-    excerpt: Annotated[str | None, Field(title='Excerpt')] = ''
+    turn_count: Annotated[int, Field(title='Turn Count')] = 0
+    excerpt: Annotated[str, Field(title='Excerpt')] = ''
 
 
 class GatewayReadyPayload(BaseModel):
@@ -8640,7 +8612,7 @@ class GroupsContinueResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    continued: Annotated[bool | None, Field(title='Continued')] = True
+    continued: Annotated[bool, Field(title='Continued')] = True
     event: RoomEvent
 
 
@@ -8668,7 +8640,7 @@ class GroupsDiscardResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    discarded: Annotated[bool | None, Field(title='Discarded')] = True
+    discarded: Annotated[bool, Field(title='Discarded')] = True
     task: RoomTaskReceipt
 
 
@@ -8724,7 +8696,7 @@ class GroupsRetryResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    retried: Annotated[bool | None, Field(title='Retried')] = True
+    retried: Annotated[bool, Field(title='Retried')] = True
     task: RoomTaskReceipt
 
 
@@ -8734,8 +8706,8 @@ class GroupsSendResult(BaseModel):
     )
     event: RoomEvent
     client_event_id: Annotated[str | None, Field(title='Client Event Id')] = None
-    accepted: Annotated[bool | None, Field(title='Accepted')] = True
-    driver_started: Annotated[bool | None, Field(title='Driver Started')] = True
+    accepted: Annotated[bool, Field(title='Accepted')] = True
+    driver_started: Annotated[bool, Field(title='Driver Started')] = True
 
 
 class I18nCatalogParams(BaseModel):
@@ -8744,8 +8716,8 @@ class I18nCatalogParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     lang: Annotated[str, Field(title='Lang')]
-    surface: Annotated[LocaleSurface | None, Field(validate_default=True)] = cast(
-        'LocaleSurface | None', 'core'
+    surface: Annotated[LocaleSurface, Field(validate_default=True)] = cast(
+        'LocaleSurface', 'core'
     )
 
 
@@ -8845,7 +8817,7 @@ class McpServerRuntimeRow(BaseModel):
     status: McpRuntimeStatus
     source: McpServerSource
     plugin: Annotated[str | None, Field(title='Plugin')] = None
-    needs_auth: Annotated[bool | None, Field(title='Needs Auth')] = False
+    needs_auth: Annotated[bool, Field(title='Needs Auth')] = False
 
 
 class McpServersStatusResult(BaseModel):
@@ -8984,7 +8956,7 @@ class PluginUpdateAllRow(BaseModel):
     )
     name: Annotated[str, Field(title='Name')]
     status: PluginUpdateAllStatus
-    detail: Annotated[str | None, Field(title='Detail')] = ''
+    detail: Annotated[str, Field(title='Detail')] = ''
 
 
 class PreviewActRequestParams(BaseModel):
@@ -9026,12 +8998,12 @@ class ProfileRow(BaseModel):
     )
     name: Annotated[str, Field(title='Name')]
     path: Annotated[str, Field(title='Path')]
-    is_default: Annotated[bool | None, Field(title='Is Default')] = False
+    is_default: Annotated[bool, Field(title='Is Default')] = False
     model: Annotated[str | None, Field(title='Model')] = None
     provider: Annotated[str | None, Field(title='Provider')] = None
-    description: Annotated[str | None, Field(title='Description')] = ''
-    display_name: Annotated[str | None, Field(title='Display Name')] = ''
-    skill_count: Annotated[int | None, Field(title='Skill Count')] = 0
+    description: Annotated[str, Field(title='Description')] = ''
+    display_name: Annotated[str, Field(title='Display Name')] = ''
+    skill_count: Annotated[int, Field(title='Skill Count')] = 0
     previous_names: Annotated[list[str] | None, Field(title='Previous Names')] = None
     last_session: ProfileSessionPreview | None = None
     worker_session: ProfileWorkerSession | None = None
@@ -9040,7 +9012,7 @@ class ProfileRow(BaseModel):
         dict[str, int] | None, Field(title='Ui Meta Revisions')
     ] = None
     ui_meta: Annotated[dict[str, Any] | None, Field(title='Ui Meta')] = None
-    has_avatar: Annotated[bool | None, Field(title='Has Avatar')] = False
+    has_avatar: Annotated[bool, Field(title='Has Avatar')] = False
 
 
 class ProfilesConfigureApplied(BaseModel):
@@ -9077,12 +9049,12 @@ class ProfilesDescribeResult(BaseModel):
         extra='allow',
     )
     name: Annotated[str, Field(title='Name')]
-    description: Annotated[str | None, Field(title='Description')] = ''
-    soul: Annotated[str | None, Field(title='Soul')] = ''
+    description: Annotated[str, Field(title='Description')] = ''
+    soul: Annotated[str, Field(title='Soul')] = ''
     model: ProfileModelPin
     skills: Annotated[list[CapabilityEntry] | None, Field(title='Skills')] = None
     toolsets: Annotated[list[ToolsetEntry] | None, Field(title='Toolsets')] = None
-    toolsets_pinned: Annotated[bool | None, Field(title='Toolsets Pinned')] = False
+    toolsets_pinned: Annotated[bool, Field(title='Toolsets Pinned')] = False
     mcp_servers: Annotated[list[McpServerEntry] | None, Field(title='Mcp Servers')] = (
         None
     )
@@ -9093,8 +9065,8 @@ class ProfilesListResult(BaseModel):
         extra='allow',
     )
     profiles: Annotated[list[ProfileRow] | None, Field(title='Profiles')] = None
-    bot_mode_protocol: Annotated[bool | None, Field(title='Bot Mode Protocol')] = True
-    install_id: Annotated[str | None, Field(title='Install Id')] = ''
+    bot_mode_protocol: Annotated[bool, Field(title='Bot Mode Protocol')] = True
+    install_id: Annotated[str, Field(title='Install Id')] = ''
 
 
 class ProjectTreeLane(BaseModel):
@@ -9104,9 +9076,9 @@ class ProjectTreeLane(BaseModel):
     id: Annotated[str, Field(title='Id')]
     label: Annotated[str, Field(title='Label')]
     path: Annotated[str | None, Field(title='Path')] = None
-    isMain: Annotated[bool | None, Field(title='Ismain')] = False
-    isKanban: Annotated[bool | None, Field(title='Iskanban')] = False
-    isGit: Annotated[bool | None, Field(title='Isgit')] = True
+    isMain: Annotated[bool, Field(title='Ismain')] = False
+    isKanban: Annotated[bool, Field(title='Iskanban')] = False
+    isGit: Annotated[bool, Field(title='Isgit')] = True
     sessions: Annotated[list[ProjectTreeSession] | None, Field(title='Sessions')] = None
 
 
@@ -9118,7 +9090,7 @@ class ProjectTreeRepo(BaseModel):
     label: Annotated[str, Field(title='Label')]
     path: Annotated[str | None, Field(title='Path')] = None
     groups: Annotated[list[ProjectTreeLane] | None, Field(title='Groups')] = None
-    sessionCount: Annotated[int | None, Field(title='Sessioncount')] = 0
+    sessionCount: Annotated[int, Field(title='Sessioncount')] = 0
 
 
 class ProjectsDiscoverReposResult(BaseModel):
@@ -9170,7 +9142,7 @@ class ProviderUsageAccount(BaseModel):
         extra='allow',
     )
     id: Annotated[str, Field(title='Id')]
-    label: Annotated[str | None, Field(title='Label')] = ''
+    label: Annotated[str, Field(title='Label')] = ''
     windows: Annotated[list[ProviderUsageWindow] | None, Field(title='Windows')] = None
     state: Annotated[
         Literal['ready', 'limited', 'unknown', 'unavailable'], Field(title='State')
@@ -9216,7 +9188,7 @@ class Room(BaseModel):
     revision: Annotated[int, Field(title='Revision')]
     created_at: Annotated[float, Field(title='Created At')]
     updated_at: Annotated[float, Field(title='Updated At')]
-    idempotent: Annotated[bool | None, Field(title='Idempotent')] = False
+    idempotent: Annotated[bool, Field(title='Idempotent')] = False
     disbanded_at: Annotated[float | None, Field(title='Disbanded At')] = None
     latest_seq: Annotated[int | None, Field(title='Latest Seq')] = None
     adopted: Annotated[bool | None, Field(title='Adopted')] = None
@@ -9304,34 +9276,32 @@ class SessionCwdSetResult(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    model: Annotated[str | None, Field(title='Model')] = ''
-    provider: Annotated[str | None, Field(title='Provider')] = ''
-    reasoning_effort: Annotated[str | None, Field(title='Reasoning Effort')] = ''
-    reasoning_effort_wire: Annotated[
-        str | None, Field(title='Reasoning Effort Wire')
-    ] = ''
-    service_tier: Annotated[str | None, Field(title='Service Tier')] = ''
-    fast: Annotated[bool | None, Field(title='Fast')] = False
-    yolo: Annotated[bool | None, Field(title='Yolo')] = False
-    approval_mode: Annotated[str | None, Field(title='Approval Mode')] = 'manual'
+    model: Annotated[str, Field(title='Model')] = ''
+    provider: Annotated[str, Field(title='Provider')] = ''
+    reasoning_effort: Annotated[str, Field(title='Reasoning Effort')] = ''
+    reasoning_effort_wire: Annotated[str, Field(title='Reasoning Effort Wire')] = ''
+    service_tier: Annotated[str, Field(title='Service Tier')] = ''
+    fast: Annotated[bool, Field(title='Fast')] = False
+    yolo: Annotated[bool, Field(title='Yolo')] = False
+    approval_mode: Annotated[str, Field(title='Approval Mode')] = 'manual'
     tools: Annotated[dict[str, list[str]] | None, Field(title='Tools')] = None
     skills: Annotated[dict[str, list[str]] | None, Field(title='Skills')] = None
-    cwd: Annotated[str | None, Field(title='Cwd')] = ''
+    cwd: Annotated[str, Field(title='Cwd')] = ''
     branch: Annotated[str | None, Field(title='Branch')] = None
     project: ProjectRef | None = None
-    terminal_backend: Annotated[str | None, Field(title='Terminal Backend')] = ''
-    personality: Annotated[str | None, Field(title='Personality')] = ''
-    running: Annotated[bool | None, Field(title='Running')] = False
+    terminal_backend: Annotated[str, Field(title='Terminal Backend')] = ''
+    personality: Annotated[str, Field(title='Personality')] = ''
+    running: Annotated[bool, Field(title='Running')] = False
     turn_started_at: Annotated[float | None, Field(title='Turn Started At')] = None
-    title: Annotated[str | None, Field(title='Title')] = ''
-    stored_session_id: Annotated[str | None, Field(title='Stored Session Id')] = ''
+    title: Annotated[str, Field(title='Title')] = ''
+    stored_session_id: Annotated[str, Field(title='Stored Session Id')] = ''
     desktop_contract: Annotated[int | str | None, Field(title='Desktop Contract')] = (
         None
     )
-    version: Annotated[str | None, Field(title='Version')] = ''
-    release_date: Annotated[str | None, Field(title='Release Date')] = ''
+    version: Annotated[str, Field(title='Version')] = ''
+    release_date: Annotated[str, Field(title='Release Date')] = ''
     update_behind: Annotated[Any, Field(title='Update Behind')] = None
-    update_command: Annotated[str | None, Field(title='Update Command')] = ''
+    update_command: Annotated[str, Field(title='Update Command')] = ''
     usage: Usage | None = None
     profile_name: Annotated[str | None, Field(title='Profile Name')] = None
     mcp_servers: Annotated[list[McpServerStatus] | None, Field(title='Mcp Servers')] = (
@@ -9349,7 +9319,7 @@ class SessionForeignListResult(BaseModel):
     sessions: Annotated[list[ForeignSessionRow] | None, Field(title='Sessions')] = None
     next_offset: Annotated[int | None, Field(title='Next Offset')] = None
     host: Annotated[str, Field(title='Host')]
-    unreadable: Annotated[int | None, Field(title='Unreadable')] = 0
+    unreadable: Annotated[int, Field(title='Unreadable')] = 0
 
 
 class SessionListResult(BaseModel):
@@ -9363,34 +9333,32 @@ class SessionLiveInfo(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    model: Annotated[str | None, Field(title='Model')] = ''
-    provider: Annotated[str | None, Field(title='Provider')] = ''
-    reasoning_effort: Annotated[str | None, Field(title='Reasoning Effort')] = ''
-    reasoning_effort_wire: Annotated[
-        str | None, Field(title='Reasoning Effort Wire')
-    ] = ''
-    service_tier: Annotated[str | None, Field(title='Service Tier')] = ''
-    fast: Annotated[bool | None, Field(title='Fast')] = False
-    yolo: Annotated[bool | None, Field(title='Yolo')] = False
-    approval_mode: Annotated[str | None, Field(title='Approval Mode')] = 'manual'
+    model: Annotated[str, Field(title='Model')] = ''
+    provider: Annotated[str, Field(title='Provider')] = ''
+    reasoning_effort: Annotated[str, Field(title='Reasoning Effort')] = ''
+    reasoning_effort_wire: Annotated[str, Field(title='Reasoning Effort Wire')] = ''
+    service_tier: Annotated[str, Field(title='Service Tier')] = ''
+    fast: Annotated[bool, Field(title='Fast')] = False
+    yolo: Annotated[bool, Field(title='Yolo')] = False
+    approval_mode: Annotated[str, Field(title='Approval Mode')] = 'manual'
     tools: Annotated[dict[str, list[str]] | None, Field(title='Tools')] = None
     skills: Annotated[dict[str, list[str]] | None, Field(title='Skills')] = None
-    cwd: Annotated[str | None, Field(title='Cwd')] = ''
+    cwd: Annotated[str, Field(title='Cwd')] = ''
     branch: Annotated[str | None, Field(title='Branch')] = None
     project: ProjectRef | None = None
-    terminal_backend: Annotated[str | None, Field(title='Terminal Backend')] = ''
-    personality: Annotated[str | None, Field(title='Personality')] = ''
-    running: Annotated[bool | None, Field(title='Running')] = False
+    terminal_backend: Annotated[str, Field(title='Terminal Backend')] = ''
+    personality: Annotated[str, Field(title='Personality')] = ''
+    running: Annotated[bool, Field(title='Running')] = False
     turn_started_at: Annotated[float | None, Field(title='Turn Started At')] = None
-    title: Annotated[str | None, Field(title='Title')] = ''
-    stored_session_id: Annotated[str | None, Field(title='Stored Session Id')] = ''
+    title: Annotated[str, Field(title='Title')] = ''
+    stored_session_id: Annotated[str, Field(title='Stored Session Id')] = ''
     desktop_contract: Annotated[int | str | None, Field(title='Desktop Contract')] = (
         None
     )
-    version: Annotated[str | None, Field(title='Version')] = ''
-    release_date: Annotated[str | None, Field(title='Release Date')] = ''
+    version: Annotated[str, Field(title='Version')] = ''
+    release_date: Annotated[str, Field(title='Release Date')] = ''
     update_behind: Annotated[Any, Field(title='Update Behind')] = None
-    update_command: Annotated[str | None, Field(title='Update Command')] = ''
+    update_command: Annotated[str, Field(title='Update Command')] = ''
     usage: Usage | None = None
     profile_name: Annotated[str | None, Field(title='Profile Name')] = None
     mcp_servers: Annotated[list[McpServerStatus] | None, Field(title='Mcp Servers')] = (
@@ -9485,7 +9453,7 @@ class SetupBeatResult(BaseModel):
         Field(title='Answer'),
     ] = None
     said: Annotated[str | None, Field(title='Said')] = None
-    wrote_instead: Annotated[bool | None, Field(title='Wrote Instead')] = False
+    wrote_instead: Annotated[bool, Field(title='Wrote Instead')] = False
 
 
 class SharedMetricsDesktopDailyParams(BaseModel):
@@ -9494,7 +9462,7 @@ class SharedMetricsDesktopDailyParams(BaseModel):
     )
     profile: Annotated[str | None, Field(title='Profile')] = None
     day: Annotated[str, Field(title='Day')]
-    bot_count: Annotated[int | None, Field(title='Bot Count')] = 0
+    bot_count: Annotated[int, Field(title='Bot Count')] = 0
     modes: Annotated[list[SharedMetricsDesktopModeDay] | None, Field(title='Modes')] = (
         None
     )
@@ -9590,7 +9558,7 @@ class ToolLabel(BaseModel):
     emoji: Annotated[str, Field(title='Emoji')]
     text: Annotated[str, Field(title='Text')]
     name: Annotated[str, Field(title='Name')]
-    preview: Annotated[str | None, Field(title='Preview')] = ''
+    preview: Annotated[str, Field(title='Preview')] = ''
 
 
 class ToolStartPayload(BaseModel):
@@ -9678,7 +9646,7 @@ class UsageLimit(BaseModel):
         list[UsageLimitSuggestion] | None, Field(title='Suggestions')
     ] = None
     credits: UsageLimitCredits | None = None
-    current_model: Annotated[str | None, Field(title='Current Model')] = ''
+    current_model: Annotated[str, Field(title='Current Model')] = ''
 
 
 class UsageModel(BaseModel):
@@ -9758,7 +9726,7 @@ class BillingStateResult(BaseModel):
     )
     ok: Annotated[bool, Field(title='Ok')]
     logged_in: Annotated[bool, Field(title='Logged In')]
-    free_tier_account: Annotated[bool | None, Field(title='Free Tier Account')] = False
+    free_tier_account: Annotated[bool, Field(title='Free Tier Account')] = False
     free_tier_model: Annotated[str | None, Field(title='Free Tier Model')] = None
     org_name: Annotated[str | None, Field(title='Org Name')] = None
     org_slug: Annotated[str | None, Field(title='Org Slug')] = None
@@ -10019,7 +9987,7 @@ class MessageCompletePayload(BaseModel):
     model_config = ConfigDict(
         extra='allow',
     )
-    text: Annotated[str | Any | None, Field(title='Text')] = ''
+    text: Annotated[str | Any, Field(title='Text')] = ''
     usage: Usage | None = None
     status: TurnStatus | None = None
     reasoning: Annotated[str | None, Field(title='Reasoning')] = None
@@ -10127,12 +10095,12 @@ class ProjectTreeNode(BaseModel):
     path: Annotated[str | None, Field(title='Path')] = None
     color: Annotated[str | None, Field(title='Color')] = None
     icon: Annotated[str | None, Field(title='Icon')] = None
-    isAuto: Annotated[bool | None, Field(title='Isauto')] = False
-    isNoProject: Annotated[bool | None, Field(title='Isnoproject')] = False
-    sessionCount: Annotated[int | None, Field(title='Sessioncount')] = 0
-    lastActive: Annotated[float | None, Field(title='Lastactive')] = 0.0
-    totalTokens: Annotated[int | None, Field(title='Totaltokens')] = 0
-    totalCostUsd: Annotated[float | None, Field(title='Totalcostusd')] = 0.0
+    isAuto: Annotated[bool, Field(title='Isauto')] = False
+    isNoProject: Annotated[bool, Field(title='Isnoproject')] = False
+    sessionCount: Annotated[int, Field(title='Sessioncount')] = 0
+    lastActive: Annotated[float, Field(title='Lastactive')] = 0.0
+    totalTokens: Annotated[int, Field(title='Totaltokens')] = 0
+    totalCostUsd: Annotated[float, Field(title='Totalcostusd')] = 0.0
     repos: Annotated[list[ProjectTreeRepo] | None, Field(title='Repos')] = None
     previewSessions: Annotated[
         list[ProjectTreeSession] | None, Field(title='Previewsessions')
@@ -10376,7 +10344,7 @@ class ToolCompletePayload(BaseModel):
     name: Annotated[str, Field(title='Name')]
     args: Annotated[dict[str, Any] | None, Field(title='Args')] = None
     duration_s: Annotated[float | None, Field(title='Duration S')] = None
-    result: Annotated[Any | None, Field(title='Result')] = None
+    result: Annotated[Any, Field(title='Result')] = None
     summary: Annotated[str | None, Field(title='Summary')] = None
     result_text: Annotated[str | None, Field(title='Result Text')] = None
     inline_diff: Annotated[str | None, Field(title='Inline Diff')] = None
@@ -10468,8 +10436,8 @@ class ModelOptionsResult(BaseModel):
         extra='allow',
     )
     providers: Annotated[list[ModelOptionProvider], Field(title='Providers')]
-    model: Annotated[str | None, Field(title='Model')] = ''
-    provider: Annotated[str | None, Field(title='Provider')] = ''
+    model: Annotated[str, Field(title='Model')] = ''
+    provider: Annotated[str, Field(title='Provider')] = ''
 
 
 class ModelSaveKeyResult(BaseModel):

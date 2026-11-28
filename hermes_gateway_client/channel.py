@@ -108,7 +108,7 @@ class Channel:
             raise GatewayNotSentError("Connection closed before send")
         ident = next(self._ids)
         wire = json.dumps({"jsonrpc": "2.0", "id": ident, "method": method, "params": params}, allow_nan=False)
-        future = asyncio.get_running_loop().create_future()
+        future: asyncio.Future[Frame] = asyncio.get_running_loop().create_future()
         self._pending[ident] = future
         try:
             async with asyncio.timeout(timeout):
@@ -135,7 +135,8 @@ class Channel:
                 if type(ident) is int and (future := self._pending.get(ident)) and not future.done():
                     self._response(frame, future)
             elif "id" in frame:
-                if type(ident) not in (str, int) or ident in self._requests or not isinstance(frame["method"], str):
+                if (not isinstance(ident, (str, int)) or isinstance(ident, bool)
+                        or ident in self._requests or not isinstance(frame["method"], str)):
                     raise GatewayProtocolError("Invalid or duplicate server request", frame)
                 self._requests[ident] = self._spawn(self._serve(ident, frame))
             elif frame["method"] == "event":

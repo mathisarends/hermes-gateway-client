@@ -33,7 +33,7 @@ class WebSocketTransport:
     @classmethod
     async def open(cls, connection: Connection) -> "WebSocketTransport":
         socket = await connect(connection.url, subprotocols=[Subprotocol(p) for p in connection.protocols],
-                               ping_interval=None, open_timeout=None)
+                               ping_interval=None, open_timeout=None, max_size=8 * 1024 * 1024)
         return cls(socket)
 
     @property
