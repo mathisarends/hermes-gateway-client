@@ -38,6 +38,22 @@ async def received(gateway):
     return await asyncio.wait_for(gateway.receive(), 1)
 
 
+@pytest.mark.parametrize("canonical", [True, False])
+@pytest.mark.parametrize(
+    ("cwd", "sent"),
+    [(None, {}), ("/workspace", {"cwd": "/workspace", "cwd_explicit": True})],
+)
+async def test_sessions_never_send_a_null_working_directory(canonical, cwd, sent):
+    gateway = FakeGateway(canonical=canonical)
+    async with asyncio.timeout(5), connect(gateway) as client:
+        await received(gateway)
+        creating = asyncio.create_task(client.sessions.create(cwd=cwd))
+        params = (await received(gateway))["params"]
+        assert {k: v for k, v in params.items() if k.startswith("cwd")} == sent
+        creating.cancel()
+        await asyncio.gather(creating, return_exceptions=True)
+
+
 async def test_canonical_and_concurrent_calls():
     gateway = FakeGateway(canonical=True)
     async with asyncio.timeout(5), connect(gateway) as client:

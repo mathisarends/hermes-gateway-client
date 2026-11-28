@@ -12,7 +12,6 @@ from .domains.approval.models import ApprovalRequestParams
 from .domains.clarify.models import ClarifyRequestParams
 from .domains.client.models import ClientCapabilitiesResult
 from .domains.gateway.models import GatewayReadyPayload
-from .domains.models import CanonicalClientIdentity
 from .errors import GatewayConnectError, GatewayDisconnectedError, GatewayProtocolError
 from .events import (
     SERVER_REQUESTS,
@@ -103,7 +102,6 @@ class HermesGatewayClient(GatewayFacade):
         *,
         handlers: ServerHandlers | None = None,
         on_event: RawEventHandler | None = None,
-        identity: CanonicalClientIdentity | None = None,
         on_error: ErrorHandler = _report_error,
         transport_factory: TransportFactory = WebSocketTransport.open,
         connect_timeout: float = 15,
@@ -130,7 +128,7 @@ class HermesGatewayClient(GatewayFacade):
                         on_error=on_error,
                         queue_size=queue_size,
                     )
-                    await client._handshake(frame, identity)
+                    await client._handshake(frame)
             except GatewayConnectError:
                 raise
             except Exception as exc:
@@ -178,13 +176,9 @@ class HermesGatewayClient(GatewayFacade):
             closed.cancel()
             await asyncio.gather(closed, return_exceptions=True)
 
-    async def _handshake(
-        self, ready: Frame, identity: CanonicalClientIdentity | None
-    ) -> None:
+    async def _handshake(self, ready: Frame) -> None:
         self._channel.start(ready, heartbeat=bool(self.ready.heartbeat))
         self.capabilities = await self.client.capabilities(server_requests=True)
-        if identity is not None:
-            await self.client.capabilities(client=identity)
 
     async def _event(self, frame: Frame) -> None:
         params = event_params(frame)

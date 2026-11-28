@@ -4,6 +4,8 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from uuid import uuid4
 
+from pydantic import MISSING
+
 from .domains.models import AdmissionStatus
 from .domains.prompt.models import CanonicalSubmitResult, PromptSubmitResult
 from .errors import GatewayError, GatewayNotSentError, GatewayRPCError
@@ -94,16 +96,16 @@ class Sessions:
         self._dialect = dialect
 
     async def create(self, *, cwd: str | None = None) -> Session:
-        """Create a session, optionally rooted in a working directory."""
+        """Create a session, optionally rooted in an absolute working directory."""
+        # The gateway refuses a null directory; without one it uses its own.
+        folder = MISSING if cwd is None else cwd
+        explicit = MISSING if cwd is None else True
         if self._dialect is Dialect.CANONICAL:
             created = await self._gateway.session.create(
-                request_id=uuid4().hex,
-                source="cli",
-                cwd=cwd,
-                cwd_explicit=cwd is not None,
+                request_id=uuid4().hex, source="cli", cwd=folder, cwd_explicit=explicit
             )
         else:
             created = await self._gateway.session.create(
-                cwd=cwd, cwd_explicit=cwd is not None
+                cwd=folder, cwd_explicit=explicit
             )
         return Session(created.session_id, self._gateway, self._router, self._dialect)

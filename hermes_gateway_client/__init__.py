@@ -11,6 +11,7 @@ from .errors import (
     GatewayRPCError,
     GatewayTimeoutError,
 )
+from .local import attach
 from .transport import Connection
 
 if TYPE_CHECKING:
@@ -26,6 +27,7 @@ __all__ = [
     "GatewayRPCError",
     "GatewayTimeoutError",
     "HermesGatewayClient",
+    "attach",
 ]
 
 

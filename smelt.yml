@@ -3,6 +3,9 @@ project:
   source_roots: [.]
   root_packages: [hermes_gateway_client]
   test_roots: [tests]
+  exclude:
+    - path: examples/**
+      reason: Stand-alone scripts, each written like code of another project.
 
 architecture:
   layers:
