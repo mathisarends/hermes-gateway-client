@@ -2,26 +2,39 @@
 import builtins
 from enum import StrEnum
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.models import AccountOwner, SessionOwner
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+
+from hermes_gateway_client.domains.models import (
+    AccountOwner,
+    ProfileParams,
+    SessionOwner,
+)
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
     Alias,
     ConnectionId,
+    ConnectionOperationParams,
     ConnectionOperationStatus,
     ConnectionWakeResult,
     Connector,
     Connector1,
     ConnectorAccountRow,
+    ConnectorAccountsParams,
+    ConnectorAccountsRemoveParams,
     ConnectorAccountsRemoveResult,
+    ConnectorAccountsRenameParams,
     ConnectorAccountsResult,
     ConnectorChange,
     ConnectorPolicyGetResult,
+    ConnectorPolicySetParams,
     ConnectorPolicySetResult,
     ConnectorsCatalogResult,
+    ConnectorsConnectParams,
     ConnectorsConnectResult,
+    ConnectorsListParams,
     ConnectorsListResult,
+    ConnectorToolsParams,
     ConnectorToolsResult,
     ToolsChange,
 )
@@ -41,7 +54,7 @@ class ConnectorsCommand(StrEnum):
     TOOLS = "connectors.tools"
 
 
-class ConnectorsApi:
+class ConnectorsMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -54,10 +67,13 @@ class ConnectorsApi:
     ) -> ConnectorAccountsResult:
         """The scoped member's hosted connector accounts, optionally filtered by
         connector slug."""
-        rpc_reply = await self._executor.call(
-            ConnectorsCommand.ACCOUNTS, timeout, profile=profile, connector=connector
+        return await self._executor.call(
+            ConnectorsCommand.ACCOUNTS,
+            Contract(ConnectorAccountsParams, ConnectorAccountsResult),
+            timeout,
+            profile=profile,
+            connector=connector,
         )
-        return decode_result(ConnectorAccountsResult, rpc_reply)
 
     async def accounts_remove(
         self,
@@ -67,13 +83,13 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectorAccountsRemoveResult:
         """Remove one hosted connector account owned by the scoped member."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ConnectorsCommand.ACCOUNTS_REMOVE,
+            Contract(ConnectorAccountsRemoveParams, ConnectorAccountsRemoveResult),
             timeout,
             connection_id=connection_id,
             profile=profile,
         )
-        return decode_result(ConnectorAccountsRemoveResult, rpc_reply)
 
     async def accounts_rename(
         self,
@@ -84,23 +100,25 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectorAccountRow:
         """Name or rename one hosted connector account owned by the scoped member."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ConnectorsCommand.ACCOUNTS_RENAME,
+            Contract(ConnectorAccountsRenameParams, ConnectorAccountRow),
             timeout,
             connection_id=connection_id,
             alias=alias,
             profile=profile,
         )
-        return decode_result(ConnectorAccountRow, rpc_reply)
 
     async def catalog(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ConnectorsCatalogResult:
         """The hosted connector catalog available to the scoped member."""
-        rpc_reply = await self._executor.call(
-            ConnectorsCommand.CATALOG, timeout, profile=profile
+        return await self._executor.call(
+            ConnectorsCommand.CATALOG,
+            Contract(ProfileParams, ConnectorsCatalogResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(ConnectorsCatalogResult, rpc_reply)
 
     async def connect(
         self,
@@ -115,8 +133,9 @@ class ConnectorsApi:
     ) -> ConnectorsConnectResult:
         """Start or re-initiate authorization for named connectors on a session or
         account operation."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ConnectorsCommand.CONNECT,
+            Contract(ConnectorsConnectParams, ConnectorsConnectResult),
             timeout,
             owner=owner,
             connectors=connectors,
@@ -125,7 +144,6 @@ class ConnectorsApi:
             alias=alias,
             connection_id=connection_id,
         )
-        return decode_result(ConnectorsConnectResult, rpc_reply)
 
     async def list(
         self,
@@ -136,10 +154,13 @@ class ConnectorsApi:
     ) -> ConnectorsListResult:
         """Connector catalog + connection state for one session or profile account
         owner."""
-        rpc_reply = await self._executor.call(
-            ConnectorsCommand.LIST, timeout, owner=owner, profile=profile
+        return await self._executor.call(
+            ConnectorsCommand.LIST,
+            Contract(ConnectorsListParams, ConnectorsListResult),
+            timeout,
+            owner=owner,
+            profile=profile,
         )
-        return decode_result(ConnectorsListResult, rpc_reply)
 
     async def operation_status(
         self,
@@ -150,14 +171,14 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectionOperationStatus:
         """The current snapshot of one open session or account operation."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ConnectorsCommand.OPERATION_STATUS,
+            Contract(ConnectionOperationParams, ConnectionOperationStatus),
             timeout,
             owner=owner,
             op_id=op_id,
             profile=profile,
         )
-        return decode_result(ConnectionOperationStatus, rpc_reply)
 
     async def operation_wake(
         self,
@@ -169,23 +190,25 @@ class ConnectorsApi:
     ) -> ConnectionWakeResult:
         """The browser leg came back (hermes://connections/done): read the accounts
         now, not at the next tick."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ConnectorsCommand.OPERATION_WAKE,
+            Contract(ConnectionOperationParams, ConnectionWakeResult),
             timeout,
             owner=owner,
             op_id=op_id,
             profile=profile,
         )
-        return decode_result(ConnectionWakeResult, rpc_reply)
 
     async def policy_get(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ConnectorPolicyGetResult:
         """Policy layers for the scoped member, from organization to member scope."""
-        rpc_reply = await self._executor.call(
-            ConnectorsCommand.POLICY_GET, timeout, profile=profile
+        return await self._executor.call(
+            ConnectorsCommand.POLICY_GET,
+            Contract(ProfileParams, ConnectorPolicyGetResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(ConnectorPolicyGetResult, rpc_reply)
 
     async def policy_set(
         self,
@@ -196,14 +219,14 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectorPolicySetResult:
         """Apply one scoped member connector or tool-list policy change."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ConnectorsCommand.POLICY_SET,
+            Contract(ConnectorPolicySetParams, ConnectorPolicySetResult),
             timeout,
             change=change,
             expected_revision=expected_revision,
             profile=profile,
         )
-        return decode_result(ConnectorPolicySetResult, rpc_reply)
 
     async def tools(
         self,
@@ -214,11 +237,11 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectorToolsResult:
         """The scoped profile's cached or current tool list for one connector."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ConnectorsCommand.TOOLS,
+            Contract(ConnectorToolsParams, ConnectorToolsResult),
             timeout,
             slug=slug,
             profile=profile,
             refresh=refresh,
         )
-        return decode_result(ConnectorToolsResult, rpc_reply)

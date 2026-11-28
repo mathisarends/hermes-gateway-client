@@ -3,8 +3,8 @@ from typing import Annotated
 
 from pydantic import Field
 
-from hermes_gateway_client._model import IncomingModel, RequestParams
 from hermes_gateway_client.domains.models import SkinPayload
+from hermes_gateway_client.validation import IncomingModel, RequestParams
 
 
 class RuntimeDescribeParams(RequestParams):

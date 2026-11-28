@@ -2,17 +2,18 @@
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import LlmOneshotResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import LlmOneshotParams, LlmOneshotResult
 
 
 class LlmCommand(StrEnum):
     ONESHOT = "llm.oneshot"
 
 
-class LlmApi:
+class LlmMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -32,8 +33,9 @@ class LlmApi:
     ) -> LlmOneshotResult:
         """Stateless one-shot LLM completion (titles, ideas) on the session's or
         the task backend."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             LlmCommand.ONESHOT,
+            Contract(LlmOneshotParams, LlmOneshotResult),
             timeout,
             profile=profile,
             template=template,
@@ -45,4 +47,3 @@ class LlmApi:
             max_tokens=max_tokens,
             session_id=session_id,
         )
-        return decode_result(LlmOneshotResult, rpc_reply)

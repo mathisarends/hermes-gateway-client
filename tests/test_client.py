@@ -4,8 +4,8 @@ import json
 import pytest
 from pydantic import ValidationError
 from websockets.asyncio.server import serve
+from websockets.typing import Subprotocol
 
-import hermes_gateway_client.channel as channel
 from hermes_gateway_client import (
     Connection,
     GatewayConnectError,
@@ -15,15 +15,16 @@ from hermes_gateway_client import (
     GatewayRPCError,
     GatewayTimeoutError,
     HermesGatewayClient,
+    channel,
 )
-from hermes_gateway_client.models import (
+from hermes_gateway_client.domains.approval.models import (
     ApprovalRequestParams,
     ApprovalResult,
     CanonicalApprovalParams,
-    MessageDeltaPayload,
-    PingResult,
-    PromptResponseResult,
 )
+from hermes_gateway_client.domains.gateway.models import PingResult
+from hermes_gateway_client.domains.message.models import MessageDeltaPayload
+from hermes_gateway_client.domains.models import PromptResponseResult
 from hermes_gateway_client.testing import FakeGateway
 
 
@@ -39,7 +40,7 @@ async def received(gateway):
 
 async def test_canonical_and_concurrent_calls():
     gateway = FakeGateway(canonical=True)
-    async with connect(gateway) as client:
+    async with asyncio.timeout(5), connect(gateway) as client:
         assert client.dialect == "canonical"
         assert client.ready.replay_epoch == "test"
         assert "approval" in client.capabilities.server_requests
@@ -59,7 +60,8 @@ async def test_canonical_and_concurrent_calls():
         gateway.respond(first["id"], {"status": "resolved", "prompt_id": "p"})
         assert isinstance(await approval, PromptResponseResult)
         pong = await ping
-        assert isinstance(pong, PingResult) and pong.model_extra == {"future_field": 4}
+        assert isinstance(pong, PingResult)
+        assert pong.model_extra == {"future_field": 4}
 
 
 async def test_handlers_cancellation_and_raw_events():
@@ -71,7 +73,7 @@ async def test_handlers_cancellation_and_raw_events():
 
     async def approve(req: ApprovalRequestParams) -> ApprovalResult:
         if req.request_id == "fail":
-            raise RuntimeError("handler failed")
+            raise RuntimeError
         if req.request_id == "cancel":
             entered.set()
             try:
@@ -120,9 +122,8 @@ async def test_handlers_cancellation_and_raw_events():
         gateway.event("message.delta", {"text": "hi", "extension": 2}, session_id="s")
         assert (await seen.get())["session_id"] == "s"
         delta = (await asyncio.wait_for(next_event, 1)).payload
-        assert isinstance(delta, MessageDeltaPayload) and delta.model_extra == {
-            "extension": 2
-        }
+        assert isinstance(delta, MessageDeltaPayload)
+        assert delta.model_extra == {"extension": 2}
         await stream.aclose()
         gateway.event("message.delta", {"text": "again"})
         gateway.event("message.delta", {"text": []})
@@ -136,7 +137,10 @@ async def test_handlers_cancellation_and_raw_events():
 
 async def test_invalid_result_rpc_error_timeout_and_disconnect():
     gateway = FakeGateway()
-    async with connect(gateway, on_error=lambda exc: None) as client:
+    async with (
+        asyncio.timeout(5),
+        connect(gateway, on_error=lambda _exc: None) as client,
+    ):
         await received(gateway)
         ping = asyncio.create_task(client.ping())
         req = await received(gateway)
@@ -153,7 +157,8 @@ async def test_invalid_result_rpc_error_timeout_and_disconnect():
         )
         with pytest.raises(GatewayRPCError) as rpc:
             await call
-        assert rpc.value.method_not_found and rpc.value.data == 4
+        assert rpc.value.method_not_found
+        assert rpc.value.data == 4
 
         with pytest.raises(GatewayTimeoutError):
             await client.ping(timeout=0.01)
@@ -178,7 +183,7 @@ async def test_handshake_failures(case):
     with pytest.raises(GatewayConnectError):
         async with connect(gateway, connect_timeout=0.05):
             pytest.fail("unexpected successful handshake")
-    assert not gateway._transport.is_open
+    assert not gateway.is_open
 
 
 async def test_iterator_and_heartbeat(monkeypatch):
@@ -235,7 +240,7 @@ async def test_real_websocket():
         await socket.wait_closed()
 
     async with serve(
-        server, "127.0.0.1", 0, subprotocols=["hermes-gateway-v1"]
+        server, "127.0.0.1", 0, subprotocols=[Subprotocol("hermes-gateway-v1")]
     ) as listener:
         port = listener.sockets[0].getsockname()[1]
         conn = Connection(

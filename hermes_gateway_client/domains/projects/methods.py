@@ -2,19 +2,33 @@
 import builtins
 from enum import StrEnum
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+
+from hermes_gateway_client.domains.models import ProfileParams
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
     ActiveIdResult,
     OptionalProjectResult,
+    ProjectFolderParams,
+    ProjectIdParams,
     ProjectResult,
+    ProjectsAddFolderParams,
+    ProjectsArchiveParams,
+    ProjectsCreateParams,
+    ProjectsDiscoverReposParams,
     ProjectsDiscoverReposResult,
+    ProjectsForCwdParams,
     ProjectsForCwdResult,
     ProjectsPayload,
+    ProjectsProjectSessionsParams,
     ProjectsProjectSessionsResult,
+    ProjectsRecordReposParams,
     ProjectsRecordReposResult,
+    ProjectsSetActiveParams,
+    ProjectsTreeParams,
     ProjectsTreeResult,
+    ProjectsUpdateParams,
     RecordRepoItem,
     RepoDiscoveryPolicyParams,
 )
@@ -38,7 +52,7 @@ class ProjectsCommand(StrEnum):
     UPDATE = "projects.update"
 
 
-class ProjectsApi:
+class ProjectsMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -53,8 +67,9 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ProjectResult:
         """Attach a folder to a project (optionally as its primary path)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProjectsCommand.ADD_FOLDER,
+            Contract(ProjectsAddFolderParams, ProjectResult),
             timeout,
             id=id,
             path=path,
@@ -62,7 +77,6 @@ class ProjectsApi:
             label=label,
             is_primary=is_primary,
         )
-        return decode_result(ProjectResult, rpc_reply)
 
     async def archive(
         self,
@@ -74,10 +88,14 @@ class ProjectsApi:
     ) -> ProjectsPayload:
         """Archive (or with ``restore`` un-archive) a project; answers the full
         listing."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.ARCHIVE, timeout, id=id, profile=profile, restore=restore
+        return await self._executor.call(
+            ProjectsCommand.ARCHIVE,
+            Contract(ProjectsArchiveParams, ProjectsPayload),
+            timeout,
+            id=id,
+            profile=profile,
+            restore=restore,
         )
-        return decode_result(ProjectsPayload, rpc_reply)
 
     async def create(
         self,
@@ -96,8 +114,9 @@ class ProjectsApi:
     ) -> OptionalProjectResult:
         """Create a project from a name + folders; duplicate primary paths are
         refused (5063)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProjectsCommand.CREATE,
+            Contract(ProjectsCreateParams, OptionalProjectResult),
             timeout,
             name=name,
             profile=profile,
@@ -110,16 +129,18 @@ class ProjectsApi:
             board_slug=board_slug,
             use=use,
         )
-        return decode_result(OptionalProjectResult, rpc_reply)
 
     async def delete(
         self, *, id: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ProjectsPayload:
         """Delete a project and its folders; answers the full listing."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.DELETE, timeout, id=id, profile=profile
+        return await self._executor.call(
+            ProjectsCommand.DELETE,
+            Contract(ProjectIdParams, ProjectsPayload),
+            timeout,
+            id=id,
+            profile=profile,
         )
-        return decode_result(ProjectsPayload, rpc_reply)
 
     async def discover_repos(
         self,
@@ -130,10 +151,13 @@ class ProjectsApi:
     ) -> ProjectsDiscoverReposResult:
         """Repos for the desktop overview: scanned-from-disk (cached) ∪ session-
         derived."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.DISCOVER_REPOS, timeout, profile=profile, scan=scan
+        return await self._executor.call(
+            ProjectsCommand.DISCOVER_REPOS,
+            Contract(ProjectsDiscoverReposParams, ProjectsDiscoverReposResult),
+            timeout,
+            profile=profile,
+            scan=scan,
         )
-        return decode_result(ProjectsDiscoverReposResult, rpc_reply)
 
     async def for_cwd(
         self,
@@ -144,29 +168,37 @@ class ProjectsApi:
     ) -> ProjectsForCwdResult:
         """Which project (if any) owns a directory, plus the resolved cwd and its
         git branch."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.FOR_CWD, timeout, profile=profile, cwd=cwd
+        return await self._executor.call(
+            ProjectsCommand.FOR_CWD,
+            Contract(ProjectsForCwdParams, ProjectsForCwdResult),
+            timeout,
+            profile=profile,
+            cwd=cwd,
         )
-        return decode_result(ProjectsForCwdResult, rpc_reply)
 
     async def get(
         self, *, id: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ProjectResult:
         """One stored project with its folders."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.GET, timeout, id=id, profile=profile
+        return await self._executor.call(
+            ProjectsCommand.GET,
+            Contract(ProjectIdParams, ProjectResult),
+            timeout,
+            id=id,
+            profile=profile,
         )
-        return decode_result(ProjectResult, rpc_reply)
 
     async def list(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ProjectsPayload:
         """Every project of the profile (archived included) plus which one is
         active."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.LIST, timeout, profile=profile
+        return await self._executor.call(
+            ProjectsCommand.LIST,
+            Contract(ProfileParams, ProjectsPayload),
+            timeout,
+            profile=profile,
         )
-        return decode_result(ProjectsPayload, rpc_reply)
 
     async def project_sessions(
         self,
@@ -178,14 +210,14 @@ class ProjectsApi:
     ) -> ProjectsProjectSessionsResult:
         """Fully hydrated lanes for one project, from the same grouping as
         projects.tree."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProjectsCommand.PROJECT_SESSIONS,
+            Contract(ProjectsProjectSessionsParams, ProjectsProjectSessionsResult),
             timeout,
             project_id=project_id,
             profile=profile,
             session_limit=session_limit,
         )
-        return decode_result(ProjectsProjectSessionsResult, rpc_reply)
 
     async def record_repos(
         self,
@@ -197,14 +229,14 @@ class ProjectsApi:
     ) -> ProjectsRecordReposResult:
         """Persist repo roots found by the client's (desktop-side) scan; return the
         merged list."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProjectsCommand.RECORD_REPOS,
+            Contract(ProjectsRecordReposParams, ProjectsRecordReposResult),
             timeout,
             profile=profile,
             repos=repos,
             discovery_policy=discovery_policy,
         )
-        return decode_result(ProjectsRecordReposResult, rpc_reply)
 
     async def remove_folder(
         self,
@@ -215,10 +247,14 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ProjectResult:
         """Detach a folder from a project."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.REMOVE_FOLDER, timeout, id=id, path=path, profile=profile
+        return await self._executor.call(
+            ProjectsCommand.REMOVE_FOLDER,
+            Contract(ProjectFolderParams, ProjectResult),
+            timeout,
+            id=id,
+            path=path,
+            profile=profile,
         )
-        return decode_result(ProjectResult, rpc_reply)
 
     async def set_active(
         self,
@@ -228,10 +264,13 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ActiveIdResult:
         """Switch (or clear) the active project for the profile."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.SET_ACTIVE, timeout, profile=profile, id=id
+        return await self._executor.call(
+            ProjectsCommand.SET_ACTIVE,
+            Contract(ProjectsSetActiveParams, ActiveIdResult),
+            timeout,
+            profile=profile,
+            id=id,
         )
-        return decode_result(ActiveIdResult, rpc_reply)
 
     async def set_primary(
         self,
@@ -242,10 +281,14 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ProjectResult:
         """Make one attached folder the project's primary path."""
-        rpc_reply = await self._executor.call(
-            ProjectsCommand.SET_PRIMARY, timeout, id=id, path=path, profile=profile
+        return await self._executor.call(
+            ProjectsCommand.SET_PRIMARY,
+            Contract(ProjectFolderParams, ProjectResult),
+            timeout,
+            id=id,
+            path=path,
+            profile=profile,
         )
-        return decode_result(ProjectResult, rpc_reply)
 
     async def tree(
         self,
@@ -257,14 +300,14 @@ class ProjectsApi:
     ) -> ProjectsTreeResult:
         """Project → repo → lane overview with counts and a few preview sessions
         per project."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProjectsCommand.TREE,
+            Contract(ProjectsTreeParams, ProjectsTreeResult),
             timeout,
             profile=profile,
             preview_limit=preview_limit,
             session_limit=session_limit,
         )
-        return decode_result(ProjectsTreeResult, rpc_reply)
 
     async def update(
         self,
@@ -279,8 +322,9 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ProjectResult:
         """Patch a project's display fields; answers the refreshed project."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProjectsCommand.UPDATE,
+            Contract(ProjectsUpdateParams, ProjectResult),
             timeout,
             id=id,
             profile=profile,
@@ -290,4 +334,3 @@ class ProjectsApi:
             color=color,
             board_slug=board_slug,
         )
-        return decode_result(ProjectResult, rpc_reply)

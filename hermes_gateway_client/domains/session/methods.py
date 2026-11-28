@@ -3,58 +3,105 @@ import builtins
 from enum import StrEnum
 from typing import Any, Literal, overload
 
-from hermes_gateway_client._compat import MISSING
+from pydantic import MISSING
+
 from hermes_gateway_client.domains.models import CanonicalClientIdentity
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
+    CanonicalControlParams,
+    CanonicalCorrectionParams,
     CanonicalCorrectionResult,
+    CanonicalCreateParams,
+    CanonicalEventsParams,
     CanonicalEventsResult,
+    CanonicalListParams,
     CanonicalListResult,
+    CanonicalResumeParams,
     CanonicalSessionHandle,
     CanonicalSessionInfo,
+    CanonicalSessionInfoParams,
     CanonicalSnapshot,
     SeedMessage,
     SessionAccountUsage,
+    SessionAccountUsageParams,
+    SessionActivateParams,
     SessionActivateResult,
+    SessionActiveListParams,
     SessionActiveListResult,
+    SessionArchiveParams,
     SessionArchiveResult,
+    SessionAutomationParams,
     SessionAutomationResult,
+    SessionBranchParams,
     SessionBranchResult,
+    SessionBranchStoredParams,
     SessionBranchStoredResult,
+    SessionBranchWholeParams,
     SessionBranchWholeResult,
+    SessionCloseParams,
     SessionCloseResult,
+    SessionCompressParams,
     SessionCompressResult,
+    SessionContextBreakdownParams,
     SessionContextBreakdownResult,
     SessionControlArgs,
+    SessionControlParams,
+    SessionControlReadParams,
     SessionControlReadResult,
     SessionControlResult,
+    SessionCorrectionParams,
     SessionCorrectionResult,
+    SessionCreateParams,
     SessionCreateResult,
+    SessionCwdSetParams,
     SessionCwdSetResult,
+    SessionDeleteParams,
     SessionDeleteResult,
+    SessionDetachParams,
     SessionDetachResult,
+    SessionEventsSinceParams,
     SessionEventsSinceResult,
+    SessionEventsStatsParams,
     SessionEventsStatsResult,
+    SessionExportParams,
     SessionExportResult,
+    SessionForeignIdParams,
     SessionForeignImportResult,
+    SessionForeignListParams,
     SessionForeignListResult,
     SessionForeignPreviewResult,
+    SessionHistoryParams,
     SessionHistoryResult,
+    SessionInterruptParams,
     SessionInterruptResult,
+    SessionListParams,
     SessionListResult,
+    SessionMostRecentParams,
     SessionMostRecentResult,
+    SessionMutateParams,
     SessionMutateResult,
+    SessionPruneParams,
     SessionPruneResult,
+    SessionResumeParams,
     SessionResumeResult,
+    SessionSaveParams,
     SessionSaveResult,
+    SessionSetHiddenParams,
     SessionSetHiddenResult,
     SessionStats,
+    SessionStatsParams,
+    SessionStatusParams,
     SessionStatusResult,
+    SessionTitleParams,
     SessionTitleResult,
+    SessionUndoParams,
     SessionUndoResult,
+    SessionUsageParams,
     SessionUsageResult,
+    SessionWorkspaceMoveParams,
     SessionWorkspaceMoveResult,
+    StoredTranscriptParams,
     StoredTranscriptResult,
 )
 
@@ -104,7 +151,7 @@ class SessionCommand(StrEnum):
     WORKSPACE_MOVE = "session.workspace.move"
 
 
-class SessionApi:
+class SessionMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -113,10 +160,12 @@ class SessionApi:
     ) -> SessionAccountUsage:
         """The /usage account blocks for this session's route: provider plan
         limits, then the Nous balance."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.ACCOUNT_USAGE, timeout, session_id=session_id
+        return await self._executor.call_canonical(
+            SessionCommand.ACCOUNT_USAGE,
+            Contract(SessionAccountUsageParams, SessionAccountUsage),
+            timeout,
+            session_id=session_id,
         )
-        return decode_result(SessionAccountUsage, rpc_reply)
 
     async def activate(
         self,
@@ -129,15 +178,15 @@ class SessionApi:
     ) -> SessionActivateResult:
         """Attach the frontend to a live session without closing the previously
         focused one."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.ACTIVATE,
+            Contract(SessionActivateParams, SessionActivateResult),
             timeout,
             session_id=session_id,
             profile=profile,
             cols=cols,
             omit_messages=omit_messages,
         )
-        return decode_result(SessionActivateResult, rpc_reply)
 
     async def active_list(
         self,
@@ -147,13 +196,13 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionActiveListResult:
         """Live sessions in this process, insertion order (not a DB browser)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.ACTIVE_LIST,
+            Contract(SessionActiveListParams, SessionActiveListResult),
             timeout,
             profile=profile,
             current_session_id=current_session_id,
         )
-        return decode_result(SessionActiveListResult, rpc_reply)
 
     async def archive(
         self,
@@ -166,15 +215,15 @@ class SessionApi:
     ) -> SessionArchiveResult:
         """Set/clear archived (soft-hide, messages kept) on a session + lineage;
         Desktop PATCH parity."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.ARCHIVE,
+            Contract(SessionArchiveParams, SessionArchiveResult),
             timeout,
             session_id=session_id,
             session_key=session_key,
             archived=archived,
             profile=profile,
         )
-        return decode_result(SessionArchiveResult, rpc_reply)
 
     async def automation(
         self,
@@ -189,8 +238,9 @@ class SessionApi:
         """The classic CLI's /goal, /subgoal, /loop, /heartbeat manager calls
         (state writes, the goal judge, quality gates), run by the owner on the
         session's row."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             SessionCommand.AUTOMATION,
+            Contract(SessionAutomationParams, SessionAutomationResult),
             timeout,
             session_id=session_id,
             kind=kind,
@@ -198,7 +248,6 @@ class SessionApi:
             args=args,
             kwargs=kwargs,
         )
-        return decode_result(SessionAutomationResult, rpc_reply)
 
     async def branch(
         self,
@@ -212,8 +261,9 @@ class SessionApi:
     ) -> SessionBranchResult:
         """Fork a live session into a new stored child that shares the parent's
         history so far."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.BRANCH,
+            Contract(SessionBranchParams, SessionBranchResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -221,7 +271,6 @@ class SessionApi:
             count=count,
             idempotency_key=idempotency_key,
         )
-        return decode_result(SessionBranchResult, rpc_reply)
 
     async def branch_stored(
         self,
@@ -237,8 +286,9 @@ class SessionApi:
         """Whole-session branch of a stored parent: the owning backend reads and
         copies the transcript, which never crosses the wire (a separate method
         so an older gateway fails loudly, not with an empty branch)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.BRANCH_STORED,
+            Contract(SessionBranchStoredParams, SessionBranchStoredResult),
             timeout,
             parent_session_id=parent_session_id,
             profile=profile,
@@ -247,7 +297,6 @@ class SessionApi:
             cwd=cwd,
             idempotency_key=idempotency_key,
         )
-        return decode_result(SessionBranchStoredResult, rpc_reply)
 
     async def branch_whole(
         self,
@@ -260,15 +309,15 @@ class SessionApi:
     ) -> SessionBranchWholeResult:
         """session.branch of the whole history without echoing the copied
         transcript back."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.BRANCH_WHOLE,
+            Contract(SessionBranchWholeParams, SessionBranchWholeResult),
             timeout,
             session_id=session_id,
             profile=profile,
             name=name,
             idempotency_key=idempotency_key,
         )
-        return decode_result(SessionBranchWholeResult, rpc_reply)
 
     async def close(
         self,
@@ -278,10 +327,13 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionCloseResult:
         """Tear down a live session (its stored row stays resumable)."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.CLOSE, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            SessionCommand.CLOSE,
+            Contract(SessionCloseParams, SessionCloseResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(SessionCloseResult, rpc_reply)
 
     async def compress(
         self,
@@ -292,14 +344,14 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionCompressResult:
         """Manual /compress of an idle session, optionally focused on a topic."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.COMPRESS,
+            Contract(SessionCompressParams, SessionCompressResult),
             timeout,
             session_id=session_id,
             profile=profile,
             focus_topic=focus_topic,
         )
-        return decode_result(SessionCompressResult, rpc_reply)
 
     async def context_breakdown(
         self,
@@ -309,13 +361,13 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionContextBreakdownResult:
         """Cursor-style split of the context window by category."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.CONTEXT_BREAKDOWN,
+            Contract(SessionContextBreakdownParams, SessionContextBreakdownResult),
             timeout,
             session_id=session_id,
             profile=profile,
         )
-        return decode_result(SessionContextBreakdownResult, rpc_reply)
 
     async def control(
         self,
@@ -328,15 +380,15 @@ class SessionApi:
     ) -> SessionControlResult:
         """Run one allowlisted goal / loop / subgoal / heartbeat action and return
         the exact resulting snapshot."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.CONTROL,
+            Contract(SessionControlParams, SessionControlResult),
             timeout,
             session_id=session_id,
             action=action,
             profile=profile,
             args=args,
         )
-        return decode_result(SessionControlResult, rpc_reply)
 
     async def control_read(
         self,
@@ -347,10 +399,13 @@ class SessionApi:
     ) -> SessionControlReadResult:
         """Stable, allowlisted snapshot of one live session's goal / loop /
         heartbeat state."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.CONTROL_READ, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            SessionCommand.CONTROL_READ,
+            Contract(SessionControlReadParams, SessionControlReadResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(SessionControlReadResult, rpc_reply)
 
     async def create(
         self,
@@ -400,8 +455,10 @@ class SessionApi:
     ) -> SessionCreateResult | CanonicalSnapshot:
         """Mint a live session (agent builds after the reply); a DB row appears on
         the first prompt unless seeded."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             SessionCommand.CREATE,
+            Contract(SessionCreateParams, SessionCreateResult),
+            Contract(CanonicalCreateParams, CanonicalSnapshot),
             timeout,
             profile=profile,
             cols=cols,
@@ -442,7 +499,6 @@ class SessionApi:
             client_env=client_env,
             client=client,
         )
-        return decode_result((SessionCreateResult, CanonicalSnapshot), rpc_reply)
 
     async def cwd_set(
         self,
@@ -453,14 +509,14 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionCwdSetResult:
         """Change a live, idle session's working directory."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.CWD_SET,
+            Contract(SessionCwdSetParams, SessionCwdSetResult),
             timeout,
             session_id=session_id,
             cwd=cwd,
             profile=profile,
         )
-        return decode_result(SessionCwdSetResult, rpc_reply)
 
     async def delete(
         self,
@@ -470,10 +526,13 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionDeleteResult:
         """Delete a stored session + transcripts; refused while it is live here."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.DELETE, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            SessionCommand.DELETE,
+            Contract(SessionDeleteParams, SessionDeleteResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(SessionDeleteResult, rpc_reply)
 
     async def detach(
         self,
@@ -487,14 +546,14 @@ class SessionApi:
         detached=false. end_reason (snake_case): the viewer is closing the
         conversation; the last viewer leaving an idle local session ends its row
         with that reason."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             SessionCommand.DETACH,
+            Contract(SessionDetachParams, SessionDetachResult),
             timeout,
             session_id=session_id,
             subscription_id=subscription_id,
             end_reason=end_reason,
         )
-        return decode_result(SessionDetachResult, rpc_reply)
 
     async def events_since(
         self,
@@ -508,8 +567,10 @@ class SessionApi:
     ) -> SessionEventsSinceResult | CanonicalEventsResult:
         """Replay events after a seq watermark on WS reconnect; truncated means
         refetch state."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             SessionCommand.EVENTS_SINCE,
+            Contract(SessionEventsSinceParams, SessionEventsSinceResult),
+            Contract(CanonicalEventsParams, CanonicalEventsResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -517,18 +578,17 @@ class SessionApi:
             replay_epoch=replay_epoch,
             last_sequence=last_sequence,
         )
-        return decode_result(
-            (SessionEventsSinceResult, CanonicalEventsResult), rpc_reply
-        )
 
     async def events_stats(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> SessionEventsStatsResult:
         """Replay-buffer occupancy telemetry (ops/debug)."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.EVENTS_STATS, timeout, profile=profile
+        return await self._executor.call(
+            SessionCommand.EVENTS_STATS,
+            Contract(SessionEventsStatsParams, SessionEventsStatsResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(SessionEventsStatsResult, rpc_reply)
 
     async def export(
         self,
@@ -541,15 +601,15 @@ class SessionApi:
     ) -> SessionExportResult:
         """The /save transcript rendered for the client to write (the gateway
         writes nothing)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             SessionCommand.EXPORT,
+            Contract(SessionExportParams, SessionExportResult),
             timeout,
             session_id=session_id,
             profile=profile,
             format=format,
             redact=redact,
         )
-        return decode_result(SessionExportResult, rpc_reply)
 
     async def foreign_import(
         self,
@@ -560,10 +620,13 @@ class SessionApi:
     ) -> SessionForeignImportResult:
         """Import a foreign session into this profile's history (idempotent per
         origin)."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.FOREIGN_IMPORT, timeout, profile=profile, id=id
+        return await self._executor.call(
+            SessionCommand.FOREIGN_IMPORT,
+            Contract(SessionForeignIdParams, SessionForeignImportResult),
+            timeout,
+            profile=profile,
+            id=id,
         )
-        return decode_result(SessionForeignImportResult, rpc_reply)
 
     async def foreign_list(
         self,
@@ -575,15 +638,15 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionForeignListResult:
         """One page of Claude Code / Codex sessions found on the serving backend."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.FOREIGN_LIST,
+            Contract(SessionForeignListParams, SessionForeignListResult),
             timeout,
             profile=profile,
             source=source,
             offset=offset,
             limit=limit,
         )
-        return decode_result(SessionForeignListResult, rpc_reply)
 
     async def foreign_preview(
         self,
@@ -593,10 +656,13 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionForeignPreviewResult:
         """Preview a foreign session's tail before importing it."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.FOREIGN_PREVIEW, timeout, profile=profile, id=id
+        return await self._executor.call(
+            SessionCommand.FOREIGN_PREVIEW,
+            Contract(SessionForeignIdParams, SessionForeignPreviewResult),
+            timeout,
+            profile=profile,
+            id=id,
         )
-        return decode_result(SessionForeignPreviewResult, rpc_reply)
 
     async def history(
         self,
@@ -606,19 +672,24 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionHistoryResult:
         """The durable display transcript (ancestors included, row ids attached)."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.HISTORY, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            SessionCommand.HISTORY,
+            Contract(SessionHistoryParams, SessionHistoryResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(SessionHistoryResult, rpc_reply)
 
     async def info(
         self, *, session_id: str, timeout: float = 30
     ) -> CanonicalSessionInfo:
         """Frozen launch policy projection of one local session."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.INFO, timeout, session_id=session_id
+        return await self._executor.call_canonical(
+            SessionCommand.INFO,
+            Contract(CanonicalSessionInfoParams, CanonicalSessionInfo),
+            timeout,
+            session_id=session_id,
         )
-        return decode_result(CanonicalSessionInfo, rpc_reply)
 
     @overload
     async def interrupt(
@@ -651,17 +722,16 @@ class SessionApi:
     ) -> SessionInterruptResult | CanonicalSessionHandle:
         """Stop the running turn (and streaming TTS); retires the crash-recovery
         marker."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             SessionCommand.INTERRUPT,
+            Contract(SessionInterruptParams, SessionInterruptResult),
+            Contract(CanonicalControlParams, CanonicalSessionHandle),
             timeout,
             session_id=session_id,
             profile=profile,
             expected_hosted_task_id=expected_hosted_task_id,
             resume=resume,
             execution_generation=execution_generation,
-        )
-        return decode_result(
-            (SessionInterruptResult, CanonicalSessionHandle), rpc_reply
         )
 
     async def list(
@@ -680,8 +750,10 @@ class SessionApi:
     ) -> SessionListResult | CanonicalListResult:
         """Human-facing stored sessions, most recent first (sub-agent / kanban
         sources denied)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             SessionCommand.LIST,
+            Contract(SessionListParams, SessionListResult),
+            Contract(CanonicalListParams, CanonicalListResult),
             timeout,
             profile=profile,
             title=title,
@@ -693,16 +765,17 @@ class SessionApi:
             query=query,
             cursor=cursor,
         )
-        return decode_result((SessionListResult, CanonicalListResult), rpc_reply)
 
     async def most_recent(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> SessionMostRecentResult:
         """Most recent human-facing session; errors fold into a null session_id."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.MOST_RECENT, timeout, profile=profile
+        return await self._executor.call(
+            SessionCommand.MOST_RECENT,
+            Contract(SessionMostRecentParams, SessionMostRecentResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(SessionMostRecentResult, rpc_reply)
 
     async def mutate(
         self,
@@ -718,8 +791,9 @@ class SessionApi:
         """Revision-fenced, retry-idempotent session edit (rename, archive,
         sidebar, branch, delete, rewind, reset, model, reasoning, workspace,
         edit_policy, compress, import)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             SessionCommand.MUTATE,
+            Contract(SessionMutateParams, SessionMutateResult),
             timeout,
             session_id=session_id,
             request_id=request_id,
@@ -728,7 +802,6 @@ class SessionApi:
             payload=payload,
             expected_generation=expected_generation,
         )
-        return decode_result(SessionMutateResult, rpc_reply)
 
     async def prune(
         self,
@@ -740,13 +813,13 @@ class SessionApi:
         """Local operator only: the owner deletes the ended sessions `hermes
         sessions prune` selected, skipping busy sessions and retained reset
         owners."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             SessionCommand.PRUNE,
+            Contract(SessionPruneParams, SessionPruneResult),
             timeout,
             filters=filters,
             never_active_days=never_active_days,
         )
-        return decode_result(SessionPruneResult, rpc_reply)
 
     @overload
     async def redirect(
@@ -778,16 +851,15 @@ class SessionApi:
     ) -> SessionCorrectionResult | CanonicalCorrectionResult:
         """Redirect the active turn (queued for the next turn while the agent is
         still building)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             SessionCommand.REDIRECT,
+            Contract(SessionCorrectionParams, SessionCorrectionResult),
+            Contract(CanonicalCorrectionParams, CanonicalCorrectionResult),
             timeout,
             session_id=session_id,
             text=text,
             profile=profile,
             execution_generation=execution_generation,
-        )
-        return decode_result(
-            (SessionCorrectionResult, CanonicalCorrectionResult), rpc_reply
         )
 
     async def resume(
@@ -813,8 +885,10 @@ class SessionApi:
     ) -> SessionResumeResult | CanonicalSnapshot:
         """Attach to a stored session: reuse it if live here, else lazy / deferred
         / cold / eager rebuild."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             SessionCommand.RESUME,
+            Contract(SessionResumeParams, SessionResumeResult),
+            Contract(CanonicalResumeParams, CanonicalSnapshot),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -833,7 +907,6 @@ class SessionApi:
             api_key=api_key,
             display_projection=display_projection,
         )
-        return decode_result((SessionResumeResult, CanonicalSnapshot), rpc_reply)
 
     async def save(
         self,
@@ -843,10 +916,13 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionSaveResult:
         """Export the transcript to ~/.hermes/sessions/saved (classic /save)."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.SAVE, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            SessionCommand.SAVE,
+            Contract(SessionSaveParams, SessionSaveResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(SessionSaveResult, rpc_reply)
 
     async def set_hidden(
         self,
@@ -858,22 +934,24 @@ class SessionApi:
     ) -> SessionSetHiddenResult:
         """Set/clear hidden (out of the default list, still resumable by its owner)
         on a session + lineage."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.SET_HIDDEN,
+            Contract(SessionSetHiddenParams, SessionSetHiddenResult),
             timeout,
             session_id=session_id,
             hidden=hidden,
             profile=profile,
         )
-        return decode_result(SessionSetHiddenResult, rpc_reply)
 
     async def stats(self, *, session_id: str, timeout: float = 30) -> SessionStats:
         """The session.usage dict on demand: what main's classic CLI read off its
         agent."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.STATS, timeout, session_id=session_id
+        return await self._executor.call_canonical(
+            SessionCommand.STATS,
+            Contract(SessionStatsParams, SessionStats),
+            timeout,
+            session_id=session_id,
         )
-        return decode_result(SessionStats, rpc_reply)
 
     async def status(
         self,
@@ -883,10 +961,13 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionStatusResult:
         """Rendered /status text for the session."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.STATUS, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            SessionCommand.STATUS,
+            Contract(SessionStatusParams, SessionStatusResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(SessionStatusResult, rpc_reply)
 
     @overload
     async def steer(
@@ -917,16 +998,15 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionCorrectionResult | CanonicalCorrectionResult:
         """Inject text into the next tool result without interrupting the turn."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             SessionCommand.STEER,
+            Contract(SessionCorrectionParams, SessionCorrectionResult),
+            Contract(CanonicalCorrectionParams, CanonicalCorrectionResult),
             timeout,
             session_id=session_id,
             text=text,
             profile=profile,
             execution_generation=execution_generation,
-        )
-        return decode_result(
-            (SessionCorrectionResult, CanonicalCorrectionResult), rpc_reply
         )
 
     async def title(
@@ -939,14 +1019,14 @@ class SessionApi:
     ) -> SessionTitleResult:
         """Read or set a live session's title; a title set before the row exists is
         queued."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.TITLE,
+            Contract(SessionTitleParams, SessionTitleResult),
             timeout,
             session_id=session_id,
             profile=profile,
             title=title,
         )
-        return decode_result(SessionTitleResult, rpc_reply)
 
     async def transcript(
         self,
@@ -982,8 +1062,9 @@ class SessionApi:
         false`. Refusals: invalid_params (a cursor issued for another session,
         child or order, or not by this read), not_found, permission_denied,
         profile_mismatch."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             SessionCommand.TRANSCRIPT,
+            Contract(StoredTranscriptParams, StoredTranscriptResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -993,7 +1074,6 @@ class SessionApi:
             order=order,
             inline_images=inline_images,
         )
-        return decode_result(StoredTranscriptResult, rpc_reply)
 
     async def undo(
         self,
@@ -1004,14 +1084,14 @@ class SessionApi:
         timeout: float = 30,
     ) -> SessionUndoResult:
         """Drop the last user turn (and everything after it) from an idle session."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.UNDO,
+            Contract(SessionUndoParams, SessionUndoResult),
             timeout,
             session_id=session_id,
             profile=profile,
             intent=intent,
         )
-        return decode_result(SessionUndoResult, rpc_reply)
 
     async def usage(
         self,
@@ -1022,10 +1102,13 @@ class SessionApi:
     ) -> SessionUsageResult:
         """Token / context / cost counters for the session (+ Nous credit lines
         when available)."""
-        rpc_reply = await self._executor.call(
-            SessionCommand.USAGE, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            SessionCommand.USAGE,
+            Contract(SessionUsageParams, SessionUsageResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(SessionUsageResult, rpc_reply)
 
     async def workspace_move(
         self,
@@ -1037,11 +1120,11 @@ class SessionApi:
     ) -> SessionWorkspaceMoveResult:
         """Re-home a stored session's workspace; git identity is replaced and a
         live agent follows."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SessionCommand.WORKSPACE_MOVE,
+            Contract(SessionWorkspaceMoveParams, SessionWorkspaceMoveResult),
             timeout,
             session_key=session_key,
             cwd=cwd,
             profile=profile,
         )
-        return decode_result(SessionWorkspaceMoveResult, rpc_reply)

@@ -24,9 +24,16 @@ repos:
         language: system
         types: [python]
         require_serial: true
+      - id: ty
+        name: ty type check
+        entry: uv run --locked --extra codegen ty check
+        language: system
+        types: [python]
+        pass_filenames: false
+        require_serial: true
       - id: smelt-staged
-        name: Smelt architecture (staged)
-        entry: uvx --python 3.12 --from smelt-cli==0.18.0 smelt check --staged --fail-on warning
+        name: Smelt policy (staged)
+        entry: uvx --python 3.12 --from smelt-cli==0.21.0 smelt check --staged --fail-on warning
         language: system
         pass_filenames: false
         always_run: true

@@ -2,10 +2,9 @@
 from enum import StrEnum
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import MISSING, BaseModel, ConfigDict, Field, RootModel
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.validation import IncomingModel, RequestParams
 
 
 class OwnerType(StrEnum):

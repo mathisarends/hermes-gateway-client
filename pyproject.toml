@@ -7,7 +7,7 @@ name = "hermes-gateway-client"
 version = "0.1.0"
 description = "Unofficial typed asynchronous client for the Hermes Agent gateway"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.12,<3", "websockets>=15,<17"]
+dependencies = ["pydantic>=2.14,<3", "websockets>=15,<17"]
 
 [project.optional-dependencies]
 codegen = ["datamodel-code-generator==0.104.0", "jinja2>=3.1,<4", "ruff==0.17.6"]
@@ -19,24 +19,74 @@ hermes-gateway-codegen = "hermes_gateway_client.codegen:main"
 dev = [
     "pytest>=8",
     "pytest-asyncio>=1",
-    "mypy>=1.17",
     "pre-commit>=4.7.0",
     "ruff>=0.17.6",
+    "ty>=0.0.112",
 ]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
+[tool.ty.terminal]
+error-on-warning = true
+
 [tool.ruff]
 target-version = "py311"
 line-length = 88
 
-[tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "W", "B", "UP"]
-
 [tool.ruff.format]
 skip-magic-trailing-comma = true
 
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    # The formatter owns trailing commas.
+    "COM812",
+    # D211 and D212 are the chosen variants of these mutually exclusive pairs.
+    "D203",
+    "D213",
+    # A class docstring describes construction; dunder methods follow their protocol.
+    "D105",
+    "D107",
+    # Every RPC takes a per-call deadline as part of the public API.
+    "ASYNC109",
+    # Options are keyword-only. PLR0917 still limits positional parameters.
+    "PLR0913",
+    # JSON values that cross the wire have no narrower static type.
+    "ANN401",
+    # The project carries no per-file copyright notices.
+    "CPY",
+]
+
 [tool.ruff.lint.isort]
 split-on-trailing-comma = false
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+# Generated from the contract: wire names, summaries and unions are kept verbatim.
+"hermes_gateway_client/{contract,facade}.py" = ["A", "D", "E501", "N", "PLR0915", "RUF036"]
+"hermes_gateway_client/events/{__init__,notifications}.py" = ["D", "E501", "S105", "UP013"]
+"hermes_gateway_client/domains/**" = [
+    "A",
+    "D",
+    "E501",
+    "N",
+    "PLR0915",
+    "PYI030",
+    "PYI051",
+    "RUF002",
+    "RUF012",
+    "RUF036",
+    "S105",
+]
+"tests/**" = [
+    # Tests assert, compare against literal expectations and need no API docs.
+    "ANN",
+    "D",
+    "INP001",
+    "PLR2004",
+    "S101",
+]

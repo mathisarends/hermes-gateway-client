@@ -3,16 +3,24 @@ import builtins
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
+    CanonicalProfilesParams,
     CanonicalProfilesResult,
+    ProfileNameParams,
+    ProfilesConfigureParams,
     ProfilesConfigureResult,
+    ProfilesCreateParams,
     ProfilesCreateResult,
     ProfilesDescribeResult,
+    ProfilesGetAssetParams,
     ProfilesGetAssetResult,
+    ProfilesListParams,
     ProfilesListResult,
+    ProfilesSetAssetParams,
     ProfilesSetAssetResult,
 )
 
@@ -26,7 +34,7 @@ class ProfilesCommand(StrEnum):
     SET_ASSET = "profiles.set_asset"
 
 
-class ProfilesApi:
+class ProfilesMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -49,8 +57,9 @@ class ProfilesApi:
     ) -> ProfilesConfigureResult:
         """Editor Save: apply any subset of a profile's sections and report each
         one."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProfilesCommand.CONFIGURE,
+            Contract(ProfilesConfigureParams, ProfilesConfigureResult),
             timeout,
             profile=profile,
             name=name,
@@ -65,7 +74,6 @@ class ProfilesApi:
             enabled_toolsets=enabled_toolsets,
             enabled_mcp_servers=enabled_mcp_servers,
         )
-        return decode_result(ProfilesConfigureResult, rpc_reply)
 
     async def create(
         self,
@@ -90,8 +98,9 @@ class ProfilesApi:
     ) -> ProfilesCreateResult:
         """Create a profile (ws twin of POST /api/profiles), mirroring launch
         credentials by default."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProfilesCommand.CREATE,
+            Contract(ProfilesCreateParams, ProfilesCreateResult),
             timeout,
             name=name,
             profile=profile,
@@ -110,7 +119,6 @@ class ProfilesApi:
             sync_imports=sync_imports,
             report=report,
         )
-        return decode_result(ProfilesCreateResult, rpc_reply)
 
     async def describe(
         self,
@@ -121,10 +129,13 @@ class ProfilesApi:
     ) -> ProfilesDescribeResult:
         """Everything the profile editor shows: soul, model pin, skills, toolsets,
         MCP servers."""
-        rpc_reply = await self._executor.call(
-            ProfilesCommand.DESCRIBE, timeout, profile=profile, name=name
+        return await self._executor.call(
+            ProfilesCommand.DESCRIBE,
+            Contract(ProfileNameParams, ProfilesDescribeResult),
+            timeout,
+            profile=profile,
+            name=name,
         )
-        return decode_result(ProfilesDescribeResult, rpc_reply)
 
     async def get_asset(
         self,
@@ -135,10 +146,14 @@ class ProfilesApi:
         timeout: float = 30,
     ) -> ProfilesGetAssetResult:
         """A profile asset as a data URL."""
-        rpc_reply = await self._executor.call(
-            ProfilesCommand.GET_ASSET, timeout, profile=profile, name=name, asset=asset
+        return await self._executor.call(
+            ProfilesCommand.GET_ASSET,
+            Contract(ProfilesGetAssetParams, ProfilesGetAssetResult),
+            timeout,
+            profile=profile,
+            name=name,
+            asset=asset,
         )
-        return decode_result(ProfilesGetAssetResult, rpc_reply)
 
     async def list(
         self,
@@ -149,13 +164,14 @@ class ProfilesApi:
     ) -> ProfilesListResult | CanonicalProfilesResult:
         """Roster of profiles with previews so a client paints without N follow-up
         calls."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             ProfilesCommand.LIST,
+            Contract(ProfilesListParams, ProfilesListResult),
+            Contract(CanonicalProfilesParams, CanonicalProfilesResult),
             timeout,
             profile=profile,
             include_sessions=include_sessions,
         )
-        return decode_result((ProfilesListResult, CanonicalProfilesResult), rpc_reply)
 
     async def set_asset(
         self,
@@ -168,8 +184,9 @@ class ProfilesApi:
         timeout: float = 30,
     ) -> ProfilesSetAssetResult:
         """Store or clear a profile asset (avatar) atomically."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ProfilesCommand.SET_ASSET,
+            Contract(ProfilesSetAssetParams, ProfilesSetAssetResult),
             timeout,
             profile=profile,
             name=name,
@@ -177,4 +194,3 @@ class ProfilesApi:
             data=data,
             clear=clear,
         )
-        return decode_result(ProfilesSetAssetResult, rpc_reply)

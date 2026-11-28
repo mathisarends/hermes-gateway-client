@@ -2,12 +2,16 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
+    CronAdmissionParams,
     CronCancelResult,
+    CronManageParams,
     CronManageResult,
+    CronRunParams,
     CronStatusResult,
     CronSubmitResult,
 )
@@ -21,7 +25,7 @@ class CronCommand(StrEnum):
     SUBMIT = "cron.submit"
 
 
-class CronApi:
+class CronMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -29,13 +33,13 @@ class CronApi:
         self, *, session_id: str, admission_id: str, timeout: float = 30
     ) -> CronCancelResult:
         """Cancel a queued cron admission or latch cancellation on a started one."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             CronCommand.CANCEL,
+            Contract(CronAdmissionParams, CronCancelResult),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
         )
-        return decode_result(CronCancelResult, rpc_reply)
 
     async def manage(
         self,
@@ -53,8 +57,9 @@ class CronApi:
     ) -> CronManageResult:
         """List/add/remove/pause/resume cron jobs in the (optionally profile-
         scoped) cron store."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             CronCommand.MANAGE,
+            Contract(CronManageParams, CronManageResult),
             timeout,
             action=action,
             name=name,
@@ -66,7 +71,6 @@ class CronApi:
             deliver=deliver,
             profile=profile,
         )
-        return decode_result(CronManageResult, rpc_reply)
 
     async def recover(
         self,
@@ -77,26 +81,26 @@ class CronApi:
         timeout: float = 30,
     ) -> CronStatusResult:
         """Re-observe a firing after a scheduler restart (same request identity)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             CronCommand.RECOVER,
+            Contract(CronRunParams, CronStatusResult),
             timeout,
             job_id=job_id,
             request_id=request_id,
             extra_prompt=extra_prompt,
         )
-        return decode_result(CronStatusResult, rpc_reply)
 
     async def status(
         self, *, session_id: str, admission_id: str, timeout: float = 30
     ) -> CronStatusResult:
         """Status and, once terminal, the result of one cron admission."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             CronCommand.STATUS,
+            Contract(CronAdmissionParams, CronStatusResult),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
         )
-        return decode_result(CronStatusResult, rpc_reply)
 
     async def submit(
         self,
@@ -107,11 +111,11 @@ class CronApi:
         timeout: float = 30,
     ) -> CronSubmitResult:
         """Admit one cron firing into the owning profile's durable FIFO."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             CronCommand.SUBMIT,
+            Contract(CronRunParams, CronSubmitResult),
             timeout,
             job_id=job_id,
             request_id=request_id,
             extra_prompt=extra_prompt,
         )
-        return decode_result(CronSubmitResult, rpc_reply)

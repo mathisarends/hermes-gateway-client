@@ -17,14 +17,12 @@ architecture:
     contract:
       may_depend_on: [errors]
       modules:
-        - hermes_gateway_client.api
+        - hermes_gateway_client.contract
         - hermes_gateway_client.domains
         - hermes_gateway_client.events
-        - hermes_gateway_client.registry
-        - hermes_gateway_client._compat
-        - hermes_gateway_client._model
+        - hermes_gateway_client.facade
         - hermes_gateway_client.rpc
-        - hermes_gateway_client.models
+        - hermes_gateway_client.validation
     generator:
       modules: [hermes_gateway_client.codegen]
     client:
@@ -33,12 +31,61 @@ architecture:
     testing:
       modules: [hermes_gateway_client.testing]
       may_depend_on: [transport, channel, contract]
+
 style:
   str_enum_values: explicit
+  future_annotations: when-needed
+  private_modules: forbid
+  forbidden_class_affixes: [Base, Api]
+  reexports: all
+  # Module constants stay below the imports, where PEP 8 puts them.
+  ordering:
+    constants_exempt: true
+
 rules:
-  modeling/str-enum-value-convention: warning
   architecture/layer-boundary: error
   architecture/import-cycle: error
   architecture/uncovered-source: error
   architecture/shared-imports-feature: error
+
+  layout/definition-order: error
+  layout/forbidden-private-module: error
+  layout/reexport-only-module: warning
+  layout/misplaced-static-helper: warning
+
+  visibility/internal-public-member: warning
+  visibility/internal-public-module-symbol: warning
+  visibility/internal-public-attribute: warning
+  visibility/misplaced-dunder-all: error
+  visibility/foreign-private-access: warning
+  visibility/reexport-convention: warning
+  visibility/test-only-public-function: warning
+  visibility/test-only-public-attribute: warning
+
+  modeling/str-enum-value-convention: warning
   modeling/prefer-str-enum-discriminator: warning
+  modeling/forbidden-class-affix: error
+  modeling/mutable-field-in-frozen-dataclass: warning
+  modeling/prefer-error-name: error
+
+  typing/forbidden-future-annotations: error
+  typing/redundant-future-annotations: warning
+  typing/implicit-optional-default: warning
+  typing/deprecated-async-contextmanager-return: warning
+
+  complexity/excess-positional-parameters: warning
+  complexity/duplicate-function: warning
+
+  idioms/bundled-instance-assignment: error
+  idioms/missing-broad-except-reason: warning
+  idioms/duplicate-narrowing-assert: warning
+
+  tests/private-access: error
+  tests/string-patch-target: error
+  tests/missing-outcome-check: warning
+  tests/vacuous-assertion: warning
+  tests/unbounded-wait: warning
+  tests/missing-await-assertion: warning
+  tests/missing-skip-reason: warning
+
+  meta/missing-tool-suppression-reason: warning

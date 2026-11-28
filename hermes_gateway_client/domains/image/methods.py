@@ -2,14 +2,20 @@
 from enum import StrEnum
 from typing import Any, Literal
 
-from hermes_gateway_client._compat import MISSING
+from pydantic import MISSING
+
 from hermes_gateway_client.domains.models import AttachedImageResult
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
     CanonicalAttachedImageResult,
+    ImageAttachBytesParams,
+    ImageAttachParams,
+    ImageDetachParams,
     ImageDetachResult,
+    ImageGenerateParams,
     ImageGenerateResult,
+    ImageRenderParams,
     ImageRenderResult,
 )
 
@@ -22,7 +28,7 @@ class ImageCommand(StrEnum):
     RENDER = "image.render"
 
 
-class ImageApi:
+class ImageMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -35,14 +41,14 @@ class ImageApi:
         timeout: float = 30,
     ) -> AttachedImageResult:
         """Queue a gateway-visible image file for the next turn."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ImageCommand.ATTACH,
+            Contract(ImageAttachParams, AttachedImageResult),
             timeout,
             session_id=session_id,
             path=path,
             profile=profile,
         )
-        return decode_result(AttachedImageResult, rpc_reply)
 
     async def attach_bytes(
         self,
@@ -57,8 +63,10 @@ class ImageApi:
     ) -> AttachedImageResult | CanonicalAttachedImageResult:
         """Queue an image uploaded as base64 (remote client); reply mirrors
         image.attach."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             ImageCommand.ATTACH_BYTES,
+            Contract(ImageAttachBytesParams, AttachedImageResult),
+            Contract(ImageAttachBytesParams, CanonicalAttachedImageResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -66,9 +74,6 @@ class ImageApi:
             data=data,
             filename=filename,
             ext=ext,
-        )
-        return decode_result(
-            (AttachedImageResult, CanonicalAttachedImageResult), rpc_reply
         )
 
     async def detach(
@@ -80,14 +85,14 @@ class ImageApi:
         timeout: float = 30,
     ) -> ImageDetachResult:
         """Drop a queued image before the turn is sent."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ImageCommand.DETACH,
+            Contract(ImageDetachParams, ImageDetachResult),
             timeout,
             session_id=session_id,
             path=path,
             profile=profile,
         )
-        return decode_result(ImageDetachResult, rpc_reply)
 
     async def generate(
         self,
@@ -100,15 +105,15 @@ class ImageApi:
     ) -> ImageGenerateResult:
         """Generate an image through the tool's provider dispatcher and hand the
         renderer a data URL."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ImageCommand.GENERATE,
+            Contract(ImageGenerateParams, ImageGenerateResult),
             timeout,
             prompt=prompt,
             aspect_ratio=aspect_ratio,
             probe=probe,
             max_bytes=max_bytes,
         )
-        return decode_result(ImageGenerateResult, rpc_reply)
 
     async def render(
         self,
@@ -122,8 +127,9 @@ class ImageApi:
     ) -> ImageRenderResult:
         """Lay out a local image for an inline terminal preview (kitty placeholders
         or half-blocks)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ImageCommand.RENDER,
+            Contract(ImageRenderParams, ImageRenderResult),
             timeout,
             path=path,
             cols=cols,
@@ -131,4 +137,3 @@ class ImageApi:
             graphics=graphics,
             terminal=terminal,
         )
-        return decode_result(ImageRenderResult, rpc_reply)

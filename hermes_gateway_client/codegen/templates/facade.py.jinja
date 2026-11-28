@@ -1,12 +1,13 @@
 {% from "methods.py.jinja" import method %}
+"""Every namespace of the gateway contract behind one object."""
 from enum import StrEnum
 from typing import Any, Literal, overload
-from hermes_gateway_client._compat import MISSING
+from pydantic import MISSING
 from hermes_gateway_client.domains import {{ namespaces.values() | join(", ") }}
-{% if models %}
-from hermes_gateway_client.models import {{ models | join(", ") }}
-{% endif %}
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+{% for package, names in imports.items() %}
+from {{ package }} import {{ names | join(", ") }}
+{% endfor %}
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 {% if methods %}
 class RootCommand(StrEnum):

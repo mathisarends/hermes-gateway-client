@@ -6,13 +6,16 @@ from urllib.request import urlopen
 
 from .generator import generate
 
-VERSION = "5db6268e3ecb67fc1ff5a0d9be905228612ec519"
-CONTRACT = "apps/shared/src/gateway-contract.openrpc.json"
+_VERSION = "5db6268e3ecb67fc1ff5a0d9be905228612ec519"
+_CONTRACT = "apps/shared/src/gateway-contract.openrpc.json"
+_REPOSITORY = "https://raw.githubusercontent.com/NousResearch/hermes-agent"
+_DOWNLOAD_TIMEOUT_SECONDS = 30
 
 
 def main() -> None:
+    """Run the generator from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default=VERSION, help="Hermes tag or commit")
+    parser.add_argument("--version", default=_VERSION, help="Hermes tag or commit")
     parser.add_argument(
         "--contract", type=Path, help="Read a local copy of the contract"
     )
@@ -24,7 +27,7 @@ def main() -> None:
     if args.contract:
         raw = args.contract.read_bytes()
     else:
-        url = f"https://raw.githubusercontent.com/NousResearch/hermes-agent/{args.version}/{CONTRACT}"
-        with urlopen(url, timeout=30) as response:
+        url = f"{_REPOSITORY}/{args.version}/{_CONTRACT}"
+        with urlopen(url, timeout=_DOWNLOAD_TIMEOUT_SECONDS) as response:  # noqa: S310 -- fixed https origin
             raw = response.read()
     generate(raw, args.version, args.output, check=args.check)

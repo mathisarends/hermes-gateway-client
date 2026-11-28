@@ -2,11 +2,12 @@
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.models import PromptResponseResult
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import ClarifyLockResult
+from hermes_gateway_client.domains.models import PromptResponseResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import ClarifyLockParams, ClarifyLockResult, ClarifyRespondParams
 
 
 class ClarifyCommand(StrEnum):
@@ -14,7 +15,7 @@ class ClarifyCommand(StrEnum):
     RESPOND = "clarify.respond"
 
 
-class ClarifyApi:
+class ClarifyMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -29,15 +30,15 @@ class ClarifyApi:
     ) -> ClarifyLockResult:
         """Lock one answer of a batch clarify request (editable until every
         question is locked)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ClarifyCommand.LOCK,
+            Contract(ClarifyLockParams, ClarifyLockResult),
             timeout,
             request_id=request_id,
             question_id=question_id,
             answer=answer,
             profile=profile,
         )
-        return decode_result(ClarifyLockResult, rpc_reply)
 
     async def respond(
         self,
@@ -50,12 +51,12 @@ class ClarifyApi:
     ) -> PromptResponseResult:
         """Generation-fenced answer to a pending clarify prompt (empty answer =
         skipped)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             ClarifyCommand.RESPOND,
+            Contract(ClarifyRespondParams, PromptResponseResult),
             timeout,
             session_id=session_id,
             execution_generation=execution_generation,
             prompt_id=prompt_id,
             answer=answer,
         )
-        return decode_result(PromptResponseResult, rpc_reply)

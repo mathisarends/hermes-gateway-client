@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.validation import IncomingModel, RequestParams
 
 
 class CommandDispatchParams(RequestParams):

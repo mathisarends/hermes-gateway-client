@@ -3,8 +3,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, RootModel
 
-from hermes_gateway_client._model import IncomingModel, RequestParams
 from hermes_gateway_client.domains.models import PlanUsage, UsageModel
+from hermes_gateway_client.validation import IncomingModel, RequestParams
 
 
 class BillingPendingChangeResult(IncomingModel):

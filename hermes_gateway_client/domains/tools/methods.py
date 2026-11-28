@@ -3,11 +3,12 @@ import builtins
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.models import ToolsetsListResult
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import ToolsConfigureResult, ToolsShowResult
+from hermes_gateway_client.domains.models import FieldSessionScoped, ToolsetsListResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import ToolsConfigureParams, ToolsConfigureResult, ToolsShowResult
 
 
 class ToolsCommand(StrEnum):
@@ -16,7 +17,7 @@ class ToolsCommand(StrEnum):
     SHOW = "tools.show"
 
 
-class ToolsApi:
+class ToolsMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -31,32 +32,36 @@ class ToolsApi:
     ) -> ToolsConfigureResult:
         """Persist a toolset / MCP enable-disable change and rebuild the session
         agent so it takes effect now."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ToolsCommand.CONFIGURE,
+            Contract(ToolsConfigureParams, ToolsConfigureResult),
             timeout,
             action=action,
             names=names,
             session_id=session_id,
             profile=profile,
         )
-        return decode_result(ToolsConfigureResult, rpc_reply)
 
     async def list(
         self, *, session_id: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ToolsetsListResult:
         """Every toolset with its resolved tool names, flagged against the
         session's (or config's) enabled set."""
-        rpc_reply = await self._executor.call(
-            ToolsCommand.LIST, timeout, session_id=session_id
+        return await self._executor.call(
+            ToolsCommand.LIST,
+            Contract(FieldSessionScoped, ToolsetsListResult),
+            timeout,
+            session_id=session_id,
         )
-        return decode_result(ToolsetsListResult, rpc_reply)
 
     async def show(
         self, *, session_id: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ToolsShowResult:
         """The /tools listing grouped by toolset, including tools deferred behind
         the tool_search bridge."""
-        rpc_reply = await self._executor.call(
-            ToolsCommand.SHOW, timeout, session_id=session_id
+        return await self._executor.call(
+            ToolsCommand.SHOW,
+            Contract(FieldSessionScoped, ToolsShowResult),
+            timeout,
+            session_id=session_id,
         )
-        return decode_result(ToolsShowResult, rpc_reply)

@@ -1,10 +1,13 @@
+"""Notifications and server requests of the gateway contract."""
 from collections.abc import Awaitable, Callable
 from enum import StrEnum
 from typing import Annotated, Literal, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from hermes_gateway_client.models import {{ models | join(", ") }}
+{% for package, names in imports.items() %}
+from {{ package }} import {{ names | join(", ") }}
+{% endfor %}
 
 
 class EventType(StrEnum):
@@ -38,3 +41,10 @@ ServerHandlers = TypedDict("ServerHandlers", {
     {{ name | repr }}: Callable[[{{ op.params }}], Awaitable[{{ op.result }}]],
 {% endfor %}
 }, total=False)
+
+# The params and result model of each request the gateway may send to the client.
+SERVER_REQUESTS: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {
+{% for name, op in requests | dictsort %}
+    {{ name | repr }}: ({{ op.params }}, {{ op.result }}),
+{% endfor %}
+}

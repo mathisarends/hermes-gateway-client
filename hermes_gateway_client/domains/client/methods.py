@@ -2,11 +2,18 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.models import CanonicalClientIdentity
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import ClientCapabilitiesResult, EmptyResult, Session
+from hermes_gateway_client.domains.models import CanonicalClientIdentity
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import (
+    ClientActivityParams,
+    ClientCapabilitiesParams,
+    ClientCapabilitiesResult,
+    EmptyResult,
+    Session,
+)
 
 
 class ClientCommand(StrEnum):
@@ -14,7 +21,7 @@ class ClientCommand(StrEnum):
     CAPABILITIES = "client.capabilities"
 
 
-class ClientApi:
+class ClientMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -32,8 +39,9 @@ class ClientApi:
         ``client.capabilities`` answered ``client_activity: true``; each report
         replaces the connection's last one, is kept in memory per connection and
         session, and grants nothing."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ClientCommand.ACTIVITY,
+            Contract(ClientActivityParams, EmptyResult),
             timeout,
             sessions=sessions,
             idle_seconds=idle_seconds,
@@ -41,7 +49,6 @@ class ClientApi:
             can_alert=can_alert,
             away=away,
         )
-        return decode_result(EmptyResult, rpc_reply)
 
     async def capabilities(
         self,
@@ -54,11 +61,11 @@ class ClientApi:
         """What the calling client handles, sent once per connection (after
         gateway.ready); returns the server→client request methods this backend
         may send."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ClientCommand.CAPABILITIES,
+            Contract(ClientCapabilitiesParams, ClientCapabilitiesResult),
             timeout,
             server_requests=server_requests,
             desktop_local=desktop_local,
             client=client,
         )
-        return decode_result(ClientCapabilitiesResult, rpc_reply)

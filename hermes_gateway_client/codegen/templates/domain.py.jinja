@@ -2,8 +2,8 @@
 import builtins
 from enum import StrEnum
 from typing import Any, Literal, overload
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 {% for package, names in imports.items() %}
 from {{ package }} import {{ names | join(", ") }}
 {% endfor %}

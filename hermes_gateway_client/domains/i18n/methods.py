@@ -2,10 +2,12 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import I18nCatalogResult, I18nLanguagesResult
+from hermes_gateway_client.domains.models import ProfileParams
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import I18nCatalogParams, I18nCatalogResult, I18nLanguagesResult
 
 
 class I18nCommand(StrEnum):
@@ -13,7 +15,7 @@ class I18nCommand(StrEnum):
     LANGUAGES = "i18n.languages"
 
 
-class I18nApi:
+class I18nMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -27,17 +29,23 @@ class I18nApi:
     ) -> I18nCatalogResult:
         """Pack + overlay messages for one language and surface; the renderer
         merges them over its bundled catalog."""
-        rpc_reply = await self._executor.call(
-            I18nCommand.CATALOG, timeout, lang=lang, profile=profile, surface=surface
+        return await self._executor.call(
+            I18nCommand.CATALOG,
+            Contract(I18nCatalogParams, I18nCatalogResult),
+            timeout,
+            lang=lang,
+            profile=profile,
+            surface=surface,
         )
-        return decode_result(I18nCatalogResult, rpc_reply)
 
     async def languages(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> I18nLanguagesResult:
         """Every language some layer supplies (bundled ∪ user overlay ∪ plugin
         packs), en first."""
-        rpc_reply = await self._executor.call(
-            I18nCommand.LANGUAGES, timeout, profile=profile
+        return await self._executor.call(
+            I18nCommand.LANGUAGES,
+            Contract(ProfileParams, I18nLanguagesResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(I18nLanguagesResult, rpc_reply)

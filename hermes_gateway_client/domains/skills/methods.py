@@ -2,10 +2,16 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import SkillsManageResult, SkillsReloadResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import (
+    SkillsManageParams,
+    SkillsManageResult,
+    SkillsReloadParams,
+    SkillsReloadResult,
+)
 
 
 class SkillsCommand(StrEnum):
@@ -13,7 +19,7 @@ class SkillsCommand(StrEnum):
     RELOAD = "skills.reload"
 
 
-class SkillsApi:
+class SkillsMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -30,8 +36,9 @@ class SkillsApi:
     ) -> SkillsManageResult:
         """Skills hub backend: list the profile's skills or search / browse /
         inspect / install from the hub."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SkillsCommand.MANAGE,
+            Contract(SkillsManageParams, SkillsManageResult),
             timeout,
             profile=profile,
             action=action,
@@ -39,7 +46,6 @@ class SkillsApi:
             page=page,
             page_size=page_size,
         )
-        return decode_result(SkillsManageResult, rpc_reply)
 
     async def reload(
         self,
@@ -50,7 +56,10 @@ class SkillsApi:
     ) -> SkillsReloadResult:
         """Re-scan skill dirs; the pre-rendered ``output`` is what /reload-skills
         prints."""
-        rpc_reply = await self._executor.call(
-            SkillsCommand.RELOAD, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            SkillsCommand.RELOAD,
+            Contract(SkillsReloadParams, SkillsReloadResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(SkillsReloadResult, rpc_reply)

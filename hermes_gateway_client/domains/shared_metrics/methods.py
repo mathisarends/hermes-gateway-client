@@ -2,18 +2,29 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.models import OkResult
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+
+from hermes_gateway_client.domains.models import OkResult, ProfileParams
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
     SharedMetricsConsentResult,
     SharedMetricsDesktopActionDay,
+    SharedMetricsDesktopDailyParams,
     SharedMetricsDesktopDailyResult,
+    SharedMetricsDesktopDislikeParams,
+    SharedMetricsDesktopFeatureUseParams,
+    SharedMetricsDesktopFrictionParams,
     SharedMetricsDesktopLongFrameCount,
+    SharedMetricsDesktopLongFramesParams,
     SharedMetricsDesktopModeDay,
+    SharedMetricsDesktopOnboardingParams,
+    SharedMetricsSetParams,
+    SharedMetricsSlashCommandParams,
     SharedMetricsSlashCommandResult,
+    SharedMetricsStartupLatencyParams,
     SharedMetricsStartupLatencyResult,
+    SharedMetricsUpdateRunParams,
     SharedMetricsUpdateRunResult,
 )
 
@@ -32,7 +43,7 @@ class SharedMetricsCommand(StrEnum):
     UPDATE_RUN = "shared_metrics.update_run"
 
 
-class SharedMetricsApi:
+class SharedMetricsMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -48,8 +59,9 @@ class SharedMetricsApi:
     ) -> SharedMetricsDesktopDailyResult:
         """Record one finished Desktop day (mode use + button presses);
         recorded=false keeps it for a retry."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.DESKTOP_DAILY,
+            Contract(SharedMetricsDesktopDailyParams, SharedMetricsDesktopDailyResult),
             timeout,
             day=day,
             profile=profile,
@@ -57,7 +69,6 @@ class SharedMetricsApi:
             modes=modes,
             actions=actions,
         )
-        return decode_result(SharedMetricsDesktopDailyResult, rpc_reply)
 
     async def desktop_dislike(
         self,
@@ -70,28 +81,28 @@ class SharedMetricsApi:
     ) -> OkResult:
         """Count one Desktop dislike signal (fire-and-forget; capped per signal per
         day; a no-op unless on)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.DESKTOP_DISLIKE,
+            Contract(SharedMetricsDesktopDislikeParams, OkResult),
             timeout,
             signal=signal,
             profile=profile,
             target=target,
             setting=setting,
         )
-        return decode_result(OkResult, rpc_reply)
 
     async def desktop_feature_use(
         self, *, area: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> OkResult:
         """Count one Desktop area used today (fire-and-forget; once per area per
         UTC day; a no-op unless on)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.DESKTOP_FEATURE_USE,
+            Contract(SharedMetricsDesktopFeatureUseParams, OkResult),
             timeout,
             area=area,
             profile=profile,
         )
-        return decode_result(OkResult, rpc_reply)
 
     async def desktop_friction(
         self,
@@ -103,14 +114,14 @@ class SharedMetricsApi:
     ) -> OkResult:
         """Count one Desktop friction event (fire-and-forget; capped per day; a no-
         op unless on)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.DESKTOP_FRICTION,
+            Contract(SharedMetricsDesktopFrictionParams, OkResult),
             timeout,
             kind=kind,
             detail=detail,
             profile=profile,
         )
-        return decode_result(OkResult, rpc_reply)
 
     async def desktop_long_frames(
         self,
@@ -123,15 +134,17 @@ class SharedMetricsApi:
     ) -> SharedMetricsDesktopDailyResult:
         """Record one finished Desktop day's long-frame histogram (uncapped);
         recorded=false keeps it for a retry."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.DESKTOP_LONG_FRAMES,
+            Contract(
+                SharedMetricsDesktopLongFramesParams, SharedMetricsDesktopDailyResult
+            ),
             timeout,
             day=day,
             profile=profile,
             frames=frames,
             visible_ms=visible_ms,
         )
-        return decode_result(SharedMetricsDesktopDailyResult, rpc_reply)
 
     async def desktop_onboarding(
         self,
@@ -143,14 +156,14 @@ class SharedMetricsApi:
     ) -> OkResult:
         """Count one Desktop first-run step transition (fire-and-forget; once per
         step+event; a no-op unless on)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.DESKTOP_ONBOARDING,
+            Contract(SharedMetricsDesktopOnboardingParams, OkResult),
             timeout,
             step=step,
             event=event,
             profile=profile,
         )
-        return decode_result(OkResult, rpc_reply)
 
     async def set(
         self,
@@ -163,15 +176,15 @@ class SharedMetricsApi:
     ) -> SharedMetricsConsentResult:
         """Write both shared-metrics opt-ins at once (send requires collection) and
         reconcile consent windows."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.SET,
+            Contract(SharedMetricsSetParams, SharedMetricsConsentResult),
             timeout,
             enabled=enabled,
             profile=profile,
             send=send,
             first_run=first_run,
         )
-        return decode_result(SharedMetricsConsentResult, rpc_reply)
 
     async def slash_command(
         self,
@@ -183,14 +196,14 @@ class SharedMetricsApi:
     ) -> SharedMetricsSlashCommandResult:
         """Count one user-typed slash command (fire-and-forget; a no-op unless
         shared metrics are on)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.SLASH_COMMAND,
+            Contract(SharedMetricsSlashCommandParams, SharedMetricsSlashCommandResult),
             timeout,
             command=command,
             profile=profile,
             session_id=session_id,
         )
-        return decode_result(SharedMetricsSlashCommandResult, rpc_reply)
 
     async def startup_latency(
         self,
@@ -203,25 +216,29 @@ class SharedMetricsApi:
     ) -> SharedMetricsStartupLatencyResult:
         """Record one client launch-to-ready latency (fire-and-forget; a no-op
         unless shared metrics are on)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.STARTUP_LATENCY,
+            Contract(
+                SharedMetricsStartupLatencyParams, SharedMetricsStartupLatencyResult
+            ),
             timeout,
             elapsed_ms=elapsed_ms,
             profile=profile,
             surface=surface,
             launch_id=launch_id,
         )
-        return decode_result(SharedMetricsStartupLatencyResult, rpc_reply)
 
     async def status(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> SharedMetricsConsentResult:
         """Pure read of the focused profile's shared-metrics opt-ins (collection,
         upload, answered)."""
-        rpc_reply = await self._executor.call(
-            SharedMetricsCommand.STATUS, timeout, profile=profile
+        return await self._executor.call(
+            SharedMetricsCommand.STATUS,
+            Contract(ProfileParams, SharedMetricsConsentResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(SharedMetricsConsentResult, rpc_reply)
 
     async def update_run(
         self,
@@ -236,8 +253,9 @@ class SharedMetricsApi:
     ) -> SharedMetricsUpdateRunResult:
         """Count one Desktop packaged self-update outcome (fire-and-forget; a no-op
         unless shared metrics are on)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SharedMetricsCommand.UPDATE_RUN,
+            Contract(SharedMetricsUpdateRunParams, SharedMetricsUpdateRunResult),
             timeout,
             outcome=outcome,
             profile=profile,
@@ -246,4 +264,3 @@ class SharedMetricsApi:
             duration_ms=duration_ms,
             from_commit_date=from_commit_date,
         )
-        return decode_result(SharedMetricsUpdateRunResult, rpc_reply)
