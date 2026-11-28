@@ -1,10 +1,10 @@
 # hermes-gateway-client
 
-Inoffizieller asynchroner Python-Client für das WebSocket-Gateway von Hermes Agent. Methoden, Events und Server-Requests sind aus dem OpenRPC-Contract generiert. Das Paket benötigt Python ab 3.11, Pydantic v2 und `websockets`. Für die Installation aus diesem Checkout genügt `pip install .`.
+An unofficial async Python client for the Hermes Agent WebSocket gateway. The OpenRPC contract defines the typed methods, events, and server requests. The client requires Python 3.11 or later, Pydantic v2, and `websockets`. To install it from this checkout, run `pip install .`.
 
-## Verbindung und Handler
+## Connecting and registering handlers
 
-Der Aufrufer übergibt die URL und die Subprotokolle aus `hermes gateway attach --json`. Jeder Verbindungsversuch benötigt ein frisches Ticket.
+Pass the URL and subprotocols from `hermes gateway attach --json` to `Connection`. Each connection attempt requires a fresh ticket.
 
 ```python
 from hermes_gateway_client import Connection, HermesGatewayClient
@@ -29,26 +29,28 @@ async def run(url: str, protocols: list[str]) -> None:
         print(client.dialect, pong.pong)
 ```
 
-`setup` läuft nach `gateway.ready` und vor `client.capabilities`. Registriere Server-Request-Handler dort. Das Wire-Feld `server_requests` akzeptiert einen Boolean. Der Client sendet `true`, sobald mindestens ein Handler registriert ist. Die Antwort des Servers steht in `client.capabilities`. Für eine zweite Anmeldung der Client-Identität akzeptiert `connect` das Argument `identity`. Bei angekündigtem Heartbeat sendet der Client alle 15 Sekunden `gateway.ping`. Die Frist für eine Antwort beträgt 45 Sekunden.
+Register server request handlers in `setup`. It runs after the client receives `gateway.ready` and before it calls `client.capabilities`. The client sends `server_requests` as a boolean, set to `true` when at least one handler is registered. The server's response is available as `client.capabilities`. To identify the client in a second capabilities call, pass `identity` to `connect`.
 
-`client.ready.session_authority` bestimmt den Dialekt. Beispielsweise verlangt `client.approval.respond` im Legacy-Dialekt `ApprovalRespondParams` und im Canonical-Dialekt `CanonicalApprovalParams`. Mehrteilige Methodennamen wie `session.events.since` werden zu `client.session.events_since`. Plugin-RPCs sind über `await client.call(method, params)` erreichbar.
+When the gateway advertises heartbeat support, the client sends `gateway.ping` every 15 seconds. It closes the connection after 45 seconds without a response.
 
-`client.on(name)(handler)`, `client.handle(name)(handler)` und `client.on_any(handler)` liefern eine Abmeldefunktion. `on_any` erhält die Event-Parameter inklusive `type`, `payload` und optionaler `session_id`. Ein `async for payload in client.events()` liefert die validierten Payloads bekannter Events ab Beginn der Iteration. `queue_size` begrenzt die Event-Puffer (Standard 256). Bleibt die Verarbeitung eines Events 30 Sekunden hängen, schließt der Client die Verbindung.
+`client.ready.session_authority` determines the dialect. For example, `client.approval.respond` takes `ApprovalRespondParams` in the legacy dialect and `CanonicalApprovalParams` in the canonical dialect. A method such as `session.events.since` is available as `client.session.events_since`. Use `await client.call(method, params)` for plugin RPCs.
 
-## Fehler und Wiederholung
+`client.on(name)(handler)`, `client.handle(name)(handler)`, and `client.on_any(handler)` each return a function you can call to unsubscribe. An `on_any` handler receives the full event parameters, including `type`, `payload`, and an optional `session_id`. To consume known events as validated payloads, use `async for payload in client.events()`. The stream starts when iteration begins. Each event buffer holds up to `queue_size` events (256 by default). If event processing stalls for 30 seconds, the client closes the connection.
 
-| Ausnahme | Bedeutung |
+## Errors and retries
+
+| Exception | Meaning |
 | --- | --- |
-| `GatewayConnectError` | Verbindungsaufbau oder Handshake fehlgeschlagen. |
-| `GatewayNotSentError` | Die Verbindung war vor dem Senden geschlossen. Ein erneuter Aufruf ist sicher. |
-| `GatewayDisconnectedError` | Die Verbindung brach während des Aufrufs ab. Das Ergebnis ist unbekannt. |
-| `GatewayTimeoutError` | Die Aufruffrist ist abgelaufen. Standard sind 30 Sekunden. Das Ergebnis ist unbekannt. |
-| `GatewayRPCError` | JSON-RPC-Fehler mit `code`, `message` und `data`. |
-| `GatewayProtocolError` | Ungültiger Frame. Bei einer Modellverletzung enthält `validation_error` den Pydantic-Fehler und `frame` das empfangene Frame. |
+| `GatewayConnectError` | Connection setup or the handshake failed. |
+| `GatewayNotSentError` | The connection was already closed when the client tried to send the request. It is safe to retry. |
+| `GatewayDisconnectedError` | The connection closed while the request was in flight. The outcome is unknown. |
+| `GatewayTimeoutError` | The request timed out. The default timeout is 30 seconds. The outcome is unknown. |
+| `GatewayRPCError` | The server returned a JSON-RPC error with `code`, `message`, and `data`. |
+| `GatewayProtocolError` | The client received an invalid frame. For model validation failures, `validation_error` holds the Pydantic error and `frame` holds the received frame. |
 
-Bei unbekanntem Ergebnis sollte nur ein idempotenter Aufruf wiederholt werden. Über `on_error` kann ein synchroner Callback Fehler aus Event-Verarbeitung, Server-Request-Handlern und Hintergrundaufgaben beobachten.
+If the outcome is unknown, retry only idempotent requests. Pass a synchronous `on_error` callback to observe errors from event processing, server request handlers, and background tasks.
 
-## Entwicklung
+## Development
 
 ```console
 uv run pytest
@@ -56,6 +58,6 @@ uv run mypy hermes_gateway_client
 uv run --extra codegen hermes-gateway-codegen
 ```
 
-Der Generator ist auf den Hermes-Commit `5db6268e3ecb67fc1ff5a0d9be905228612ec519` festgelegt. Für Updates akzeptiert er `--version TAG_ODER_SHA`. Eine bereits heruntergeladene Contract-Datei kann mit `--contract DATEI` und der zugehörigen Version übergeben werden. Die generierten Dateien enthalten den SHA-256 des unveränderten Contract-Inhalts. [OpenRPC-Contract](https://github.com/NousResearch/hermes-agent/blob/5db6268e3ecb67fc1ff5a0d9be905228612ec519/apps/shared/src/gateway-contract.openrpc.json)
+The generator uses Hermes commit `5db6268e3ecb67fc1ff5a0d9be905228612ec519` by default. To generate from another revision, pass `--version TAG_OR_SHA`. To use a downloaded contract, pass `--contract FILE` and its corresponding `--version`. Each generated file records the SHA-256 hash of the original contract bytes. [Pinned OpenRPC contract](https://github.com/NousResearch/hermes-agent/blob/5db6268e3ecb67fc1ff5a0d9be905228612ec519/apps/shared/src/gateway-contract.openrpc.json)
 
-Für Tests ohne Netzwerk liefert `hermes_gateway_client.testing.FakeGateway` eine einzelne Verbindung. Übergib `fake.connection` und `transport_factory=fake.open` an `connect`. `await fake.receive()` liest das nächste vom Client gesendete Frame, einschließlich Handshake. Über `fake.event`, `fake.request` und `fake.respond` lässt sich die Gegenseite steuern.
+`hermes_gateway_client.testing.FakeGateway` provides a single in-memory connection for tests. Pass `fake.connection` and `transport_factory=fake.open` to `connect`. Use `await fake.receive()` to read the next frame sent by the client, including the handshake request. Use `fake.event`, `fake.request`, and `fake.respond` to send events, requests, and responses from the gateway.
