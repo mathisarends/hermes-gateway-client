@@ -36,7 +36,9 @@ class GatewayRPCError(GatewayError):
 
 
 class GatewayProtocolError(GatewayError):
-    def __init__(self, message: str, frame: Any, validation_error: ValidationError | None = None):
+    def __init__(
+        self, message: str, frame: Any, validation_error: ValidationError | None = None
+    ):
         self.frame = frame
         self.validation_error = validation_error
         super().__init__(message)

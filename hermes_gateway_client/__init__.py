@@ -1,6 +1,7 @@
 """Unofficial async Python client for the Hermes gateway."""
 
 from typing import TYPE_CHECKING
+
 from .errors import (
     GatewayConnectError,
     GatewayDisconnectedError,

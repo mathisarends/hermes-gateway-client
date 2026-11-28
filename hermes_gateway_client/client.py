@@ -16,9 +16,19 @@ from ._generated.models import (
     ClientCapabilitiesResult,
     GatewayReadyPayload,
 )
-from ._generated.registry import CANONICAL_METHODS, CLIENT_METHODS, NOTIFICATIONS, SERVER_REQUESTS
+from ._generated.registry import (
+    CANONICAL_METHODS,
+    CLIENT_METHODS,
+    NOTIFICATIONS,
+    SERVER_REQUESTS,
+)
 from .channel import Channel, Frame, UnhandledRequest, decode, event_params
-from .errors import GatewayConnectError, GatewayDisconnectedError, GatewayProtocolError, GatewayRPCError
+from .errors import (
+    GatewayConnectError,
+    GatewayDisconnectedError,
+    GatewayProtocolError,
+    GatewayRPCError,
+)
 from .transport import Connection, Transport, WebSocketTransport
 
 Model = TypeVar("Model", bound=BaseModel)
@@ -42,7 +52,9 @@ def outgoing(model: type[BaseModel], value: BaseModel) -> Any:
 
 
 def report_error(exc: Exception) -> None:
-    asyncio.get_running_loop().call_exception_handler({"message": "Hermes gateway error", "exception": exc})
+    asyncio.get_running_loop().call_exception_handler(
+        {"message": "Hermes gateway error", "exception": exc}
+    )
 
 
 class HermesGatewayClient(GatewayFacade, Subscriptions):
@@ -50,14 +62,22 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
     capabilities: ClientCapabilitiesResult
     dialect: Literal["legacy", "canonical"]
 
-    def __init__(self, transport: Transport, *, on_error: Callable[[Exception], None], queue_size: int):
+    def __init__(
+        self,
+        transport: Transport,
+        *,
+        on_error: Callable[[Exception], None],
+        queue_size: int,
+    ):
         super().__init__(self._typed_call)
         self._handlers: dict[str, Handler] = {}
         self._listeners: dict[str, list[Handler]] = defaultdict(list)
         self._raw: list[Handler] = []
         self._streams: set[asyncio.Queue[BaseModel]] = set()
         self._queue_size = queue_size
-        self._channel = Channel(transport, self._event, self._server_request, on_error, queue_size)
+        self._channel = Channel(
+            transport, self._event, self._server_request, on_error, queue_size
+        )
 
     @classmethod
     @asynccontextmanager
@@ -68,7 +88,9 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
         setup: Callable[[HermesGatewayClient], None] | None = None,
         identity: CanonicalClientIdentity | None = None,
         on_error: Callable[[Exception], None] = report_error,
-        transport_factory: Callable[[Connection], Awaitable[Transport]] = WebSocketTransport.open,
+        transport_factory: Callable[
+            [Connection], Awaitable[Transport]
+        ] = WebSocketTransport.open,
         connect_timeout: float = 15,
         queue_size: int = 256,
     ) -> AsyncIterator[HermesGatewayClient]:
@@ -80,14 +102,22 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
                 async with asyncio.timeout(connect_timeout):
                     transport = await transport_factory(connection)
                     if transport.subprotocol != "hermes-gateway-v1":
-                        raise GatewayConnectError("Gateway did not negotiate hermes-gateway-v1")
+                        raise GatewayConnectError(
+                            "Gateway did not negotiate hermes-gateway-v1"
+                        )
                     frame = decode(await transport.recv())
                     params = event_params(frame)
                     if params["type"] != "gateway.ready":
-                        raise GatewayProtocolError("Expected gateway.ready as first frame", frame)
+                        raise GatewayProtocolError(
+                            "Expected gateway.ready as first frame", frame
+                        )
                     client = cls(transport, on_error=on_error, queue_size=queue_size)
-                    client.ready = incoming(GatewayReadyPayload, params.get("payload"), frame)
-                    client.dialect = "canonical" if client.ready.session_authority else "legacy"
+                    client.ready = incoming(
+                        GatewayReadyPayload, params.get("payload"), frame
+                    )
+                    client.dialect = (
+                        "canonical" if client.ready.session_authority else "legacy"
+                    )
                     if setup is not None:
                         setup(client)
                     client._channel.start(frame, bool(client.ready.heartbeat))
@@ -95,11 +125,15 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
                         ClientCapabilitiesParams(server_requests=bool(client._handlers))
                     )
                     if identity is not None:
-                        await client.client.capabilities(ClientCapabilitiesParams(client=identity))
+                        await client.client.capabilities(
+                            ClientCapabilitiesParams(client=identity)
+                        )
             except GatewayConnectError:
                 raise
             except Exception as exc:
-                raise GatewayConnectError("Gateway connection or handshake failed") from exc
+                raise GatewayConnectError(
+                    "Gateway connection or handshake failed"
+                ) from exc
             yield client
         finally:
             if client is not None:
@@ -111,12 +145,16 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
         """Raw JSON escape hatch for plugin and out-of-contract methods."""
         return (await self._channel.request(method, params, timeout))["result"]
 
-    async def _typed_call(self, method: str, params: BaseModel, timeout: float) -> BaseModel:
+    async def _typed_call(
+        self, method: str, params: BaseModel, timeout: float
+    ) -> BaseModel:
         entry = CANONICAL_METHODS.get(method) if self.dialect == "canonical" else None
         if entry is None:
             entry = CLIENT_METHODS.get(method)
         if entry is None:
-            raise GatewayRPCError(-32601, f"{method} is unavailable in the {self.dialect} dialect")
+            raise GatewayRPCError(
+                -32601, f"{method} is unavailable in the {self.dialect} dialect"
+            )
         p, r = entry
         frame = await self._channel.request(method, outgoing(p, params), timeout)
         return incoming(r, frame["result"], frame)
@@ -165,7 +203,9 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
             while not self._channel.closed.is_set():
                 item = asyncio.create_task(queue.get())
                 try:
-                    done, _ = await asyncio.wait((item, closed), return_when=asyncio.FIRST_COMPLETED)
+                    done, _ = await asyncio.wait(
+                        (item, closed), return_when=asyncio.FIRST_COMPLETED
+                    )
                 finally:
                     if not item.done():
                         item.cancel()
@@ -173,7 +213,9 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
                 if item in done:
                     yield item.result()
             if self._channel.failure is not None:
-                raise GatewayDisconnectedError("Event stream disconnected") from self._channel.failure
+                raise GatewayDisconnectedError(
+                    "Event stream disconnected"
+                ) from self._channel.failure
         finally:
             self._streams.discard(queue)
             if queue.full():

@@ -28,8 +28,13 @@ class _MemoryTransport:
             raise EOFError("Fake gateway disconnected")
         message = json.loads(frame)
         self.gateway._outbound.put_nowait(message)
-        if message.get("method") == "client.capabilities" and self.gateway.auto_handshake:
-            self.gateway.respond(message["id"], {"server_requests": sorted(SERVER_REQUESTS)})
+        if (
+            message.get("method") == "client.capabilities"
+            and self.gateway.auto_handshake
+        ):
+            self.gateway.respond(
+                message["id"], {"server_requests": sorted(SERVER_REQUESTS)}
+            )
         elif message.get("method") == "gateway.ping" and self.gateway.auto_pong:
             self.gateway.respond(message["id"], {"pong": True})
 
@@ -53,7 +58,8 @@ class FakeGateway:
         auto_pong: bool = True,
     ):
         self.connection = Connection(
-            "ws://test.invalid/api/ws", ["hermes-gateway-v1", "hermes-gateway-ticket.test"]
+            "ws://test.invalid/api/ws",
+            ["hermes-gateway-v1", "hermes-gateway-ticket.test"],
         )
         self.subprotocol = subprotocol
         self.auto_handshake = auto_handshake
@@ -87,7 +93,12 @@ class FakeGateway:
         self._inbound.put_nowait(json.dumps({"jsonrpc": "2.0", **frame}))
 
     def event(self, name: str, payload: Any, **metadata: Any) -> None:
-        self.send({"method": "event", "params": {"type": name, "payload": payload, **metadata}})
+        self.send(
+            {
+                "method": "event",
+                "params": {"type": name, "payload": payload, **metadata},
+            }
+        )
 
     def request(self, ident: str, method: str, params: Frame) -> None:
         self.send({"id": ident, "method": method, "params": params})

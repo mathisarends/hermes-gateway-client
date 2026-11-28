@@ -29,7 +29,9 @@ from hermes_gateway_client.testing import FakeGateway
 
 
 def connect(gateway, **kwargs):
-    return HermesGatewayClient.connect(gateway.connection, transport_factory=gateway.open, **kwargs)
+    return HermesGatewayClient.connect(
+        gateway.connection, transport_factory=gateway.open, **kwargs
+    )
 
 
 async def received(gateway):
@@ -43,7 +45,9 @@ async def test_canonical_and_concurrent_calls():
         assert client.ready.replay_epoch == "test"
         assert "approval" in client.capabilities.server_requests
         assert (await received(gateway))["params"] == {"server_requests": False}
-        params = CanonicalApprovalParams(session_id="s", execution_generation=1, prompt_id="p", choice="deny")
+        params = CanonicalApprovalParams(
+            session_id="s", execution_generation=1, prompt_id="p", choice="deny"
+        )
         approval = asyncio.create_task(client.approval.respond(params))
         ping = asyncio.create_task(client.ping(PingParams()))
         first, second = await received(gateway), await received(gateway)
@@ -87,15 +91,25 @@ async def test_handlers_cancellation_and_raw_events():
     async with connect(gateway, setup=setup, on_error=errors.append) as client:
         assert (await received(gateway))["params"] == {"server_requests": True}
         assert (await seen.get())["type"] == "gateway.ready"
-        gateway.request("srq-7", "approval", {"session_id": "s", "request_id": "ok", "new": True})
+        gateway.request(
+            "srq-7", "approval", {"session_id": "s", "request_id": "ok", "new": True}
+        )
         plugin = await received(gateway)
         gateway.respond(plugin["id"], 1)
-        assert (await received(gateway)) == {"id": "srq-7", "jsonrpc": "2.0", "result": {"choice": "deny"}}
+        assert (await received(gateway)) == {
+            "id": "srq-7",
+            "jsonrpc": "2.0",
+            "result": {"choice": "deny"},
+        }
         gateway.request("srq-8", "approval", {"session_id": "s", "request_id": "fail"})
         assert (await received(gateway))["error"]["code"] == -32603
-        gateway.request("srq-9", "approval", {"session_id": "s", "request_id": "cancel"})
+        gateway.request(
+            "srq-9", "approval", {"session_id": "s", "request_id": "cancel"}
+        )
         await asyncio.wait_for(entered.wait(), 1)
-        gateway.event("request.cancel", {"id": "srq-9", "method": "approval", "reason": "gone"})
+        gateway.event(
+            "request.cancel", {"id": "srq-9", "method": "approval", "reason": "gone"}
+        )
         await asyncio.wait_for(cancelled.wait(), 1)
         gateway.request("srq-10", "future.request", {})
         assert (await received(gateway))["error"]["code"] == -32601
@@ -106,7 +120,9 @@ async def test_handlers_cancellation_and_raw_events():
         gateway.event("message.delta", {"text": "hi", "extension": 2}, session_id="s")
         assert (await seen.get())["session_id"] == "s"
         delta = await asyncio.wait_for(typed.get(), 1)
-        assert isinstance(delta, MessageDeltaPayload) and delta.model_extra == {"extension": 2}
+        assert isinstance(delta, MessageDeltaPayload) and delta.model_extra == {
+            "extension": 2
+        }
         remove()
         remove()
         gateway.event("message.delta", {"text": "again"})
@@ -134,7 +150,9 @@ async def test_invalid_result_rpc_error_timeout_and_disconnect():
 
         call = asyncio.create_task(client.call("plugin.missing", {}))
         req = await received(gateway)
-        gateway.send({"id": req["id"], "error": {"code": -32601, "message": "gone", "data": 4}})
+        gateway.send(
+            {"id": req["id"], "error": {"code": -32601, "message": "gone", "data": 4}}
+        )
         with pytest.raises(GatewayRPCError) as rpc:
             await call
         assert rpc.value.method_not_found and rpc.value.data == 4
@@ -154,7 +172,8 @@ async def test_invalid_result_rpc_error_timeout_and_disconnect():
 @pytest.mark.parametrize("case", ["subprotocol", "wrong_event", "timeout", "bad_ready"])
 async def test_handshake_failures(case):
     gateway = FakeGateway(
-        auto_ready=False, subprotocol="other" if case == "subprotocol" else "hermes-gateway-v1"
+        auto_ready=False,
+        subprotocol="other" if case == "subprotocol" else "hermes-gateway-v1",
     )
     if case in ("wrong_event", "bad_ready"):
         gateway.event("gateway.ready" if case == "bad_ready" else "message.delta", {})
@@ -176,7 +195,9 @@ async def test_iterator_and_heartbeat(monkeypatch):
         gateway.event("message.delta", {"text": "yes"})
         assert isinstance(await asyncio.wait_for(delta, 1), MessageDeltaPayload)
         assert (await received(gateway))["method"] == "gateway.ping"
-        assert isinstance(await asyncio.wait_for(errors.get(), 1), GatewayDisconnectedError)
+        assert isinstance(
+            await asyncio.wait_for(errors.get(), 1), GatewayDisconnectedError
+        )
         with pytest.raises(GatewayDisconnectedError):
             await anext(stream)
 
@@ -193,20 +214,34 @@ async def test_real_websocket():
                     "method": "event",
                     "params": {
                         "type": "gateway.ready",
-                        "payload": {"skin": {}, "change_events": False, "replay_epoch": "real"},
+                        "payload": {
+                            "skin": {},
+                            "change_events": False,
+                            "replay_epoch": "real",
+                        },
                     },
                 }
             )
         )
-        for expected, result in [("client.capabilities", {"server_requests": []}), ("ping", {"pong": True})]:
+        for expected, result in [
+            ("client.capabilities", {"server_requests": []}),
+            ("ping", {"pong": True}),
+        ]:
             msg = json.loads(await socket.recv())
             assert msg["method"] == expected
-            await socket.send(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": result}))
+            await socket.send(
+                json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": result})
+            )
         await socket.wait_closed()
 
-    async with serve(server, "127.0.0.1", 0, subprotocols=["hermes-gateway-v1"]) as listener:
+    async with serve(
+        server, "127.0.0.1", 0, subprotocols=["hermes-gateway-v1"]
+    ) as listener:
         port = listener.sockets[0].getsockname()[1]
-        conn = Connection(f"ws://127.0.0.1:{port}/api/ws", ["hermes-gateway-v1", "hermes-gateway-ticket.abc"])
+        conn = Connection(
+            f"ws://127.0.0.1:{port}/api/ws",
+            ["hermes-gateway-v1", "hermes-gateway-ticket.abc"],
+        )
         async with HermesGatewayClient.connect(conn) as client:
             assert client.dialect == "legacy"
             assert (await client.ping(PingParams())).pong

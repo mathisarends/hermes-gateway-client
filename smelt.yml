@@ -1,0 +1,33 @@
+version: 2
+project:
+  source_roots: [.]
+  root_packages: [hermes_gateway_client]
+  test_roots: [tests]
+
+architecture:
+  layers:
+    errors:
+      modules: [hermes_gateway_client.errors]
+    transport:
+      modules: [hermes_gateway_client.transport]
+      may_depend_on: [errors]
+    channel:
+      modules: [hermes_gateway_client.channel]
+      may_depend_on: [errors, transport]
+    contract:
+      modules:
+        - hermes_gateway_client._generated
+        - hermes_gateway_client.models
+    generator:
+      modules: [hermes_gateway_client.codegen]
+    client:
+      modules: [hermes_gateway_client]
+      may_depend_on: [errors, transport, channel, contract]
+    testing:
+      modules: [hermes_gateway_client.testing]
+      may_depend_on: [transport, channel, contract]
+rules:
+  architecture/layer-boundary: error
+  architecture/import-cycle: error
+  architecture/uncovered-source: error
+  architecture/shared-imports-feature: error

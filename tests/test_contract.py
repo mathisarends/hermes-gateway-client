@@ -28,7 +28,12 @@ def test_all_pinned_methods_have_facade_entries():
         owner = getattr(facade, identifier(namespace)) if dot else facade
         functions.append(getattr(owner, identifier(leaf or method)))
     assert len(set(functions)) == len(functions)
-    assert (len(CLIENT_METHODS), len(CANONICAL_METHODS), len(NOTIFICATIONS), len(SERVER_REQUESTS)) == (
+    assert (
+        len(CLIENT_METHODS),
+        len(CANONICAL_METHODS),
+        len(NOTIFICATIONS),
+        len(SERVER_REQUESTS),
+    ) == (
         265,
         54,
         80,
@@ -58,7 +63,9 @@ async def test_stalled_event_consumer_closes_connection():
     async def request(frame):
         raise AssertionError(frame)
 
-    channel = Channel(transport, event, request, errors.put_nowait, queue_size=1, stall_timeout=0.05)
+    channel = Channel(
+        transport, event, request, errors.put_nowait, queue_size=1, stall_timeout=0.05
+    )
     channel.start(ready, heartbeat=False)
     try:
         await asyncio.wait_for(started.wait(), 1)
@@ -85,7 +92,9 @@ async def test_unsubscribe_and_reinstall_same_server_handler():
         client.handle("approval")(approve)
         remove()
 
-    async with HermesGatewayClient.connect(gateway.connection, setup=setup, transport_factory=gateway.open):
+    async with HermesGatewayClient.connect(
+        gateway.connection, setup=setup, transport_factory=gateway.open
+    ):
         await gateway.receive()
         gateway.request("srq-1", "approval", {"session_id": "s", "request_id": "r"})
         reply = await asyncio.wait_for(gateway.receive(), 1)

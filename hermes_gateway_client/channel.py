@@ -114,7 +114,14 @@ class Channel:
             ident = f"heartbeat-{next(self._ids)}"
             self._pings.add(ident)
             await self.transport.send(
-                json.dumps({"jsonrpc": "2.0", "id": ident, "method": "gateway.ping", "params": {}})
+                json.dumps(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": ident,
+                        "method": "gateway.ping",
+                        "params": {},
+                    }
+                )
             )
 
     def _stop(self, cause: Exception | None = None) -> None:
@@ -124,7 +131,9 @@ class Channel:
         self.closed.set()
         for future in self._pending.values():
             if not future.done():
-                future.set_exception(GatewayDisconnectedError("Connection closed with request in flight"))
+                future.set_exception(
+                    GatewayDisconnectedError("Connection closed with request in flight")
+                )
         for task in self._tasks:
             task.cancel()
         self._closing = asyncio.create_task(self.transport.close())
@@ -142,7 +151,8 @@ class Channel:
             raise GatewayNotSentError("Connection closed before send")
         ident = next(self._ids)
         wire = json.dumps(
-            {"jsonrpc": "2.0", "id": ident, "method": method, "params": params}, allow_nan=False
+            {"jsonrpc": "2.0", "id": ident, "method": method, "params": params},
+            allow_nan=False,
         )
         future: asyncio.Future[Frame] = asyncio.get_running_loop().create_future()
         self._pending[ident] = future
@@ -152,7 +162,9 @@ class Channel:
                     await self.transport.send(wire)
                 except Exception as exc:
                     self._stop(exc)
-                    raise GatewayDisconnectedError(f"Connection failed sending {method}") from exc
+                    raise GatewayDisconnectedError(
+                        f"Connection failed sending {method}"
+                    ) from exc
                 return await future
         except TimeoutError as exc:
             raise GatewayTimeoutError(f"Timed out waiting for {method}") from exc
@@ -171,7 +183,11 @@ class Channel:
                 if isinstance(ident, str) and ident in self._pings:
                     self._pings.clear()
                     self._last_response = asyncio.get_running_loop().time()
-                elif type(ident) is int and (future := self._pending.get(ident)) and not future.done():
+                elif (
+                    type(ident) is int
+                    and (future := self._pending.get(ident))
+                    and not future.done()
+                ):
                     self._pings.clear()
                     self._last_response = asyncio.get_running_loop().time()
                     self._response(frame, future)
@@ -182,7 +198,9 @@ class Channel:
                     or ident in self._requests
                     or not isinstance(frame["method"], str)
                 ):
-                    raise GatewayProtocolError("Invalid or duplicate server request", frame)
+                    raise GatewayProtocolError(
+                        "Invalid or duplicate server request", frame
+                    )
                 self._requests[ident] = self._spawn(self._serve(ident, frame))
             elif frame["method"] == "event":
                 params = event_params(frame)
@@ -205,9 +223,13 @@ class Channel:
             and type(error.get("code")) is int
             and isinstance(error.get("message"), str)
         ):
-            future.set_exception(GatewayRPCError(error["code"], error["message"], error.get("data")))
+            future.set_exception(
+                GatewayRPCError(error["code"], error["message"], error.get("data"))
+            )
         else:
-            future.set_exception(GatewayProtocolError("Invalid JSON-RPC response", frame))
+            future.set_exception(
+                GatewayProtocolError("Invalid JSON-RPC response", frame)
+            )
 
     async def _serve(self, ident: str | int, frame: Frame) -> None:
         reply: Frame = {"jsonrpc": "2.0", "id": ident}
