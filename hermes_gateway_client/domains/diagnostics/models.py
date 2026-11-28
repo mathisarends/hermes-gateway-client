@@ -4,22 +4,20 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class DiagnosticsShareNousParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    error_context: Annotated[str | None, Field(title="Error Context")] = None
+    error_context: str | None = None
     extra_files: Annotated[dict[str, str] | None, Field(title="Extra Files")] = None
-    log_lines: Annotated[int | None, Field(title="Log Lines")] = None
+    log_lines: int | None = None
 
 
-class DiagnosticsShareNousResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    view_url: Annotated[str | None, Field(title="View Url")] = None
-    upload_id: Annotated[str | None, Field(title="Upload Id")] = None
-    expires_at: Annotated[str | None, Field(title="Expires At")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
+class DiagnosticsShareNousResult(IncomingModel):
+    ok: bool
+    view_url: str | None = None
+    upload_id: str | None = None
+    expires_at: str | None = None
+    error: str | None = None

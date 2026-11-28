@@ -4,27 +4,24 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class AgentProcessRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    command: Annotated[str, Field(title="Command")]
-    status: Annotated[str, Field(title="Status")]
-    uptime: Annotated[int, Field(title="Uptime")]
+class AgentProcessRow(IncomingModel):
+    session_id: str
+    command: str
+    status: str
+    uptime: int
 
 
 class AgentsListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
 
 
-class AgentsListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class AgentsListResult(IncomingModel):
     processes: Annotated[list[AgentProcessRow] | MISSING, Field(title="Processes")] = (
         MISSING
     )

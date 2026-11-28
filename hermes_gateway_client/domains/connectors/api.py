@@ -6,7 +6,7 @@ import builtins
 from enum import StrEnum
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import (
+from hermes_gateway_client.domains.models import (
     AccountOwner,
     ProfileParams,
     SessionOwner,

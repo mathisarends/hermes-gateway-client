@@ -2,20 +2,14 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated
-
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class PasteCollapseParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    text: Annotated[str | None, Field(title="Text")] = None
+    text: str | None = None
 
 
-class PasteCollapseResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    placeholder: Annotated[str, Field(title="Placeholder")]
-    path: Annotated[str, Field(title="Path")]
-    lines: Annotated[int, Field(title="Lines")]
+class PasteCollapseResult(IncomingModel):
+    placeholder: str
+    path: str
+    lines: int

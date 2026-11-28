@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class CronAction(RootModel[Literal["list", "add", "remove", "pause", "resume"]]):
@@ -17,122 +17,109 @@ class CronAction(RootModel[Literal["list", "add", "remove", "pause", "resume"]])
 
 
 class CronAdmissionParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    admission_id: Annotated[str, Field(title="Admission Id")]
+    session_id: str
+    admission_id: str
 
 
-class CronCancelResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
+class CronCancelResult(IncomingModel):
+    ok: bool
 
 
-class CronJobRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    job_id: Annotated[str, Field(title="Job Id")]
-    name: Annotated[str, Field(title="Name")] = ""
-    skill: Annotated[str | None, Field(title="Skill")] = None
+class CronJobRow(IncomingModel):
+    job_id: str
+    name: str = ""
+    skill: str | None = None
     skills: Annotated[list[str] | MISSING, Field(title="Skills")] = MISSING
-    prompt_preview: Annotated[str, Field(title="Prompt Preview")] = ""
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    base_url: Annotated[str | None, Field(title="Base Url")] = None
-    schedule: Annotated[str, Field(title="Schedule")] = "?"
-    repeat: Annotated[int | str | None, Field(title="Repeat")] = None
-    deliver: Annotated[str | None, Field(title="Deliver")] = None
-    next_run_at: Annotated[str | None, Field(title="Next Run At")] = None
-    last_run_at: Annotated[str | None, Field(title="Last Run At")] = None
-    last_status: Annotated[str | None, Field(title="Last Status")] = None
-    last_delivery_error: Annotated[str | None, Field(title="Last Delivery Error")] = (
-        None
-    )
+    prompt_preview: str = ""
+    model: str | None = None
+    provider: str | None = None
+    base_url: str | None = None
+    schedule: str = "?"
+    repeat: int | str | None = None
+    deliver: str | None = None
+    next_run_at: str | None = None
+    last_run_at: str | None = None
+    last_status: str | None = None
+    last_delivery_error: str | None = None
     last_delivery_unverified: Annotated[
         list[str] | None, Field(title="Last Delivery Unverified")
     ] = None
-    last_fire_error: Annotated[str | None, Field(title="Last Fire Error")] = None
-    last_error: Annotated[str | None, Field(title="Last Error")] = None
-    enabled: Annotated[bool, Field(title="Enabled")] = True
-    state: Annotated[str | None, Field(title="State")] = None
-    paused_at: Annotated[str | None, Field(title="Paused At")] = None
-    paused_reason: Annotated[str | None, Field(title="Paused Reason")] = None
-    workdir: Annotated[str | None, Field(title="Workdir")] = None
-    script: Annotated[str | None, Field(title="Script")] = None
-    reasoning_effort: Annotated[str | None, Field(title="Reasoning Effort")] = None
-    monitor_script: Annotated[str | None, Field(title="Monitor Script")] = None
-    monitor_url: Annotated[str | None, Field(title="Monitor Url")] = None
-    monitor_state: Annotated[Any, Field(title="Monitor State")] = None
-    no_agent: Annotated[bool | None, Field(title="No Agent")] = None
+    last_fire_error: str | None = None
+    last_error: str | None = None
+    enabled: bool = True
+    state: str | None = None
+    paused_at: str | None = None
+    paused_reason: str | None = None
+    workdir: str | None = None
+    script: str | None = None
+    reasoning_effort: str | None = None
+    monitor_script: str | None = None
+    monitor_url: str | None = None
+    monitor_state: Any = None
+    no_agent: bool | None = None
     enabled_toolsets: Annotated[list[str] | None, Field(title="Enabled Toolsets")] = (
         None
     )
-    continuity: Annotated[bool | None, Field(title="Continuity")] = None
+    continuity: bool | None = None
     context_from: Annotated[list[str] | None, Field(title="Context From")] = None
-    attach_to_session: Annotated[bool | None, Field(title="Attach To Session")] = None
+    attach_to_session: bool | None = None
 
 
 class CronManageParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["list", "add", "remove", "pause", "resume"], Field(title="CronAction")
     ] = "list"
-    name: Annotated[str | None, Field(title="Name")] = None
-    include_disabled: Annotated[bool | str | None, Field(title="Include Disabled")] = (
-        None
-    )
-    schedule: Annotated[str | None, Field(title="Schedule")] = None
-    prompt: Annotated[str | None, Field(title="Prompt")] = None
-    repeat: Annotated[int | str | None, Field(title="Repeat")] = None
-    continuity: Annotated[bool | str | None, Field(title="Continuity")] = None
-    deliver: Annotated[str | None, Field(title="Deliver")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    name: str | None = None
+    include_disabled: bool | str | None = None
+    schedule: str | None = None
+    prompt: str | None = None
+    repeat: int | str | None = None
+    continuity: bool | str | None = None
+    deliver: str | None = None
+    profile: str | None = None
 
 
-class CronRemovedJob(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    name: Annotated[str, Field(title="Name")] = ""
-    schedule: Annotated[str | None, Field(title="Schedule")] = None
+class CronRemovedJob(IncomingModel):
+    id: str
+    name: str = ""
+    schedule: str | None = None
 
 
 class CronRunParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    job_id: Annotated[str, Field(title="Job Id")]
-    request_id: Annotated[str, Field(title="Request Id")]
-    extra_prompt: Annotated[str | None, Field(title="Extra Prompt")]
+    job_id: str
+    request_id: str
+    extra_prompt: str | None
 
 
-class CronStatusResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    status: Annotated[str, Field(title="Status")]
+class CronStatusResult(IncomingModel):
+    status: str
     result: Annotated[list[Any] | None, Field(title="Result")]
     job_flags: Annotated[dict[str, Any] | None, Field(title="Job Flags")] = None
     job: Annotated[dict[str, Any] | None, Field(title="Job")] = None
 
 
-class CronSubmitResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    admission_id: Annotated[str, Field(title="Admission Id")]
+class CronSubmitResult(IncomingModel):
+    session_id: str
+    admission_id: str
 
 
-class CronManageResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    success: Annotated[bool | None, Field(title="Success")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
-    count: Annotated[int | None, Field(title="Count")] = None
+class CronManageResult(IncomingModel):
+    success: bool | None = None
+    error: str | None = None
+    count: int | None = None
     jobs: Annotated[list[CronJobRow] | None, Field(title="Jobs")] = None
-    scoped: Annotated[str | None, Field(title="Scoped")] = None
-    gateway_running: Annotated[bool | None, Field(title="Gateway Running")] = None
-    warning: Annotated[str | None, Field(title="Warning")] = None
-    job_id: Annotated[str | None, Field(title="Job Id")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    skill: Annotated[str | None, Field(title="Skill")] = None
+    scoped: str | None = None
+    gateway_running: bool | None = None
+    warning: str | None = None
+    job_id: str | None = None
+    name: str | None = None
+    skill: str | None = None
     skills: Annotated[list[str] | None, Field(title="Skills")] = None
-    schedule: Annotated[str | None, Field(title="Schedule")] = None
-    repeat: Annotated[int | str | None, Field(title="Repeat")] = None
-    deliver: Annotated[str | None, Field(title="Deliver")] = None
-    next_run_at: Annotated[str | None, Field(title="Next Run At")] = None
+    schedule: str | None = None
+    repeat: int | str | None = None
+    deliver: str | None = None
+    next_run_at: str | None = None
     job: CronJobRow | None = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    guidance: Annotated[Any, Field(title="Guidance")] = None
+    message: str | None = None
+    guidance: Any = None
     removed_job: CronRemovedJob | None = None

@@ -7,10 +7,7 @@ from enum import StrEnum
 from typing import Literal
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import (
-    FieldSessionScoped,
-    ToolsetsListResult,
-)
+from hermes_gateway_client.domains.models import FieldSessionScoped, ToolsetsListResult
 from hermes_gateway_client.rpc import RpcExecutor, decode_result
 
 from .models import ToolsConfigureParams, ToolsConfigureResult, ToolsShowResult

@@ -4,58 +4,52 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import UndoRollbackHint
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import UndoRollbackHint
 
 
-class RollbackCheckpoint(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    hash: Annotated[str, Field(title="Hash")] = ""
-    timestamp: Annotated[str, Field(title="Timestamp")] = ""
-    message: Annotated[str, Field(title="Message")] = ""
+class RollbackCheckpoint(IncomingModel):
+    hash: str = ""
+    timestamp: str = ""
+    message: str = ""
 
 
 class RollbackDiffParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    hash: Annotated[str, Field(title="Hash")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    hash: str
+    profile: str | None = None
 
 
-class RollbackDiffResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    stat: Annotated[str, Field(title="Stat")] = ""
-    diff: Annotated[str, Field(title="Diff")] = ""
-    rendered: Annotated[str | None, Field(title="Rendered")] = None
+class RollbackDiffResult(IncomingModel):
+    stat: str = ""
+    diff: str = ""
+    rendered: str | None = None
 
 
 class RollbackListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    undo_since: Annotated[float | None, Field(title="Undo Since")] = None
-    undo_message_id: Annotated[int | None, Field(title="Undo Message Id")] = None
+    session_id: str
+    profile: str | None = None
+    undo_since: float | None = None
+    undo_message_id: int | None = None
 
 
 class RollbackRestoreParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    hash: Annotated[str, Field(title="Hash")]
-    file_path: Annotated[str | None, Field(title="File Path")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    all: Annotated[bool | None, Field(title="All")] = None
+    session_id: str
+    hash: str
+    file_path: str | None = None
+    profile: str | None = None
+    all: bool | None = None
 
 
-class RollbackRestoreResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    success: Annotated[bool, Field(title="Success")]
-    restored_to: Annotated[str | None, Field(title="Restored To")] = None
-    reason: Annotated[str | None, Field(title="Reason")] = None
-    directory: Annotated[str | None, Field(title="Directory")] = None
-    file: Annotated[str | None, Field(title="File")] = None
+class RollbackRestoreResult(IncomingModel):
+    success: bool
+    restored_to: str | None = None
+    reason: str | None = None
+    directory: str | None = None
+    file: str | None = None
     restored_files: Annotated[list[str] | None, Field(title="Restored Files")] = None
     skipped_user_edits: Annotated[
         list[str] | None, Field(title="Skipped User Edits")
@@ -64,31 +58,28 @@ class RollbackRestoreResult(BaseModel):
         None
     )
     failed_deletes: Annotated[list[str] | None, Field(title="Failed Deletes")] = None
-    history_removed: Annotated[int | None, Field(title="History Removed")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
-    debug: Annotated[Any, Field(title="Debug")] = None
+    history_removed: int | None = None
+    error: str | None = None
+    debug: Any = None
 
 
 class RollbackSessionDiffParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class RollbackSessionDiffResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    enabled: Annotated[bool, Field(title="Enabled")]
-    success: Annotated[bool, Field(title="Success")] = False
-    stat: Annotated[str, Field(title="Stat")] = ""
-    diff: Annotated[str, Field(title="Diff")] = ""
-    diff_lines: Annotated[int, Field(title="Diff Lines")] = 0
-    empty: Annotated[bool, Field(title="Empty")] = False
-    error: Annotated[str | None, Field(title="Error")] = None
+class RollbackSessionDiffResult(IncomingModel):
+    enabled: bool
+    success: bool = False
+    stat: str = ""
+    diff: str = ""
+    diff_lines: int = 0
+    empty: bool = False
+    error: str | None = None
 
 
-class RollbackListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    enabled: Annotated[bool, Field(title="Enabled")]
+class RollbackListResult(IncomingModel):
+    enabled: bool
     checkpoints: Annotated[
         list[RollbackCheckpoint] | MISSING, Field(title="Checkpoints")
     ] = MISSING

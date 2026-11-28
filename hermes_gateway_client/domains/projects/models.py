@@ -7,272 +7,243 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class ActiveIdResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    active_id: Annotated[str | None, Field(title="Active Id")] = None
+class ActiveIdResult(IncomingModel):
+    active_id: str | None = None
 
 
-class DiscoveredRepo(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    root: Annotated[str, Field(title="Root")]
-    label: Annotated[str, Field(title="Label")] = ""
-    sessions: Annotated[int, Field(title="Sessions")] = 0
-    last_active: Annotated[float, Field(title="Last Active")] = 0.0
+class DiscoveredRepo(IncomingModel):
+    root: str
+    label: str = ""
+    sessions: int = 0
+    last_active: float = 0.0
 
 
-class ProjectFolder(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    path: Annotated[str, Field(title="Path")]
-    label: Annotated[str | None, Field(title="Label")] = None
-    is_primary: Annotated[bool, Field(title="Is Primary")] = False
-    added_at: Annotated[int | None, Field(title="Added At")] = None
+class ProjectFolder(IncomingModel):
+    path: str
+    label: str | None = None
+    is_primary: bool = False
+    added_at: int | None = None
 
 
 class ProjectFolderParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    id: Annotated[str, Field(title="Id")]
-    path: Annotated[str, Field(title="Path")]
+    profile: str | None = None
+    id: str
+    path: str
 
 
 class ProjectIdParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    id: Annotated[str, Field(title="Id")]
+    profile: str | None = None
+    id: str
 
 
-class ProjectInfo(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    slug: Annotated[str, Field(title="Slug")]
-    name: Annotated[str, Field(title="Name")]
-    description: Annotated[str | None, Field(title="Description")] = None
-    icon: Annotated[str | None, Field(title="Icon")] = None
-    color: Annotated[str | None, Field(title="Color")] = None
-    board_slug: Annotated[str | None, Field(title="Board Slug")] = None
-    primary_path: Annotated[str | None, Field(title="Primary Path")] = None
-    archived: Annotated[bool, Field(title="Archived")] = False
-    created_at: Annotated[int, Field(title="Created At")]
+class ProjectInfo(IncomingModel):
+    id: str
+    slug: str
+    name: str
+    description: str | None = None
+    icon: str | None = None
+    color: str | None = None
+    board_slug: str | None = None
+    primary_path: str | None = None
+    archived: bool = False
+    created_at: int
     folders: Annotated[list[ProjectFolder] | MISSING, Field(title="Folders")] = MISSING
 
 
-class ProjectResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProjectResult(IncomingModel):
     project: ProjectInfo
 
 
-class ProjectTreeSession(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    title: Annotated[str | None, Field(title="Title")] = None
-    preview: Annotated[str | None, Field(title="Preview")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    ended_at: Annotated[float | None, Field(title="Ended At")] = None
-    last_active: Annotated[float | None, Field(title="Last Active")] = None
-    message_count: Annotated[int, Field(title="Message Count")] = 0
-    tool_call_count: Annotated[int, Field(title="Tool Call Count")] = 0
-    input_tokens: Annotated[int, Field(title="Input Tokens")] = 0
-    output_tokens: Annotated[int, Field(title="Output Tokens")] = 0
-    is_active: Annotated[bool, Field(title="Is Active")] = False
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    git_branch: Annotated[str | None, Field(title="Git Branch")] = None
-    git_repo_root: Annotated[str | None, Field(title="Git Repo Root")] = None
-    parent_session_id: Annotated[str | None, Field(title="Parent Session Id")] = None
-    pinned: Annotated[bool | None, Field(title="Pinned")] = None
-    unread: Annotated[bool | None, Field(title="Unread")] = None
-    archived: Annotated[bool | None, Field(title="Archived")] = None
-    actual_cost_usd: Annotated[float | None, Field(title="Actual Cost Usd")] = None
-    estimated_cost_usd: Annotated[float | None, Field(title="Estimated Cost Usd")] = (
-        None
-    )
-    handoff_platform: Annotated[str | None, Field(title="Handoff Platform")] = None
-    handoff_state: Annotated[str | None, Field(title="Handoff State")] = None
+class ProjectTreeSession(IncomingModel):
+    id: str
+    title: str | None = None
+    preview: str | None = None
+    source: str | None = None
+    model: str | None = None
+    started_at: float | None = None
+    ended_at: float | None = None
+    last_active: float | None = None
+    message_count: int = 0
+    tool_call_count: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    is_active: bool = False
+    cwd: str | None = None
+    git_branch: str | None = None
+    git_repo_root: str | None = None
+    parent_session_id: str | None = None
+    pinned: bool | None = None
+    unread: bool | None = None
+    archived: bool | None = None
+    actual_cost_usd: float | None = None
+    estimated_cost_usd: float | None = None
+    handoff_platform: str | None = None
+    handoff_state: str | None = None
     field_lineage_root_id: Annotated[
         str | None, Field(alias="_lineage_root_id", title="Lineage Root Id")
     ] = None
     field_lineage_ids: Annotated[
         list[str] | None, Field(alias="_lineage_ids", title="Lineage Ids")
     ] = None
-    continuation_kind: Annotated[str | None, Field(title="Continuation Kind")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    continuation_kind: str | None = None
+    profile: str | None = None
 
 
 class ProjectsAddFolderParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    id: Annotated[str, Field(title="Id")]
-    path: Annotated[str, Field(title="Path")]
-    label: Annotated[str | None, Field(title="Label")] = None
-    is_primary: Annotated[bool, Field(title="Is Primary")] = False
+    profile: str | None = None
+    id: str
+    path: str
+    label: str | None = None
+    is_primary: bool = False
 
 
 class ProjectsArchiveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    id: Annotated[str, Field(title="Id")]
-    restore: Annotated[bool, Field(title="Restore")] = False
+    profile: str | None = None
+    id: str
+    restore: bool = False
 
 
 class ProjectsCreateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    name: Annotated[str, Field(title="Name")]
+    profile: str | None = None
+    name: str
     folders: Annotated[list[str] | None, Field(title="Folders")] = None
-    slug: Annotated[str | None, Field(title="Slug")] = None
-    primary_path: Annotated[str | None, Field(title="Primary Path")] = None
-    description: Annotated[str | None, Field(title="Description")] = None
-    icon: Annotated[str | None, Field(title="Icon")] = None
-    color: Annotated[str | None, Field(title="Color")] = None
-    board_slug: Annotated[str | None, Field(title="Board Slug")] = None
-    use: Annotated[bool, Field(title="Use")] = False
+    slug: str | None = None
+    primary_path: str | None = None
+    description: str | None = None
+    icon: str | None = None
+    color: str | None = None
+    board_slug: str | None = None
+    use: bool = False
 
 
 class ProjectsDiscoverReposParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    scan: Annotated[bool, Field(title="Scan")] = False
+    profile: str | None = None
+    scan: bool = False
 
 
 class ProjectsForCwdParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
+    profile: str | None = None
+    cwd: str | None = None
 
 
-class ProjectsForCwdResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProjectsForCwdResult(IncomingModel):
     project: ProjectInfo | None = None
-    cwd: Annotated[str, Field(title="Cwd")]
-    branch: Annotated[str, Field(title="Branch")] = ""
+    cwd: str
+    branch: str = ""
 
 
-class ProjectsPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProjectsPayload(IncomingModel):
     projects: Annotated[list[ProjectInfo], Field(title="Projects")]
-    active_id: Annotated[str | None, Field(title="Active Id")] = None
+    active_id: str | None = None
 
 
 class ProjectsProjectSessionsParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    project_id: Annotated[str, Field(title="Project Id")]
-    session_limit: Annotated[int | None, Field(title="Session Limit")] = None
+    profile: str | None = None
+    project_id: str
+    session_limit: int | None = None
 
 
 class ProjectsSetActiveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    id: Annotated[str | None, Field(title="Id")] = None
+    profile: str | None = None
+    id: str | None = None
 
 
 class ProjectsTreeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    preview_limit: Annotated[int | None, Field(title="Preview Limit")] = None
-    session_limit: Annotated[int | None, Field(title="Session Limit")] = None
+    profile: str | None = None
+    preview_limit: int | None = None
+    session_limit: int | None = None
 
 
 class ProjectsUpdateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    id: Annotated[str, Field(title="Id")]
-    name: Annotated[str | None, Field(title="Name")] = None
-    description: Annotated[str | None, Field(title="Description")] = None
-    icon: Annotated[str | None, Field(title="Icon")] = None
-    color: Annotated[str | None, Field(title="Color")] = None
-    board_slug: Annotated[str | None, Field(title="Board Slug")] = None
+    profile: str | None = None
+    id: str
+    name: str | None = None
+    description: str | None = None
+    icon: str | None = None
+    color: str | None = None
+    board_slug: str | None = None
 
 
 class RecordRepoItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    root: Annotated[str, Field(title="Root")]
-    label: Annotated[str | None, Field(title="Label")] = None
+    root: str
+    label: str | None = None
 
 
-class RepoDiscoveryPolicy(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    enabled: Annotated[bool, Field(title="Enabled")]
+class RepoDiscoveryPolicy(IncomingModel):
+    enabled: bool
     roots: Annotated[list[str], Field(title="Roots")]
     exclude_paths: Annotated[list[str], Field(title="Exclude Paths")]
 
 
 class RepoDiscoveryPolicyParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    enabled: Annotated[bool | None, Field(title="Enabled")] = None
+    enabled: bool | None = None
     roots: Annotated[list[str] | None, Field(title="Roots")] = None
     exclude_paths: Annotated[list[str] | None, Field(title="Exclude Paths")] = None
-    repo_scan_enabled: Annotated[bool | None, Field(title="Repo Scan Enabled")] = None
+    repo_scan_enabled: bool | None = None
     repo_scan_roots: Annotated[list[str] | None, Field(title="Repo Scan Roots")] = None
     repo_scan_exclude_paths: Annotated[
         list[str] | None, Field(title="Repo Scan Exclude Paths")
     ] = None
 
 
-class OptionalProjectResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class OptionalProjectResult(IncomingModel):
     project: ProjectInfo | None = None
 
 
-class ProjectTreeLane(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    label: Annotated[str, Field(title="Label")]
-    path: Annotated[str | None, Field(title="Path")] = None
-    isMain: Annotated[bool, Field(title="Ismain")] = False
-    isKanban: Annotated[bool, Field(title="Iskanban")] = False
-    isGit: Annotated[bool, Field(title="Isgit")] = True
+class ProjectTreeLane(IncomingModel):
+    id: str
+    label: str
+    path: str | None = None
+    isMain: bool = False
+    isKanban: bool = False
+    isGit: bool = True
     sessions: Annotated[list[ProjectTreeSession] | MISSING, Field(title="Sessions")] = (
         MISSING
     )
 
 
-class ProjectTreeRepo(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    label: Annotated[str, Field(title="Label")]
-    path: Annotated[str | None, Field(title="Path")] = None
+class ProjectTreeRepo(IncomingModel):
+    id: str
+    label: str
+    path: str | None = None
     groups: Annotated[list[ProjectTreeLane] | MISSING, Field(title="Groups")] = MISSING
-    sessionCount: Annotated[int, Field(title="Sessioncount")] = 0
+    sessionCount: int = 0
 
 
-class ProjectsDiscoverReposResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProjectsDiscoverReposResult(IncomingModel):
     repos: Annotated[list[DiscoveredRepo], Field(title="Repos")]
     discovery_policy: RepoDiscoveryPolicy | None = None
 
 
 class ProjectsRecordReposParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
     repos: Annotated[list[RecordRepoItem | str] | None, Field(title="Repos")] = None
     discovery_policy: RepoDiscoveryPolicyParams | None = None
 
 
-class ProjectsRecordReposResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProjectsRecordReposResult(IncomingModel):
     repos: Annotated[list[DiscoveredRepo], Field(title="Repos")]
     discovery_policy: RepoDiscoveryPolicy | None = None
-    accepted: Annotated[bool, Field(title="Accepted")]
+    accepted: bool
 
 
-class ProjectTreeNode(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    label: Annotated[str, Field(title="Label")]
-    path: Annotated[str | None, Field(title="Path")] = None
-    color: Annotated[str | None, Field(title="Color")] = None
-    icon: Annotated[str | None, Field(title="Icon")] = None
-    isAuto: Annotated[bool, Field(title="Isauto")] = False
-    isNoProject: Annotated[bool, Field(title="Isnoproject")] = False
-    sessionCount: Annotated[int, Field(title="Sessioncount")] = 0
-    lastActive: Annotated[float, Field(title="Lastactive")] = 0.0
-    totalTokens: Annotated[int, Field(title="Totaltokens")] = 0
-    totalCostUsd: Annotated[float, Field(title="Totalcostusd")] = 0.0
+class ProjectTreeNode(IncomingModel):
+    id: str
+    label: str
+    path: str | None = None
+    color: str | None = None
+    icon: str | None = None
+    isAuto: bool = False
+    isNoProject: bool = False
+    sessionCount: int = 0
+    lastActive: float = 0.0
+    totalTokens: int = 0
+    totalCostUsd: float = 0.0
     repos: Annotated[list[ProjectTreeRepo] | MISSING, Field(title="Repos")] = MISSING
     previewSessions: Annotated[
         list[ProjectTreeSession] | MISSING, Field(title="Previewsessions")
@@ -280,15 +251,13 @@ class ProjectTreeNode(BaseModel):
     sessionIds: Annotated[list[str] | MISSING, Field(title="Sessionids")] = MISSING
 
 
-class ProjectsProjectSessionsResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProjectsProjectSessionsResult(IncomingModel):
     project: ProjectTreeNode | None = None
 
 
-class ProjectsTreeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProjectsTreeResult(IncomingModel):
     projects: Annotated[list[ProjectTreeNode], Field(title="Projects")]
-    active_id: Annotated[str | None, Field(title="Active Id")] = None
+    active_id: str | None = None
     scoped_session_ids: Annotated[
         list[str] | MISSING, Field(title="Scoped Session Ids")
     ] = MISSING

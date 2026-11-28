@@ -4,30 +4,28 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class BotDeliveryListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
 
 
-class BotDeliveryRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    delivery_id: Annotated[str, Field(title="Delivery Id")]
-    target: Annotated[str, Field(title="Target")]
-    target_handle: Annotated[str, Field(title="Target Handle")]
+class BotDeliveryRow(IncomingModel):
+    delivery_id: str
+    target: str
+    target_handle: str
     state: Annotated[
         Literal["queued", "claimed", "working", "waiting_on_you", "failed"],
         Field(title="BotDeliveryState"),
     ]
-    since: Annotated[float, Field(title="Since")]
-    preview: Annotated[str, Field(title="Preview")]
-    waiting_on: Annotated[str | None, Field(title="Waiting On")] = None
-    reason: Annotated[str | None, Field(title="Reason")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
+    since: float
+    preview: str
+    waiting_on: str | None = None
+    reason: str | None = None
+    error: str | None = None
 
 
 class BotDeliveryState(
@@ -39,7 +37,6 @@ class BotDeliveryState(
     ]
 
 
-class BotDeliveryListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    sender: Annotated[str, Field(title="Sender")]
+class BotDeliveryListResult(IncomingModel):
+    sender: str
     deliveries: Annotated[list[BotDeliveryRow], Field(title="Deliveries")]

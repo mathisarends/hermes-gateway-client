@@ -4,117 +4,104 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class CanonicalProfilesParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    include_sessions: Annotated[bool, Field(title="Include Sessions")] = True
+    profile: str | None = None
+    include_sessions: bool = True
 
 
-class CapabilityEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    enabled: Annotated[bool, Field(title="Enabled")] = True
+class CapabilityEntry(IncomingModel):
+    name: str
+    enabled: bool = True
 
 
-class McpServerEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    enabled: Annotated[bool, Field(title="Enabled")] = True
-    transport: Annotated[str, Field(title="Transport")] = "stdio"
+class McpServerEntry(IncomingModel):
+    name: str
+    enabled: bool = True
+    transport: str = "stdio"
 
 
-class ProfileCanonicalSession(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    resolved_id: Annotated[str, Field(title="Resolved Id")]
-    root_title: Annotated[str, Field(title="Root Title")] = ""
-    title: Annotated[str, Field(title="Title")] = ""
-    preview: Annotated[str, Field(title="Preview")] = ""
-    started_at: Annotated[float | int, Field(title="Started At")] = 0
-    last_active: Annotated[float | int, Field(title="Last Active")] = 0
-    message_count: Annotated[int, Field(title="Message Count")] = 0
-    live_message_count: Annotated[int | None, Field(title="Live Message Count")] = None
+class ProfileCanonicalSession(IncomingModel):
+    id: str
+    resolved_id: str
+    root_title: str = ""
+    title: str = ""
+    preview: str = ""
+    started_at: float | int = 0
+    last_active: float | int = 0
+    message_count: int = 0
+    live_message_count: int | None = None
 
 
-class ProfileCreateReceipt(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    path: Annotated[str, Field(title="Path")]
-    display_path: Annotated[str, Field(title="Display Path")]
-    launch_label: Annotated[str, Field(title="Launch Label")]
-    source_label: Annotated[str, Field(title="Source Label")]
-    skills_synced: Annotated[int | None, Field(title="Skills Synced")]
-    skills_opted_out: Annotated[bool, Field(title="Skills Opted Out")]
-    alias_path: Annotated[str | None, Field(title="Alias Path")]
-    alias_collision: Annotated[str | None, Field(title="Alias Collision")]
-    mirrored: Annotated[dict[str, bool | Literal["shared"]], Field(title="Mirrored")]
+class ProfileCreateReceipt(IncomingModel):
+    path: str
+    display_path: str
+    launch_label: str
+    source_label: str
+    skills_synced: int | None
+    skills_opted_out: bool
+    alias_path: str | None
+    alias_collision: str | None
+    mirrored: dict[str, bool | Literal["shared"]]
     warnings: Annotated[list[str], Field(title="Warnings")]
     cloned_plugins: Annotated[list[str], Field(title="Cloned Plugins")]
-    memory_provider: Annotated[str | None, Field(title="Memory Provider")]
+    memory_provider: str | None
     channels_left_behind: Annotated[list[str], Field(title="Channels Left Behind")]
     shared_channels: Annotated[list[str], Field(title="Shared Channels")]
-    served_now: Annotated[bool | None, Field(title="Served Now")]
+    served_now: bool | None
 
 
-class ProfileMirrored(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    env: Annotated[bool, Field(title="Env")] = False
-    auth: Annotated[bool | Literal["shared"], Field(title="Auth")] = False
-    model_inherited: Annotated[bool, Field(title="Model Inherited")] = False
-    voice: Annotated[bool, Field(title="Voice")] = False
+class ProfileMirrored(IncomingModel):
+    env: bool = False
+    auth: bool | Literal["shared"] = False
+    model_inherited: bool = False
+    voice: bool = False
 
 
-class ProfileModelPin(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    provider: Annotated[str, Field(title="Provider")] = ""
-    default: Annotated[str, Field(title="Default")] = ""
+class ProfileModelPin(IncomingModel):
+    provider: str = ""
+    default: str = ""
 
 
 class ProfileNameParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
+    profile: str | None = None
+    name: str | None = None
 
 
-class ProfileSessionPreview(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    title: Annotated[str, Field(title="Title")] = ""
-    preview: Annotated[str, Field(title="Preview")] = ""
-    started_at: Annotated[float | int, Field(title="Started At")] = 0
-    last_active: Annotated[float | int, Field(title="Last Active")] = 0
-    message_count: Annotated[int, Field(title="Message Count")] = 0
-    live_message_count: Annotated[int | None, Field(title="Live Message Count")] = None
+class ProfileSessionPreview(IncomingModel):
+    id: str
+    title: str = ""
+    preview: str = ""
+    started_at: float | int = 0
+    last_active: float | int = 0
+    message_count: int = 0
+    live_message_count: int | None = None
 
 
-class ProfileWorkerSession(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    source: Annotated[str, Field(title="Source")] = ""
-    title: Annotated[str, Field(title="Title")] = ""
-    last_active: Annotated[float | int, Field(title="Last Active")] = 0
+class ProfileWorkerSession(IncomingModel):
+    id: str
+    source: str = ""
+    title: str = ""
+    last_active: float | int = 0
 
 
 class ProfilesConfigureParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
+    profile: str | None = None
+    name: str | None = None
     ui_meta: Annotated[dict[str, Any] | None, Field(title="Ui Meta")] = None
     ui_meta_expected_revisions: Annotated[
         dict[str, int] | None, Field(title="Ui Meta Expected Revisions")
     ] = None
-    soul: Annotated[str | None, Field(title="Soul")] = None
-    description: Annotated[str | None, Field(title="Description")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    confirm_expensive_model: Annotated[
-        bool | str | None, Field(title="Confirm Expensive Model")
-    ] = None
+    soul: str | None = None
+    description: str | None = None
+    model: str | None = None
+    provider: str | None = None
+    confirm_expensive_model: bool | str | None = None
     disabled_skills: Annotated[list[str] | None, Field(title="Disabled Skills")] = None
     enabled_toolsets: Annotated[list[str] | None, Field(title="Enabled Toolsets")] = (
         None
@@ -125,188 +112,164 @@ class ProfilesConfigureParams(RequestParams):
 
 
 class ProfilesCreateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    name: Annotated[str, Field(title="Name")]
-    description: Annotated[str | None, Field(title="Description")] = None
-    clone_from: Annotated[str | None, Field(title="Clone From")] = None
-    clone_all: Annotated[bool | str | None, Field(title="Clone All")] = None
-    clone_channels: Annotated[bool | str | None, Field(title="Clone Channels")] = None
-    no_skills: Annotated[bool | str | None, Field(title="No Skills")] = None
-    no_alias: Annotated[bool | str | None, Field(title="No Alias")] = None
-    soul: Annotated[str | None, Field(title="Soul")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    share_auth: Annotated[bool | str | None, Field(title="Share Auth")] = None
-    mirror_credentials: Annotated[
-        bool | str | None, Field(title="Mirror Credentials")
-    ] = None
-    clone_config: Annotated[bool | str | None, Field(title="Clone Config")] = None
-    sync_imports: Annotated[bool | str | None, Field(title="Sync Imports")] = None
-    report: Annotated[bool | str | None, Field(title="Report")] = None
+    profile: str | None = None
+    name: str
+    description: str | None = None
+    clone_from: str | None = None
+    clone_all: bool | str | None = None
+    clone_channels: bool | str | None = None
+    no_skills: bool | str | None = None
+    no_alias: bool | str | None = None
+    soul: str | None = None
+    model: str | None = None
+    provider: str | None = None
+    share_auth: bool | str | None = None
+    mirror_credentials: bool | str | None = None
+    clone_config: bool | str | None = None
+    sync_imports: bool | str | None = None
+    report: bool | str | None = None
 
 
-class ProfilesCreateResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")] = True
-    name: Annotated[str, Field(title="Name")]
-    path: Annotated[str, Field(title="Path")]
-    soul_written: Annotated[bool, Field(title="Soul Written")] = False
-    model_set: Annotated[bool, Field(title="Model Set")] = False
+class ProfilesCreateResult(IncomingModel):
+    ok: bool = True
+    name: str
+    path: str
+    soul_written: bool = False
+    model_set: bool = False
     mirrored: ProfileMirrored
     warnings: Annotated[list[str], Field(title="Warnings")] = []
     receipt: ProfileCreateReceipt | None = None
 
 
 class ProfilesGetAssetParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    asset: Annotated[str | None, Field(title="Asset")] = None
+    profile: str | None = None
+    name: str | None = None
+    asset: str | None = None
 
 
-class ProfilesGetAssetResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    found: Annotated[bool, Field(title="Found")]
-    mime: Annotated[str | None, Field(title="Mime")] = None
-    size: Annotated[int | None, Field(title="Size")] = None
-    data: Annotated[str | None, Field(title="Data")] = None
+class ProfilesGetAssetResult(IncomingModel):
+    found: bool
+    mime: str | None = None
+    size: int | None = None
+    data: str | None = None
 
 
 class ProfilesListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    include_sessions: Annotated[bool | str | None, Field(title="Include Sessions")] = (
-        None
-    )
+    profile: str | None = None
+    include_sessions: bool | str | None = None
 
 
 class ProfilesSetAssetParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    asset: Annotated[str | None, Field(title="Asset")] = None
-    data: Annotated[str | None, Field(title="Data")] = None
-    clear: Annotated[bool | str | None, Field(title="Clear")] = None
+    profile: str | None = None
+    name: str | None = None
+    asset: str | None = None
+    data: str | None = None
+    clear: bool | str | None = None
 
 
-class ProfilesSetAssetResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")] = True
-    asset: Annotated[str, Field(title="Asset")]
-    size: Annotated[int, Field(title="Size")] = 0
-    removed: Annotated[int | None, Field(title="Removed")] = None
+class ProfilesSetAssetResult(IncomingModel):
+    ok: bool = True
+    asset: str
+    size: int = 0
+    removed: int | None = None
 
 
-class ToolsetEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    enabled: Annotated[bool, Field(title="Enabled")] = True
-    label: Annotated[str, Field(title="Label")] = ""
-    description: Annotated[str, Field(title="Description")] = ""
-    tool_count: Annotated[int, Field(title="Tool Count")] = 0
+class ToolsetEntry(IncomingModel):
+    name: str
+    enabled: bool = True
+    label: str = ""
+    description: str = ""
+    tool_count: int = 0
 
 
-class UiMetaConflict(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    expected: Annotated[Any, Field(title="Expected")] = None
-    actual: Annotated[int, Field(title="Actual")] = 0
+class UiMetaConflict(IncomingModel):
+    expected: Any = None
+    actual: int = 0
 
 
-class CanonicalProfileRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    path: Annotated[str, Field(title="Path")]
-    is_default: Annotated[bool, Field(title="Is Default")] = False
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    description: Annotated[str, Field(title="Description")] = ""
-    display_name: Annotated[str, Field(title="Display Name")] = ""
-    skill_count: Annotated[int, Field(title="Skill Count")] = 0
+class CanonicalProfileRow(IncomingModel):
+    name: str
+    path: str
+    is_default: bool = False
+    model: str | None = None
+    provider: str | None = None
+    description: str = ""
+    display_name: str = ""
+    skill_count: int = 0
     previous_names: Annotated[list[str] | MISSING, Field(title="Previous Names")] = (
         MISSING
     )
     last_session: ProfileCanonicalSession | None = None
     worker_session: ProfileWorkerSession | None = None
     canonical_session: ProfileCanonicalSession | None = None
-    ui_meta_revisions: Annotated[
-        dict[str, int] | MISSING, Field(title="Ui Meta Revisions")
-    ] = MISSING
+    ui_meta_revisions: dict[str, int] | MISSING = MISSING
     ui_meta: Annotated[dict[str, Any] | None, Field(title="Ui Meta")] = None
-    has_avatar: Annotated[bool, Field(title="Has Avatar")] = False
+    has_avatar: bool = False
 
 
-class CanonicalProfilesResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class CanonicalProfilesResult(IncomingModel):
     profiles: Annotated[list[CanonicalProfileRow], Field(title="Profiles")]
-    bot_mode_protocol: Annotated[bool, Field(title="Bot Mode Protocol")] = True
-    install_id: Annotated[str, Field(title="Install Id")] = ""
+    bot_mode_protocol: bool = True
+    install_id: str = ""
 
 
-class ProfileRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    path: Annotated[str, Field(title="Path")]
-    is_default: Annotated[bool, Field(title="Is Default")] = False
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    description: Annotated[str, Field(title="Description")] = ""
-    display_name: Annotated[str, Field(title="Display Name")] = ""
-    skill_count: Annotated[int, Field(title="Skill Count")] = 0
+class ProfileRow(IncomingModel):
+    name: str
+    path: str
+    is_default: bool = False
+    model: str | None = None
+    provider: str | None = None
+    description: str = ""
+    display_name: str = ""
+    skill_count: int = 0
     previous_names: Annotated[list[str] | MISSING, Field(title="Previous Names")] = (
         MISSING
     )
     last_session: ProfileSessionPreview | None = None
     worker_session: ProfileWorkerSession | None = None
     canonical_session: ProfileCanonicalSession | None = None
-    ui_meta_revisions: Annotated[
-        dict[str, int] | MISSING, Field(title="Ui Meta Revisions")
-    ] = MISSING
+    ui_meta_revisions: dict[str, int] | MISSING = MISSING
     ui_meta: Annotated[dict[str, Any] | None, Field(title="Ui Meta")] = None
-    has_avatar: Annotated[bool, Field(title="Has Avatar")] = False
+    has_avatar: bool = False
 
 
-class ProfilesConfigureApplied(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ui_meta: Annotated[bool | None, Field(title="Ui Meta")] = None
+class ProfilesConfigureApplied(IncomingModel):
+    ui_meta: bool | None = None
     ui_meta_revisions: Annotated[
         dict[str, int] | None, Field(title="Ui Meta Revisions")
     ] = None
     ui_meta_conflicts: Annotated[
         dict[str, UiMetaConflict] | None, Field(title="Ui Meta Conflicts")
     ] = None
-    soul: Annotated[bool | None, Field(title="Soul")] = None
-    description: Annotated[bool | None, Field(title="Description")] = None
-    model: Annotated[bool | None, Field(title="Model")] = None
-    skills: Annotated[bool | None, Field(title="Skills")] = None
-    toolsets: Annotated[bool | None, Field(title="Toolsets")] = None
-    mcp_servers: Annotated[bool | None, Field(title="Mcp Servers")] = None
+    soul: bool | None = None
+    description: bool | None = None
+    model: bool | None = None
+    skills: bool | None = None
+    toolsets: bool | None = None
+    mcp_servers: bool | None = None
 
 
-class ProfilesConfigureResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
+class ProfilesConfigureResult(IncomingModel):
+    ok: bool
     applied: ProfilesConfigureApplied
-    confirm_required: Annotated[bool | None, Field(title="Confirm Required")] = None
-    confirm_message: Annotated[str | None, Field(title="Confirm Message")] = None
+    confirm_required: bool | None = None
+    confirm_message: str | None = None
 
 
-class ProfilesDescribeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    description: Annotated[str, Field(title="Description")] = ""
-    soul: Annotated[str, Field(title="Soul")] = ""
+class ProfilesDescribeResult(IncomingModel):
+    name: str
+    description: str = ""
+    soul: str = ""
     model: ProfileModelPin
     skills: Annotated[list[CapabilityEntry] | MISSING, Field(title="Skills")] = MISSING
     toolsets: Annotated[list[ToolsetEntry] | MISSING, Field(title="Toolsets")] = MISSING
-    toolsets_pinned: Annotated[bool, Field(title="Toolsets Pinned")] = False
+    toolsets_pinned: bool = False
     mcp_servers: Annotated[
         list[McpServerEntry] | MISSING, Field(title="Mcp Servers")
     ] = MISSING
 
 
-class ProfilesListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProfilesListResult(IncomingModel):
     profiles: Annotated[list[ProfileRow] | MISSING, Field(title="Profiles")] = MISSING
-    bot_mode_protocol: Annotated[bool, Field(title="Bot Mode Protocol")] = True
-    install_id: Annotated[str, Field(title="Install Id")] = ""
+    bot_mode_protocol: bool = True
+    install_id: str = ""

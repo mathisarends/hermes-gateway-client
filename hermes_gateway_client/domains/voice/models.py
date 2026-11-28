@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class VoicePartialPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    text: Annotated[str, Field(title="Text")]
+class VoicePartialPayload(IncomingModel):
+    text: str
 
 
 class VoiceRecordAction(RootModel[Literal["start", "stop"]]):
@@ -19,20 +18,18 @@ class VoiceRecordAction(RootModel[Literal["start", "stop"]]):
 
 
 class VoiceRecordParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
     action: Annotated[Literal["start", "stop"], Field(title="VoiceRecordAction")] = (
         "start"
     )
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str | None = None
+    profile: str | None = None
 
 
-class VoiceRecordResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class VoiceRecordResult(IncomingModel):
     status: Annotated[
         Literal["recording", "stopped", "busy"], Field(title="VoiceRecordStatus")
     ]
-    reason: Annotated[str | None, Field(title="Reason")] = None
+    reason: str | None = None
 
 
 class VoiceRecordStatus(RootModel[Literal["recording", "stopped", "busy"]]):
@@ -41,9 +38,8 @@ class VoiceRecordStatus(RootModel[Literal["recording", "stopped", "busy"]]):
     ]
 
 
-class VoiceStatusPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    state: Annotated[str, Field(title="State")]
+class VoiceStatusPayload(IncomingModel):
+    state: str
 
 
 class VoiceToggleAction(RootModel[Literal["status", "on", "off", "tts"]]):
@@ -53,43 +49,38 @@ class VoiceToggleAction(RootModel[Literal["status", "on", "off", "tts"]]):
 
 
 class VoiceToggleParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["status", "on", "off", "tts"], Field(title="VoiceToggleAction")
     ] = "status"
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
 
 
-class VoiceToggleResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    enabled: Annotated[bool, Field(title="Enabled")]
-    record_key: Annotated[str, Field(title="Record Key")]
-    tts: Annotated[bool, Field(title="Tts")]
-    stop_hint: Annotated[str | None, Field(title="Stop Hint")] = None
-    available: Annotated[bool | None, Field(title="Available")] = None
-    audio_available: Annotated[bool | None, Field(title="Audio Available")] = None
-    stt_available: Annotated[bool | None, Field(title="Stt Available")] = None
-    details: Annotated[str | None, Field(title="Details")] = None
+class VoiceToggleResult(IncomingModel):
+    enabled: bool
+    record_key: str
+    tts: bool
+    stop_hint: str | None = None
+    available: bool | None = None
+    audio_available: bool | None = None
+    stt_available: bool | None = None
+    details: str | None = None
 
 
-class VoiceTranscriptPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    text: Annotated[str | None, Field(title="Text")] = None
-    stop_phrase: Annotated[bool | None, Field(title="Stop Phrase")] = None
-    typed: Annotated[bool | None, Field(title="Typed")] = None
-    no_speech_limit: Annotated[bool | None, Field(title="No Speech Limit")] = None
+class VoiceTranscriptPayload(IncomingModel):
+    text: str | None = None
+    stop_phrase: bool | None = None
+    typed: bool | None = None
+    no_speech_limit: bool | None = None
 
 
 class VoiceTtsParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    text: Annotated[str, Field(title="Text")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    text: str
+    profile: str | None = None
 
 
-class VoiceTtsResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    status: Annotated[str, Field(title="Status")]
+class VoiceTtsResult(IncomingModel):
+    status: str
 
 
-class VoiceInterruptedPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class VoiceInterruptedPayload(IncomingModel):
+    pass

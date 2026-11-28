@@ -4,21 +4,20 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class FailedDelegation(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    delegation_id: Annotated[str, Field(title="Delegation Id")]
-    task_index: Annotated[int, Field(title="Task Index")] = 0
-    status: Annotated[str, Field(title="Status")]
-    goal: Annotated[str, Field(title="Goal")] = ""
-    error: Annotated[str | None, Field(title="Error")] = None
-    dispatched_at: Annotated[float | None, Field(title="Dispatched At")] = None
-    completed_at: Annotated[float | None, Field(title="Completed At")] = None
+class FailedDelegation(IncomingModel):
+    delegation_id: str
+    task_index: int = 0
+    status: str
+    goal: str = ""
+    error: str | None = None
+    dispatched_at: float | None = None
+    completed_at: float | None = None
 
 
 class SteerStatus(RootModel[Literal["queued", "rejected"]]):
@@ -26,48 +25,42 @@ class SteerStatus(RootModel[Literal["queued", "rejected"]]):
 
 
 class SubagentIdParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    subagent_id: Annotated[str, Field(title="Subagent Id")]
+    session_id: str
+    profile: str | None = None
+    subagent_id: str
 
 
-class SubagentInterruptResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    found: Annotated[bool, Field(title="Found")]
-    subagent_id: Annotated[str, Field(title="Subagent Id")]
+class SubagentInterruptResult(IncomingModel):
+    found: bool
+    subagent_id: str
 
 
-class SubagentOutputTailEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    tool: Annotated[str, Field(title="Tool")]
-    preview: Annotated[str, Field(title="Preview")]
-    is_error: Annotated[bool, Field(title="Is Error")]
+class SubagentOutputTailEntry(IncomingModel):
+    tool: str
+    preview: str
+    is_error: bool
 
 
-class SubagentRosterEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    subagents: Annotated[int, Field(title="Subagents")] = 0
-    background: Annotated[int, Field(title="Background")] = 0
+class SubagentRosterEntry(IncomingModel):
+    session_id: str
+    subagents: int = 0
+    background: int = 0
 
 
-class SubagentRosterResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SubagentRosterResult(IncomingModel):
     sessions: Annotated[
         list[SubagentRosterEntry] | MISSING, Field(title="Sessions")
     ] = MISSING
 
 
-class SubagentSnapshot(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    subagent_id: Annotated[str, Field(title="Subagent Id")]
-    parent_id: Annotated[str | None, Field(title="Parent Id")] = None
-    depth: Annotated[int | None, Field(title="Depth")] = None
-    goal: Annotated[str | None, Field(title="Goal")] = None
-    delegation_id: Annotated[str | None, Field(title="Delegation Id")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
+class SubagentSnapshot(IncomingModel):
+    subagent_id: str
+    parent_id: str | None = None
+    depth: int | None = None
+    goal: str | None = None
+    delegation_id: str | None = None
+    model: str | None = None
+    started_at: float | None = None
     status: (
         Literal[
             "queued",
@@ -80,10 +73,10 @@ class SubagentSnapshot(BaseModel):
         ]
         | None
     ) = None
-    tool_count: Annotated[int | None, Field(title="Tool Count")] = None
-    last_tool: Annotated[str | None, Field(title="Last Tool")] = None
-    accepting_steer: Annotated[bool | None, Field(title="Accepting Steer")] = None
-    child_session_id: Annotated[str | None, Field(title="Child Session Id")] = None
+    tool_count: int | None = None
+    last_tool: str | None = None
+    accepting_steer: bool | None = None
+    child_session_id: str | None = None
 
 
 class SubagentStatus(
@@ -117,52 +110,48 @@ class SubagentStatus(
 
 
 class SubagentSteerParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    subagent_id: Annotated[str, Field(title="Subagent Id")]
-    text: Annotated[str, Field(title="Text")]
+    session_id: str
+    profile: str | None = None
+    subagent_id: str
+    text: str
 
 
-class SubagentSteerResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SubagentSteerResult(IncomingModel):
     status: Annotated[Literal["queued", "rejected"], Field(title="SteerStatus")]
-    subagent_id: Annotated[str, Field(title="Subagent Id")]
-    text: Annotated[str, Field(title="Text")]
+    subagent_id: str
+    text: str
 
 
-class SubagentTailResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    subagent_id: Annotated[str, Field(title="Subagent Id")]
-    available: Annotated[bool, Field(title="Available")] = False
-    text: Annotated[str, Field(title="Text")] = ""
-    truncated: Annotated[bool, Field(title="Truncated")] = False
+class SubagentTailResult(IncomingModel):
+    subagent_id: str
+    available: bool = False
+    text: str = ""
+    truncated: bool = False
 
 
-class SubagentEventPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    goal: Annotated[str, Field(title="Goal")]
-    task_count: Annotated[int, Field(title="Task Count")]
-    task_index: Annotated[int, Field(title="Task Index")]
-    subagent_id: Annotated[str | None, Field(title="Subagent Id")] = None
-    parent_id: Annotated[str | None, Field(title="Parent Id")] = None
-    child_session_id: Annotated[str | None, Field(title="Child Session Id")] = None
-    delegation_id: Annotated[str | None, Field(title="Delegation Id")] = None
-    depth: Annotated[int | None, Field(title="Depth")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    tool_count: Annotated[int | None, Field(title="Tool Count")] = None
+class SubagentEventPayload(IncomingModel):
+    goal: str
+    task_count: int
+    task_index: int
+    subagent_id: str | None = None
+    parent_id: str | None = None
+    child_session_id: str | None = None
+    delegation_id: str | None = None
+    depth: int | None = None
+    model: str | None = None
+    tool_count: int | None = None
     toolsets: Annotated[list[str] | None, Field(title="Toolsets")] = None
-    input_tokens: Annotated[int | None, Field(title="Input Tokens")] = None
-    output_tokens: Annotated[int | None, Field(title="Output Tokens")] = None
-    reasoning_tokens: Annotated[int | None, Field(title="Reasoning Tokens")] = None
-    api_calls: Annotated[int | None, Field(title="Api Calls")] = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    reasoning_tokens: int | None = None
+    api_calls: int | None = None
     files_read: Annotated[list[str] | None, Field(title="Files Read")] = None
     files_written: Annotated[list[str] | None, Field(title="Files Written")] = None
     output_tail: Annotated[
         list[SubagentOutputTailEntry] | None, Field(title="Output Tail")
     ] = None
-    tool_name: Annotated[str | None, Field(title="Tool Name")] = None
-    text: Annotated[str | None, Field(title="Text")] = None
+    tool_name: str | None = None
+    text: str | None = None
     status: (
         Literal[
             "queued",
@@ -175,13 +164,12 @@ class SubagentEventPayload(BaseModel):
         ]
         | None
     ) = None
-    summary: Annotated[str | None, Field(title="Summary")] = None
-    duration_seconds: Annotated[float | None, Field(title="Duration Seconds")] = None
-    tool_preview: Annotated[str | None, Field(title="Tool Preview")] = None
+    summary: str | None = None
+    duration_seconds: float | None = None
+    tool_preview: str | None = None
 
 
-class SubagentListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SubagentListResult(IncomingModel):
     subagents: Annotated[list[SubagentSnapshot] | MISSING, Field(title="Subagents")] = (
         MISSING
     )

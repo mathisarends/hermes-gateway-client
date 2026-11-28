@@ -4,25 +4,22 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class RequestAnswerParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    id: Annotated[str, Field(title="Id")]
-    result: Annotated[dict[str, Any], Field(title="Result")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    id: str
+    result: dict[str, Any]
+    profile: str | None = None
 
 
-class RequestAnswerResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class RequestAnswerResult(IncomingModel):
     status: Annotated[Literal["ok", "expired"], Field(title="ClarifyLockStatus")]
 
 
-class RequestCancelPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    method: Annotated[str, Field(title="Method")]
-    reason: Annotated[str, Field(title="Reason")]
+class RequestCancelPayload(IncomingModel):
+    id: str
+    method: str
+    reason: str

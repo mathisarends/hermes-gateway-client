@@ -4,48 +4,36 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.domains.shared.models import PlanUsage, UsageModel
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import PlanUsage, UsageModel
 
 
-class BillingPendingChangeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    retry_after: Annotated[int | float | None, Field(title="Retry After")] = None
+class BillingPendingChangeResult(IncomingModel):
+    ok: bool
+    error: str | None = None
+    message: str | None = None
+    portal_url: str | None = None
+    retry_after: int | float | None = None
     payload: Annotated[dict[str, Any] | None, Field(title="Payload")] = None
-    actor: Annotated[str | None, Field(title="Actor")] = None
-    code: Annotated[str | None, Field(title="Code")] = None
-    recovery: Annotated[str | None, Field(title="Recovery")] = None
+    actor: str | None = None
+    code: str | None = None
+    recovery: str | None = None
 
 
-class CurrentSubscription(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    tier_id: Annotated[str | None, Field(title="Tier Id")] = None
-    tier_name: Annotated[str | None, Field(title="Tier Name")] = None
-    monthly_credits: Annotated[str | None, Field(title="Monthly Credits")] = None
-    credits_remaining: Annotated[str | None, Field(title="Credits Remaining")] = None
-    cycle_ends_at: Annotated[str | None, Field(title="Cycle Ends At")] = None
-    pending_downgrade_tier_name: Annotated[
-        str | None, Field(title="Pending Downgrade Tier Name")
-    ] = None
-    pending_downgrade_at: Annotated[str | None, Field(title="Pending Downgrade At")] = (
-        None
-    )
-    pending_downgrade_display: Annotated[
-        str | None, Field(title="Pending Downgrade Display")
-    ] = None
-    cancel_at_period_end: Annotated[bool, Field(title="Cancel At Period End")]
-    cancellation_effective_at: Annotated[
-        str | None, Field(title="Cancellation Effective At")
-    ] = None
-    cancellation_effective_display: Annotated[
-        str | None, Field(title="Cancellation Effective Display")
-    ] = None
+class CurrentSubscription(IncomingModel):
+    tier_id: str | None = None
+    tier_name: str | None = None
+    monthly_credits: str | None = None
+    credits_remaining: str | None = None
+    cycle_ends_at: str | None = None
+    pending_downgrade_tier_name: str | None = None
+    pending_downgrade_at: str | None = None
+    pending_downgrade_display: str | None = None
+    cancel_at_period_end: bool
+    cancellation_effective_at: str | None = None
+    cancellation_effective_display: str | None = None
 
 
 class SubscriptionChangeEffect(
@@ -58,12 +46,9 @@ class SubscriptionChangeEffect(
 
 
 class SubscriptionChangeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (
-        None
-    )
-    cancel: Annotated[bool, Field(title="Cancel")] = False
+    profile: str | None = None
+    subscription_type_id: str | None = None
+    cancel: bool = False
 
 
 class SubscriptionContext(RootModel[Literal["personal", "team"]]):
@@ -71,90 +56,76 @@ class SubscriptionContext(RootModel[Literal["personal", "team"]]):
 
 
 class SubscriptionPreviewParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (
-        None
-    )
+    profile: str | None = None
+    subscription_type_id: str | None = None
 
 
-class SubscriptionPreviewResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    retry_after: Annotated[int | float | None, Field(title="Retry After")] = None
+class SubscriptionPreviewResult(IncomingModel):
+    ok: bool
+    error: str | None = None
+    message: str | None = None
+    portal_url: str | None = None
+    retry_after: int | float | None = None
     payload: Annotated[dict[str, Any] | None, Field(title="Payload")] = None
-    actor: Annotated[str | None, Field(title="Actor")] = None
-    code: Annotated[str | None, Field(title="Code")] = None
-    recovery: Annotated[str | None, Field(title="Recovery")] = None
+    actor: str | None = None
+    code: str | None = None
+    recovery: str | None = None
     effect: Literal["charge_now", "scheduled", "no_op", "blocked"] | None = None
-    reason: Annotated[str | None, Field(title="Reason")] = None
-    current_tier_id: Annotated[str | None, Field(title="Current Tier Id")] = None
-    current_tier_name: Annotated[str | None, Field(title="Current Tier Name")] = None
-    target_tier_id: Annotated[str | None, Field(title="Target Tier Id")] = None
-    target_tier_name: Annotated[str | None, Field(title="Target Tier Name")] = None
-    monthly_credits_delta: Annotated[
-        str | None, Field(title="Monthly Credits Delta")
-    ] = None
-    amount_due_now_cents: Annotated[int | None, Field(title="Amount Due Now Cents")] = (
-        None
-    )
-    effective_at: Annotated[str | None, Field(title="Effective At")] = None
+    reason: str | None = None
+    current_tier_id: str | None = None
+    current_tier_name: str | None = None
+    target_tier_id: str | None = None
+    target_tier_name: str | None = None
+    monthly_credits_delta: str | None = None
+    amount_due_now_cents: int | None = None
+    effective_at: str | None = None
 
 
-class SubscriptionTierOption(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    tier_id: Annotated[str, Field(title="Tier Id")]
-    name: Annotated[str, Field(title="Name")]
-    tier_order: Annotated[int, Field(title="Tier Order")]
-    dollars_per_month_display: Annotated[str, Field(title="Dollars Per Month Display")]
-    monthly_credits: Annotated[str | None, Field(title="Monthly Credits")] = None
-    is_current: Annotated[bool, Field(title="Is Current")]
-    is_enabled: Annotated[bool, Field(title="Is Enabled")]
+class SubscriptionTierOption(IncomingModel):
+    tier_id: str
+    name: str
+    tier_order: int
+    dollars_per_month_display: str
+    monthly_credits: str | None = None
+    is_current: bool
+    is_enabled: bool
 
 
 class SubscriptionUpgradeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (
-        None
-    )
-    idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
+    profile: str | None = None
+    subscription_type_id: str | None = None
+    idempotency_key: str | None = None
 
 
-class SubscriptionUpgradeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    retry_after: Annotated[int | float | None, Field(title="Retry After")] = None
+class SubscriptionUpgradeResult(IncomingModel):
+    ok: bool
+    error: str | None = None
+    message: str | None = None
+    portal_url: str | None = None
+    retry_after: int | float | None = None
     payload: Annotated[dict[str, Any] | None, Field(title="Payload")] = None
-    actor: Annotated[str | None, Field(title="Actor")] = None
-    code: Annotated[str | None, Field(title="Code")] = None
-    recovery: Annotated[str | None, Field(title="Recovery")] = None
-    status: Annotated[str | None, Field(title="Status")] = None
-    target_tier_name: Annotated[str | None, Field(title="Target Tier Name")] = None
-    recovery_url: Annotated[str | None, Field(title="Recovery Url")] = None
-    reason: Annotated[str | None, Field(title="Reason")] = None
-    idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
+    actor: str | None = None
+    code: str | None = None
+    recovery: str | None = None
+    status: str | None = None
+    target_tier_name: str | None = None
+    recovery_url: str | None = None
+    reason: str | None = None
+    idempotency_key: str | None = None
 
 
-class SubscriptionStateResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    logged_in: Annotated[bool, Field(title="Logged In")]
-    is_admin: Annotated[bool | None, Field(title="Is Admin")] = None
-    can_change_plan: Annotated[bool | None, Field(title="Can Change Plan")] = None
-    org_name: Annotated[str | None, Field(title="Org Name")] = None
-    org_id: Annotated[str | None, Field(title="Org Id")] = None
-    role: Annotated[str | None, Field(title="Role")] = None
+class SubscriptionStateResult(IncomingModel):
+    ok: bool
+    logged_in: bool
+    is_admin: bool | None = None
+    can_change_plan: bool | None = None
+    org_name: str | None = None
+    org_id: str | None = None
+    role: str | None = None
     context: Literal["personal", "team"] | None = None
     current: CurrentSubscription | None = None
     tiers: Annotated[list[SubscriptionTierOption] | None, Field(title="Tiers")] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
+    portal_url: str | None = None
+    error: str | None = None
     usage: UsageModel | None = None
     plan_usage: PlanUsage | None = None

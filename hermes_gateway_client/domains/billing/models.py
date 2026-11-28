@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.domains.shared.models import PlanUsage, UsageModel
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import PlanUsage, UsageModel
 
 
 class AutoReloadCardKind(RootModel[Literal["canonical", "distinct", "none"]]):
@@ -16,145 +16,129 @@ class AutoReloadCardKind(RootModel[Literal["canonical", "distinct", "none"]]):
     ]
 
 
-class BillingAutoReloadCard(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class BillingAutoReloadCard(IncomingModel):
     kind: Annotated[
         Literal["canonical", "distinct", "none"], Field(title="AutoReloadCardKind")
     ]
-    payment_method_id: Annotated[str | None, Field(title="Payment Method Id")] = None
-    brand: Annotated[str | None, Field(title="Brand")] = None
-    last4: Annotated[str | None, Field(title="Last4")] = None
+    payment_method_id: str | None = None
+    brand: str | None = None
+    last4: str | None = None
 
 
 class BillingAutoReloadParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    enabled: Annotated[bool, Field(title="Enabled")] = False
-    threshold: Annotated[float | str | None, Field(title="Threshold")] = None
-    top_up_amount: Annotated[float | str | None, Field(title="Top Up Amount")] = None
+    profile: str | None = None
+    enabled: bool = False
+    threshold: float | str | None = None
+    top_up_amount: float | str | None = None
 
 
-class BillingCardInfo(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    brand: Annotated[str, Field(title="Brand")]
-    last4: Annotated[str, Field(title="Last4")]
-    masked: Annotated[str, Field(title="Masked")]
-    display: Annotated[str | None, Field(title="Display")] = None
-    resolved_via: Annotated[str | None, Field(title="Resolved Via")] = None
+class BillingCardInfo(IncomingModel):
+    brand: str
+    last4: str
+    masked: str
+    display: str | None = None
+    resolved_via: str | None = None
 
 
 class BillingChargeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    amount_usd: Annotated[float | str | None, Field(title="Amount Usd")] = None
-    idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
+    profile: str | None = None
+    amount_usd: float | str | None = None
+    idempotency_key: str | None = None
 
 
-class BillingChargeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    retry_after: Annotated[int | float | None, Field(title="Retry After")] = None
+class BillingChargeResult(IncomingModel):
+    ok: bool
+    error: str | None = None
+    message: str | None = None
+    portal_url: str | None = None
+    retry_after: int | float | None = None
     payload: Annotated[dict[str, Any] | None, Field(title="Payload")] = None
-    actor: Annotated[str | None, Field(title="Actor")] = None
-    code: Annotated[str | None, Field(title="Code")] = None
-    recovery: Annotated[str | None, Field(title="Recovery")] = None
-    charge_id: Annotated[str | None, Field(title="Charge Id")] = None
-    idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
+    actor: str | None = None
+    code: str | None = None
+    recovery: str | None = None
+    charge_id: str | None = None
+    idempotency_key: str | None = None
 
 
 class BillingChargeStatusParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    charge_id: Annotated[str | None, Field(title="Charge Id")] = None
+    profile: str | None = None
+    charge_id: str | None = None
 
 
-class BillingChargeStatusResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    retry_after: Annotated[int | float | None, Field(title="Retry After")] = None
+class BillingChargeStatusResult(IncomingModel):
+    ok: bool
+    error: str | None = None
+    message: str | None = None
+    portal_url: str | None = None
+    retry_after: int | float | None = None
     payload: Annotated[dict[str, Any] | None, Field(title="Payload")] = None
-    actor: Annotated[str | None, Field(title="Actor")] = None
-    code: Annotated[str | None, Field(title="Code")] = None
-    recovery: Annotated[str | None, Field(title="Recovery")] = None
-    status: Annotated[str | None, Field(title="Status")] = None
-    amount_usd: Annotated[str | float | None, Field(title="Amount Usd")] = None
-    settled_at: Annotated[str | None, Field(title="Settled At")] = None
-    reason: Annotated[str | None, Field(title="Reason")] = None
+    actor: str | None = None
+    code: str | None = None
+    recovery: str | None = None
+    status: str | None = None
+    amount_usd: str | float | None = None
+    settled_at: str | None = None
+    reason: str | None = None
 
 
 class BillingKeepGoingOnCreditsParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    enabled: Annotated[bool, Field(title="Enabled")] = False
+    profile: str | None = None
+    enabled: bool = False
 
 
-class BillingMonthlyCap(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    limit_usd: Annotated[str | None, Field(title="Limit Usd")] = None
-    limit_display: Annotated[str, Field(title="Limit Display")]
-    spent_this_month_usd: Annotated[str | None, Field(title="Spent This Month Usd")] = (
-        None
-    )
-    spent_display: Annotated[str, Field(title="Spent Display")]
-    is_default_ceiling: Annotated[bool, Field(title="Is Default Ceiling")]
+class BillingMonthlyCap(IncomingModel):
+    limit_usd: str | None = None
+    limit_display: str
+    spent_this_month_usd: str | None = None
+    spent_display: str
+    is_default_ceiling: bool
 
 
-class BillingMutationResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    retry_after: Annotated[int | float | None, Field(title="Retry After")] = None
+class BillingMutationResult(IncomingModel):
+    ok: bool
+    error: str | None = None
+    message: str | None = None
+    portal_url: str | None = None
+    retry_after: int | float | None = None
     payload: Annotated[dict[str, Any] | None, Field(title="Payload")] = None
-    actor: Annotated[str | None, Field(title="Actor")] = None
-    code: Annotated[str | None, Field(title="Code")] = None
-    recovery: Annotated[str | None, Field(title="Recovery")] = None
+    actor: str | None = None
+    code: str | None = None
+    recovery: str | None = None
 
 
-class BillingPaymentMethod(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class BillingPaymentMethod(IncomingModel):
     kind: Annotated[
         Literal["card", "link", "unknown"], Field(title="PaymentMethodKind")
     ]
-    brand: Annotated[str | None, Field(title="Brand")] = None
-    last4: Annotated[str | None, Field(title="Last4")] = None
-    wallet: Annotated[str | None, Field(title="Wallet")] = None
-    email: Annotated[str | None, Field(title="Email")] = None
-    raw_kind: Annotated[str | None, Field(title="Raw Kind")] = None
-    resolved_via: Annotated[str | None, Field(title="Resolved Via")] = None
+    brand: str | None = None
+    last4: str | None = None
+    wallet: str | None = None
+    email: str | None = None
+    raw_kind: str | None = None
+    resolved_via: str | None = None
 
 
 class BillingStepUpParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
+    profile: str | None = None
+    session_id: str | None = None
 
 
-class BillingStepUpResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    retry_after: Annotated[int | float | None, Field(title="Retry After")] = None
+class BillingStepUpResult(IncomingModel):
+    ok: bool
+    error: str | None = None
+    message: str | None = None
+    portal_url: str | None = None
+    retry_after: int | float | None = None
     payload: Annotated[dict[str, Any] | None, Field(title="Payload")] = None
-    actor: Annotated[str | None, Field(title="Actor")] = None
-    code: Annotated[str | None, Field(title="Code")] = None
-    recovery: Annotated[str | None, Field(title="Recovery")] = None
-    granted: Annotated[bool | None, Field(title="Granted")] = None
+    actor: str | None = None
+    code: str | None = None
+    recovery: str | None = None
+    granted: bool | None = None
 
 
-class BillingStepUpVerificationPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    verification_url: Annotated[str, Field(title="Verification Url")]
-    user_code: Annotated[str, Field(title="User Code")]
+class BillingStepUpVerificationPayload(IncomingModel):
+    verification_url: str
+    user_code: str
 
 
 class PaymentMethodKind(RootModel[Literal["card", "link", "unknown"]]):
@@ -163,47 +147,41 @@ class PaymentMethodKind(RootModel[Literal["card", "link", "unknown"]]):
     ]
 
 
-class BillingAutoReload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    enabled: Annotated[bool, Field(title="Enabled")]
-    threshold_usd: Annotated[str | None, Field(title="Threshold Usd")] = None
-    threshold_display: Annotated[str, Field(title="Threshold Display")]
-    reload_to_usd: Annotated[str | None, Field(title="Reload To Usd")] = None
-    reload_to_display: Annotated[str, Field(title="Reload To Display")]
+class BillingAutoReload(IncomingModel):
+    enabled: bool
+    threshold_usd: str | None = None
+    threshold_display: str
+    reload_to_usd: str | None = None
+    reload_to_display: str
     card: BillingAutoReloadCard | None = None
 
 
-class BillingStateResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    logged_in: Annotated[bool, Field(title="Logged In")]
-    free_tier_account: Annotated[bool, Field(title="Free Tier Account")] = False
-    free_tier_model: Annotated[str | None, Field(title="Free Tier Model")] = None
-    org_name: Annotated[str | None, Field(title="Org Name")] = None
-    org_slug: Annotated[str | None, Field(title="Org Slug")] = None
-    role: Annotated[str | None, Field(title="Role")] = None
-    is_admin: Annotated[bool | None, Field(title="Is Admin")] = None
-    can_change_plan: Annotated[bool | None, Field(title="Can Change Plan")] = None
-    can_charge: Annotated[bool | None, Field(title="Can Charge")] = None
-    balance_usd: Annotated[str | None, Field(title="Balance Usd")] = None
-    balance_display: Annotated[str | None, Field(title="Balance Display")] = None
-    cli_billing_enabled: Annotated[bool | None, Field(title="Cli Billing Enabled")] = (
-        None
-    )
+class BillingStateResult(IncomingModel):
+    ok: bool
+    logged_in: bool
+    free_tier_account: bool = False
+    free_tier_model: str | None = None
+    org_name: str | None = None
+    org_slug: str | None = None
+    role: str | None = None
+    is_admin: bool | None = None
+    can_change_plan: bool | None = None
+    can_charge: bool | None = None
+    balance_usd: str | None = None
+    balance_display: str | None = None
+    cli_billing_enabled: bool | None = None
     charge_presets: Annotated[list[str] | None, Field(title="Charge Presets")] = None
     charge_presets_display: Annotated[
         list[str] | None, Field(title="Charge Presets Display")
     ] = None
-    min_usd: Annotated[str | None, Field(title="Min Usd")] = None
-    max_usd: Annotated[str | None, Field(title="Max Usd")] = None
+    min_usd: str | None = None
+    max_usd: str | None = None
     card: BillingCardInfo | None = None
     payment_method: BillingPaymentMethod | None = None
     monthly_cap: BillingMonthlyCap | None = None
     auto_reload: BillingAutoReload | None = None
-    keep_going_on_credits: Annotated[
-        bool | None, Field(title="Keep Going On Credits")
-    ] = None
-    portal_url: Annotated[str | None, Field(title="Portal Url")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
+    keep_going_on_credits: bool | None = None
+    portal_url: str | None = None
+    error: str | None = None
     usage: UsageModel | None = None
     plan_usage: PlanUsage | None = None

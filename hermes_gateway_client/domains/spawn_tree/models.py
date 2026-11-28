@@ -4,63 +4,56 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class SpawnTreeEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    path: Annotated[str, Field(title="Path")]
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    finished_at: Annotated[float | None, Field(title="Finished At")] = None
-    label: Annotated[str, Field(title="Label")] = ""
-    count: Annotated[int, Field(title="Count")] = 0
+class SpawnTreeEntry(IncomingModel):
+    path: str
+    session_id: str | None = None
+    started_at: float | None = None
+    finished_at: float | None = None
+    label: str = ""
+    count: int = 0
 
 
 class SpawnTreeListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    cross_session: Annotated[bool, Field(title="Cross Session")] = False
-    limit: Annotated[int | None, Field(title="Limit")] = None
+    profile: str | None = None
+    session_id: str | None = None
+    cross_session: bool = False
+    limit: int | None = None
 
 
-class SpawnTreeListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SpawnTreeListResult(IncomingModel):
     entries: Annotated[list[SpawnTreeEntry], Field(title="Entries")]
 
 
 class SpawnTreeLoadParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    path: Annotated[str, Field(title="Path")]
+    profile: str | None = None
+    path: str
 
 
-class SpawnTreeLoadResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    finished_at: Annotated[float | None, Field(title="Finished At")] = None
-    label: Annotated[str | None, Field(title="Label")] = None
+class SpawnTreeLoadResult(IncomingModel):
+    session_id: str | None = None
+    started_at: float | None = None
+    finished_at: float | None = None
+    label: str | None = None
     subagents: Annotated[list[dict[str, Any]] | MISSING, Field(title="Subagents")] = (
         MISSING
     )
 
 
 class SpawnTreeSaveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
     subagents: Annotated[list[dict[str, Any]], Field(title="Subagents")]
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    finished_at: Annotated[float | None, Field(title="Finished At")] = None
-    label: Annotated[str | None, Field(title="Label")] = None
+    session_id: str | None = None
+    started_at: float | None = None
+    finished_at: float | None = None
+    label: str | None = None
 
 
-class SpawnTreeSaveResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    path: Annotated[str, Field(title="Path")]
-    session_id: Annotated[str, Field(title="Session Id")]
+class SpawnTreeSaveResult(IncomingModel):
+    path: str
+    session_id: str

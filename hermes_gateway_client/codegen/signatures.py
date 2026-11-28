@@ -44,7 +44,7 @@ def _types(node: ast.expr) -> tuple[str, ...]:
 
 def parameter_fields(tree: Path, models: set[str]) -> dict[str, list[Parameter]]:
     fields = {}
-    for path in sorted(tree.glob("domains/*/models.py")):
+    for path in sorted((tree / "domains").rglob("models.py")):
         for cls in ast.parse(path.read_text(encoding="utf-8")).body:
             if not isinstance(cls, ast.ClassDef) or cls.name not in models:
                 continue

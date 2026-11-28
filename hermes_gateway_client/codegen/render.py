@@ -6,7 +6,7 @@ from textwrap import fill
 
 from jinja2 import Environment, PackageLoader, StrictUndefined
 
-from .contract import Table, identifier, title
+from .contract import Table, identifier, models_module, title
 from .signatures import Method, method_signature, parameter_fields
 
 
@@ -76,7 +76,7 @@ def render_sources(
             namespaces=namespaces
         )
     }
-    for owner in sorted(set(locations.values()) - {"__init__"}):
+    for owner in sorted(set(locations.values()) - {"__init__", "shared"}):
         files[f"domains/{owner}/__init__.py"] = (
             f'"""Models for the {owner} namespace."""'
         )
@@ -86,11 +86,7 @@ def render_sources(
         imports: dict[str, list[str]] = defaultdict(list)
         for model in model_imports(group):
             owner = locations[model]
-            package = (
-                ".models"
-                if owner == module
-                else f"hermes_gateway_client.domains.{owner}.models"
-            )
+            package = ".models" if owner == module else models_module(owner)
             imports[package].append(model)
         cls = namespaces[module]
         files[f"domains/{module}/__init__.py"] = (

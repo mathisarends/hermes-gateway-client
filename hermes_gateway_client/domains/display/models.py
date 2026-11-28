@@ -4,227 +4,198 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.rpc import RequestParams
-
-
-class DisplayImageSwitch(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    current_image: Annotated[str, Field(title="Current Image")]
-    target_image: Annotated[str, Field(title="Target Image")]
-    containers: Annotated[int, Field(title="Containers")]
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class DisplayInstallLogPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    profile_key: Annotated[str, Field(title="Profile Key")]
-    line: Annotated[str, Field(title="Line")]
+class DisplayImageSwitch(IncomingModel):
+    current_image: str
+    target_image: str
+    containers: int
 
 
-class DisplayInstallResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    started: Annotated[bool, Field(title="Started")]
-    command: Annotated[str | None, Field(title="Command")] = None
-    profile_key: Annotated[str, Field(title="Profile Key")]
+class DisplayInstallLogPayload(IncomingModel):
+    profile_key: str
+    line: str
 
 
-class DisplayInstallSudoParams(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile_key: Annotated[str, Field(title="Profile Key")]
+class DisplayInstallResult(IncomingModel):
+    started: bool
+    command: str | None = None
+    profile_key: str
 
 
-class DisplayLease(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class DisplayInstallSudoParams(IncomingModel):
+    session_id: str
+    profile_key: str
+
+
+class DisplayLease(IncomingModel):
     holder: Annotated[Literal["agent", "human"], Field(title="LeaseHolder")]
-    viewer_id: Annotated[None, Field(title="Viewer Id")] = None
-    viewer_hash: Annotated[str | None, Field(title="Viewer Hash")] = None
-    since: Annotated[float, Field(title="Since")]
-    epoch: Annotated[int, Field(title="Epoch")]
-    reason: Annotated[str, Field(title="Reason")] = ""
+    viewer_id: Annotated[None, Field(None)] = None
+    viewer_hash: str | None = None
+    since: float
+    epoch: int
+    reason: str = ""
 
 
 class DisplayLeaseAcquireParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    viewer_id: Annotated[str, Field(title="Viewer Id")]
-    reason: Annotated[str | None, Field(title="Reason")] = None
+    profile: str | None = None
+    viewer_id: str
+    reason: str | None = None
 
 
-class DisplayLeasePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    profile_key: Annotated[str, Field(title="Profile Key")]
+class DisplayLeasePayload(IncomingModel):
+    profile_key: str
     lease: DisplayLease
 
 
 class DisplayLeaseReleaseParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    viewer_id: Annotated[str | None, Field(title="Viewer Id")] = None
-    force: Annotated[bool | None, Field(title="Force")] = None
+    profile: str | None = None
+    viewer_id: str | None = None
+    force: bool | None = None
 
 
-class DisplayLeaseResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class DisplayLeaseResult(IncomingModel):
     lease: DisplayLease
 
 
 class DisplayObserveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    viewer_id: Annotated[str | None, Field(title="Viewer Id")] = None
+    profile: str | None = None
+    viewer_id: str | None = None
 
 
-class DisplayObserveResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    profile: Annotated[str, Field(title="Profile")]
-    supported: Annotated[bool, Field(title="Supported")]
-    installed: Annotated[bool, Field(title="Installed")]
+class DisplayObserveResult(IncomingModel):
+    profile: str
+    supported: bool
+    installed: bool
     missing: Annotated[list[str], Field(title="Missing")]
-    running: Annotated[bool, Field(title="Running")]
-    pid: Annotated[int | None, Field(title="Pid")] = None
-    display: Annotated[str | None, Field(title="Display")] = None
-    socket: Annotated[str | None, Field(title="Socket")] = None
-    geometry: Annotated[str, Field(title="Geometry")]
-    install_command: Annotated[str | None, Field(title="Install Command")] = None
-    browser: Annotated[str | None, Field(title="Browser")] = None
-    blocker: Annotated[str | None, Field(title="Blocker")] = None
-    memory_available_mb: Annotated[int | None, Field(title="Memory Available Mb")] = (
-        None
-    )
-    memory_limit_mb: Annotated[int | None, Field(title="Memory Limit Mb")] = None
-    placement: Annotated[str, Field(title="Placement")] = "gateway"
+    running: bool
+    pid: int | None = None
+    display: str | None = None
+    socket: str | None = None
+    geometry: str
+    install_command: str | None = None
+    browser: str | None = None
+    blocker: str | None = None
+    memory_available_mb: int | None = None
+    memory_limit_mb: int | None = None
+    placement: str = "gateway"
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
-    profile_key: Annotated[str, Field(title="Profile Key")]
-    ticket: Annotated[str, Field(title="Ticket")]
-    path: Annotated[str, Field(title="Path")]
-    viewer_id: Annotated[str, Field(title="Viewer Id")]
+    profile_key: str
+    ticket: str
+    path: str
+    viewer_id: str
 
 
-class DisplayStatus(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    profile: Annotated[str, Field(title="Profile")]
-    supported: Annotated[bool, Field(title="Supported")]
-    installed: Annotated[bool, Field(title="Installed")]
+class DisplayStatus(IncomingModel):
+    profile: str
+    supported: bool
+    installed: bool
     missing: Annotated[list[str], Field(title="Missing")]
-    running: Annotated[bool, Field(title="Running")]
-    pid: Annotated[int | None, Field(title="Pid")] = None
-    display: Annotated[str | None, Field(title="Display")] = None
-    socket: Annotated[str | None, Field(title="Socket")] = None
-    geometry: Annotated[str, Field(title="Geometry")]
-    install_command: Annotated[str | None, Field(title="Install Command")] = None
-    browser: Annotated[str | None, Field(title="Browser")] = None
-    blocker: Annotated[str | None, Field(title="Blocker")] = None
-    memory_available_mb: Annotated[int | None, Field(title="Memory Available Mb")] = (
-        None
-    )
-    memory_limit_mb: Annotated[int | None, Field(title="Memory Limit Mb")] = None
-    placement: Annotated[str, Field(title="Placement")] = "gateway"
+    running: bool
+    pid: int | None = None
+    display: str | None = None
+    socket: str | None = None
+    geometry: str
+    install_command: str | None = None
+    browser: str | None = None
+    blocker: str | None = None
+    memory_available_mb: int | None = None
+    memory_limit_mb: int | None = None
+    placement: str = "gateway"
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
-    profile_key: Annotated[str, Field(title="Profile Key")]
+    profile_key: str
 
 
-class DisplayStatusPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    profile: Annotated[str, Field(title="Profile")]
-    supported: Annotated[bool, Field(title="Supported")]
-    installed: Annotated[bool, Field(title="Installed")]
+class DisplayStatusPayload(IncomingModel):
+    profile: str
+    supported: bool
+    installed: bool
     missing: Annotated[list[str], Field(title="Missing")]
-    running: Annotated[bool, Field(title="Running")]
-    pid: Annotated[int | None, Field(title="Pid")] = None
-    display: Annotated[str | None, Field(title="Display")] = None
-    socket: Annotated[str | None, Field(title="Socket")] = None
-    geometry: Annotated[str, Field(title="Geometry")]
-    install_command: Annotated[str | None, Field(title="Install Command")] = None
-    browser: Annotated[str | None, Field(title="Browser")] = None
-    blocker: Annotated[str | None, Field(title="Blocker")] = None
-    memory_available_mb: Annotated[int | None, Field(title="Memory Available Mb")] = (
-        None
-    )
-    memory_limit_mb: Annotated[int | None, Field(title="Memory Limit Mb")] = None
-    placement: Annotated[str, Field(title="Placement")] = "gateway"
+    running: bool
+    pid: int | None = None
+    display: str | None = None
+    socket: str | None = None
+    geometry: str
+    install_command: str | None = None
+    browser: str | None = None
+    blocker: str | None = None
+    memory_available_mb: int | None = None
+    memory_limit_mb: int | None = None
+    placement: str = "gateway"
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
-    profile_key: Annotated[str, Field(title="Profile Key")]
+    profile_key: str
 
 
 class DisplayStopParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    force: Annotated[bool | None, Field(title="Force")] = None
+    profile: str | None = None
+    force: bool | None = None
 
 
-class DisplayStopResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    profile: Annotated[str, Field(title="Profile")]
-    supported: Annotated[bool, Field(title="Supported")]
-    installed: Annotated[bool, Field(title="Installed")]
+class DisplayStopResult(IncomingModel):
+    profile: str
+    supported: bool
+    installed: bool
     missing: Annotated[list[str], Field(title="Missing")]
-    running: Annotated[bool, Field(title="Running")]
-    pid: Annotated[int | None, Field(title="Pid")] = None
-    display: Annotated[str | None, Field(title="Display")] = None
-    socket: Annotated[str | None, Field(title="Socket")] = None
-    geometry: Annotated[str, Field(title="Geometry")]
-    install_command: Annotated[str | None, Field(title="Install Command")] = None
-    browser: Annotated[str | None, Field(title="Browser")] = None
-    blocker: Annotated[str | None, Field(title="Blocker")] = None
-    memory_available_mb: Annotated[int | None, Field(title="Memory Available Mb")] = (
-        None
-    )
-    memory_limit_mb: Annotated[int | None, Field(title="Memory Limit Mb")] = None
-    placement: Annotated[str, Field(title="Placement")] = "gateway"
+    running: bool
+    pid: int | None = None
+    display: str | None = None
+    socket: str | None = None
+    geometry: str
+    install_command: str | None = None
+    browser: str | None = None
+    blocker: str | None = None
+    memory_available_mb: int | None = None
+    memory_limit_mb: int | None = None
+    placement: str = "gateway"
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
-    profile_key: Annotated[str, Field(title="Profile Key")]
-    stopped: Annotated[bool, Field(title="Stopped")]
+    profile_key: str
+    stopped: bool
 
 
 class DisplaySwitchSandboxImageParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    approve: Annotated[bool, Field(title="Approve")] = True
+    profile: str | None = None
+    approve: bool = True
 
 
-class DisplaySwitchSandboxImageResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    profile: Annotated[str, Field(title="Profile")]
-    supported: Annotated[bool, Field(title="Supported")]
-    installed: Annotated[bool, Field(title="Installed")]
+class DisplaySwitchSandboxImageResult(IncomingModel):
+    profile: str
+    supported: bool
+    installed: bool
     missing: Annotated[list[str], Field(title="Missing")]
-    running: Annotated[bool, Field(title="Running")]
-    pid: Annotated[int | None, Field(title="Pid")] = None
-    display: Annotated[str | None, Field(title="Display")] = None
-    socket: Annotated[str | None, Field(title="Socket")] = None
-    geometry: Annotated[str, Field(title="Geometry")]
-    install_command: Annotated[str | None, Field(title="Install Command")] = None
-    browser: Annotated[str | None, Field(title="Browser")] = None
-    blocker: Annotated[str | None, Field(title="Blocker")] = None
-    memory_available_mb: Annotated[int | None, Field(title="Memory Available Mb")] = (
-        None
-    )
-    memory_limit_mb: Annotated[int | None, Field(title="Memory Limit Mb")] = None
-    placement: Annotated[str, Field(title="Placement")] = "gateway"
+    running: bool
+    pid: int | None = None
+    display: str | None = None
+    socket: str | None = None
+    geometry: str
+    install_command: str | None = None
+    browser: str | None = None
+    blocker: str | None = None
+    memory_available_mb: int | None = None
+    memory_limit_mb: int | None = None
+    placement: str = "gateway"
     image_switch: DisplayImageSwitch | None = None
     lease: DisplayLease
-    profile_key: Annotated[str, Field(title="Profile Key")]
-    docker_image: Annotated[str, Field(title="Docker Image")]
+    profile_key: str
+    docker_image: str
 
 
-class DisplayThumbnailResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    data_url: Annotated[str | None, Field(title="Data Url")] = None
-    suppressed: Annotated[str | None, Field(title="Suppressed")] = None
+class DisplayThumbnailResult(IncomingModel):
+    data_url: str | None = None
+    suppressed: str | None = None
 
 
 class LeaseHolder(RootModel[Literal["agent", "human"]]):
     root: Annotated[Literal["agent", "human"], Field(title="LeaseHolder")]
 
 
-class DisplayInstallDonePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    profile_key: Annotated[str, Field(title="Profile Key")]
-    code: Annotated[int, Field(title="Code")]
+class DisplayInstallDonePayload(IncomingModel):
+    profile_key: str
+    code: int
     status: DisplayStatus

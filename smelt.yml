@@ -22,6 +22,7 @@ architecture:
         - hermes_gateway_client.events
         - hermes_gateway_client.registry
         - hermes_gateway_client._compat
+        - hermes_gateway_client._model
         - hermes_gateway_client.rpc
         - hermes_gateway_client.models
     generator:

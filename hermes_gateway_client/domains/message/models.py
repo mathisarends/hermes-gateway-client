@@ -4,88 +4,76 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import Usage
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import Usage
 
 
-class BillingBlock(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    provider: Annotated[str, Field(title="Provider")]
-    provider_label: Annotated[str, Field(title="Provider Label")]
-    model: Annotated[str, Field(title="Model")]
-    billing_url: Annotated[str | None, Field(title="Billing Url")]
-    is_nous: Annotated[bool, Field(title="Is Nous")]
-    message: Annotated[str, Field(title="Message")]
-    unverified: Annotated[bool | None, Field(title="Unverified")] = None
+class BillingBlock(IncomingModel):
+    provider: str
+    provider_label: str
+    model: str
+    billing_url: str | None
+    is_nous: bool
+    message: str
+    unverified: bool | None = None
 
 
-class MessageDeltaPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    text: Annotated[str | None, Field(title="Text")]
-    rendered: Annotated[str | None, Field(title="Rendered")] = None
-    verbose: Annotated[bool | None, Field(title="Verbose")] = None
-    turn_id: Annotated[str | None, Field(title="Turn Id")] = None
-    segment: Annotated[int | None, Field(title="Segment")] = None
-    offset: Annotated[int | None, Field(title="Offset")] = None
+class MessageDeltaPayload(IncomingModel):
+    text: str | None
+    rendered: str | None = None
+    verbose: bool | None = None
+    turn_id: str | None = None
+    segment: int | None = None
+    offset: int | None = None
 
 
-class MessageInterimPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    text: Annotated[str, Field(title="Text")]
-    already_streamed: Annotated[bool, Field(title="Already Streamed")]
-    turn_id: Annotated[str | None, Field(title="Turn Id")] = None
-    segment: Annotated[int | None, Field(title="Segment")] = None
+class MessageInterimPayload(IncomingModel):
+    text: str
+    already_streamed: bool
+    turn_id: str | None = None
+    segment: int | None = None
 
 
 class MessageReactParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    row_id: Annotated[int | None, Field(title="Row Id")] = None
-    newest_role: Annotated[str | None, Field(title="Newest Role")] = None
-    emoji: Annotated[str | None, Field(title="Emoji")] = None
+    session_id: str
+    profile: str | None = None
+    row_id: int | None = None
+    newest_role: str | None = None
+    emoji: str | None = None
     author: Literal["user", "agent"] | None = None
 
 
-class MessageReaction(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    emoji: Annotated[str, Field(title="Emoji")]
-    author: Annotated[str, Field(title="Author")]
-    at: Annotated[float | None, Field(title="At")] = None
-    seen: Annotated[bool | None, Field(title="Seen")] = None
+class MessageReaction(IncomingModel):
+    emoji: str
+    author: str
+    at: float | None = None
+    seen: bool | None = None
 
 
-class MessageReactionPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    row_id: Annotated[int, Field(title="Row Id")]
+class MessageReactionPayload(IncomingModel):
+    row_id: int
     reactions: Annotated[list[MessageReaction], Field(title="Reactions")]
-    role: Annotated[str, Field(title="Role")]
+    role: str
 
 
-class MessageStartPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    display_kind: Annotated[str | None, Field(title="Display Kind")] = None
-    display_text: Annotated[str | None, Field(title="Display Text")] = None
-    notification_category: Annotated[
-        str | None, Field(title="Notification Category")
-    ] = None
-    text: Annotated[str | None, Field(title="Text")] = None
-    turn_id: Annotated[str | None, Field(title="Turn Id")] = None
+class MessageStartPayload(IncomingModel):
+    display_kind: str | None = None
+    display_text: str | None = None
+    notification_category: str | None = None
+    text: str | None = None
+    turn_id: str | None = None
 
 
-class PersistedTurn(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class PersistedTurn(IncomingModel):
     row_ids: Annotated[list[int], Field(title="Row Ids")]
-    complete: Annotated[bool, Field(title="Complete")]
-    user_row_id: Annotated[int | None, Field(title="User Row Id")] = None
-    final_assistant_row_id: Annotated[
-        int | None, Field(title="Final Assistant Row Id")
-    ] = None
+    complete: bool
+    user_row_id: int | None = None
+    final_assistant_row_id: int | None = None
     user_row_ids: Annotated[list[int] | None, Field(title="User Row Ids")] = None
-    submission_id: Annotated[str | None, Field(title="Submission Id")] = None
+    submission_id: str | None = None
 
 
 class ReactionAuthor(RootModel[Literal["user", "agent"]]):
@@ -99,68 +87,60 @@ class TurnStatus(RootModel[Literal["complete", "error", "interrupted"]]):
     ]
 
 
-class UsageLimitCredits(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    action: Annotated[str, Field(title="Action")]
+class UsageLimitCredits(IncomingModel):
+    action: str
 
 
-class UsageLimitSuggestion(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    model: Annotated[str, Field(title="Model")]
-    label: Annotated[str, Field(title="Label")]
-    note: Annotated[str, Field(title="Note")]
-    provider: Annotated[str, Field(title="Provider")] = "nous"
+class UsageLimitSuggestion(IncomingModel):
+    model: str
+    label: str
+    note: str
+    provider: str = "nous"
 
 
-class MessageReactResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    row_id: Annotated[int, Field(title="Row Id")]
+class MessageReactResult(IncomingModel):
+    row_id: int
     reactions: Annotated[list[MessageReaction], Field(title="Reactions")]
 
 
-class UsageLimit(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    gauge_id: Annotated[str, Field(title="Gauge Id")]
-    scope: Annotated[str, Field(title="Scope")]
-    limit_name: Annotated[str, Field(title="Limit Name")]
-    resets_at_ms: Annotated[int | None, Field(title="Resets At Ms")] = None
-    message: Annotated[str, Field(title="Message")]
+class UsageLimit(IncomingModel):
+    gauge_id: str
+    scope: str
+    limit_name: str
+    resets_at_ms: int | None = None
+    message: str
     suggestions: Annotated[
         list[UsageLimitSuggestion] | MISSING, Field(title="Suggestions")
     ] = MISSING
     credits: UsageLimitCredits | None = None
-    current_model: Annotated[str, Field(title="Current Model")] = ""
+    current_model: str = ""
 
 
-class ErrorSurface(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    layer: Annotated[str, Field(title="Layer")]
-    code: Annotated[str, Field(title="Code")]
-    retryable: Annotated[bool, Field(title="Retryable")]
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    resets_at: Annotated[float | None, Field(title="Resets At")] = None
+class ErrorSurface(IncomingModel):
+    layer: str
+    code: str
+    retryable: bool
+    provider: str | None = None
+    model: str | None = None
+    resets_at: float | None = None
     usage_limit: UsageLimit | None = None
 
 
-class MessageCompletePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    text: Annotated[str | Any, Field(title="Text")] = ""
+class MessageCompletePayload(IncomingModel):
+    text: str | Any = ""
     usage: Usage | None = None
     status: Literal["complete", "error", "interrupted"] | None = None
-    reasoning: Annotated[str | None, Field(title="Reasoning")] = None
-    warning: Annotated[str | None, Field(title="Warning")] = None
-    response_previewed: Annotated[bool | None, Field(title="Response Previewed")] = None
-    response_reused: Annotated[bool | None, Field(title="Response Reused")] = None
-    response_transformed: Annotated[
-        bool | None, Field(title="Response Transformed")
-    ] = None
+    reasoning: str | None = None
+    warning: str | None = None
+    response_previewed: bool | None = None
+    response_reused: bool | None = None
+    response_transformed: bool | None = None
     billing: BillingBlock | None = None
-    failure_reason: Annotated[str | None, Field(title="Failure Reason")] = None
-    rendered: Annotated[str | None, Field(title="Rendered")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
-    recoverable: Annotated[bool | None, Field(title="Recoverable")] = None
+    failure_reason: str | None = None
+    rendered: str | None = None
+    error: str | None = None
+    recoverable: bool | None = None
     error_surface: ErrorSurface | None = None
-    partial: Annotated[bool | None, Field(title="Partial")] = None
+    partial: bool | None = None
     persisted_turn: PersistedTurn | None = None
-    paused: Annotated[bool | None, Field(title="Paused")] = None
+    paused: bool | None = None

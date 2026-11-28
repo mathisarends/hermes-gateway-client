@@ -2,59 +2,51 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class PreviewClosePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    url: Annotated[str, Field(title="Url")] = ""
+class PreviewClosePayload(IncomingModel):
+    url: str = ""
 
 
-class PreviewOpenPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    url: Annotated[str, Field(title="Url")]
-    label: Annotated[str, Field(title="Label")] = ""
+class PreviewOpenPayload(IncomingModel):
+    url: str
+    label: str = ""
 
 
 class PreviewRestartParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    url: Annotated[str, Field(title="Url")]
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    context: Annotated[str | None, Field(title="Context")] = None
+    session_id: str
+    profile: str | None = None
+    url: str
+    cwd: str | None = None
+    context: str | None = None
 
 
-class PreviewRestartProgressPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    task_id: Annotated[str, Field(title="Task Id")]
-    text: Annotated[str, Field(title="Text")]
-    level: Annotated[str | None, Field(title="Level")] = None
+class PreviewRestartProgressPayload(IncomingModel):
+    task_id: str
+    text: str
+    level: str | None = None
 
 
-class PreviewVaultOperation(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    operation: Annotated[Literal["open", "evaluate", "close"], Field(title="Operation")]
-    target: Annotated[str | None, Field(title="Target")] = None
-    expression: Annotated[str | None, Field(title="Expression")] = None
+class PreviewVaultOperation(IncomingModel):
+    operation: Literal["open", "evaluate", "close"]
+    target: str | None = None
+    expression: str | None = None
 
 
-class PreviewActRequestParams(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    action: Annotated[str, Field(title="Action")]
-    ref: Annotated[str | None, Field(title="Ref")] = None
-    selector: Annotated[str | None, Field(title="Selector")] = None
-    text: Annotated[str | None, Field(title="Text")] = None
-    key: Annotated[str | None, Field(title="Key")] = None
-    submit: Annotated[bool | None, Field(title="Submit")] = None
-    full: Annotated[bool | None, Field(title="Full")] = None
-    to: Annotated[str | None, Field(title="To")] = None
-    amount: Annotated[int | None, Field(title="Amount")] = None
-    max: Annotated[int | None, Field(title="Max")] = None
-    allow_shortcut: Annotated[bool | None, Field(title="Allow Shortcut")] = None
+class PreviewActRequestParams(IncomingModel):
+    session_id: str
+    action: str
+    ref: str | None = None
+    selector: str | None = None
+    text: str | None = None
+    key: str | None = None
+    submit: bool | None = None
+    full: bool | None = None
+    to: str | None = None
+    amount: int | None = None
+    max: int | None = None
+    allow_shortcut: bool | None = None
     vault: PreviewVaultOperation | None = None

@@ -2,34 +2,28 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.domains.shared.models import CanonicalSessionRef
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import CanonicalSessionRef
 
 
 class A2aForwardParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    agent: Annotated[str, Field(title="Agent")]
-    tenant: Annotated[str, Field(title="Tenant")]
-    peer: Annotated[str, Field(title="Peer")]
-    context_id: Annotated[str, Field(title="Context Id")]
-    input_id: Annotated[str, Field(title="Input Id")]
-    text: Annotated[str, Field(title="Text")]
+    agent: str
+    tenant: str
+    peer: str
+    context_id: str
+    input_id: str
+    text: str
 
 
-class A2aForwardResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    admission_id: Annotated[str, Field(title="Admission Id")]
+class A2aForwardResult(IncomingModel):
+    admission_id: str
     ref: CanonicalSessionRef
-    sequence: Annotated[int, Field(title="Sequence")]
-    status: Annotated[
-        Literal["queued", "started", "unknown", "terminal"], Field(title="Status")
-    ]
-    outcome: Annotated[str | None, Field(title="Outcome")]
-    authority_epoch: Annotated[int, Field(title="Authority Epoch")]
-    execution_generation: Annotated[int | None, Field(title="Execution Generation")]
-    session_id: Annotated[str, Field(title="Session Id")]
-    result: Annotated[Any, Field(title="Result")]
+    sequence: int
+    status: Literal["queued", "started", "unknown", "terminal"]
+    outcome: str | None
+    authority_epoch: int
+    execution_generation: int | None
+    session_id: str
+    result: Any

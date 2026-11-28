@@ -4,27 +4,25 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.domains.shared.models import SkinPayload
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import SkinPayload
 
 
 class RuntimeDescribeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
+    pass
 
 
-class SessionCreateDescriptor(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionCreateDescriptor(IncomingModel):
     sources: Annotated[list[str], Field(title="Sources")]
     parameters: Annotated[list[str], Field(title="Parameters")]
 
 
-class RuntimeDescribeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    instance_id: Annotated[str, Field(title="Instance Id")]
-    profile_id: Annotated[str, Field(title="Profile Id")]
-    authority_epoch: Annotated[int, Field(title="Authority Epoch")]
+class RuntimeDescribeResult(IncomingModel):
+    instance_id: str
+    profile_id: str
+    authority_epoch: int
     capabilities: Annotated[list[str], Field(title="Capabilities")]
     session_create: SessionCreateDescriptor
     skin: SkinPayload | None = None

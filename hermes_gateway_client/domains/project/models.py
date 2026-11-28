@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class ProjectFacts(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    root: Annotated[str, Field(title="Root")]
+class ProjectFacts(IncomingModel):
+    root: str
     manifests: Annotated[list[str], Field(title="Manifests")]
     packageManagers: Annotated[list[str], Field(title="Packagemanagers")]
     verifyCommands: Annotated[list[str], Field(title="Verifycommands")]
@@ -19,11 +18,9 @@ class ProjectFacts(BaseModel):
 
 
 class ProjectFactsParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
+    profile: str | None = None
+    cwd: str | None = None
 
 
-class ProjectFactsResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProjectFactsResult(IncomingModel):
     facts: ProjectFacts | None = None

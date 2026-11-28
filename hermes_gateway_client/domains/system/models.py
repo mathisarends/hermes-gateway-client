@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class BatteryCategory(RootModel[Literal["good", "warn", "bad", "critical", "dim"]]):
@@ -20,15 +20,13 @@ class BatteryCategory(RootModel[Literal["good", "warn", "bad", "critical", "dim"
 
 
 class SystemBatteryParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
 
 
-class SystemBatteryResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    available: Annotated[bool, Field(title="Available")]
-    percent: Annotated[int | None, Field(title="Percent")] = None
-    plugged: Annotated[bool | None, Field(title="Plugged")] = None
+class SystemBatteryResult(IncomingModel):
+    available: bool
+    percent: int | None = None
+    plugged: bool | None = None
     category: Annotated[
         Literal["good", "warn", "bad", "critical", "dim"],
         Field(

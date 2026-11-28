@@ -6,140 +6,118 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from hermes_gateway_client.domains.shared.models import (
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import (
     AdmissionStatus,
     CanonicalSessionRef,
     CanonicalVoiceStopped,
 )
-from hermes_gateway_client.rpc import RequestParams
 
 
 class CanonicalAttachment(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    path: Annotated[str, Field(title="Path")]
-    mime: Annotated[str, Field(title="Mime")]
+    path: str
+    mime: str
 
 
 class CanonicalModelOverride(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    model: Annotated[str, Field(title="Model")]
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    reasoning: Annotated[str | None, Field(title="Reasoning")] = None
+    model: str
+    provider: str | None = None
+    reasoning: str | None = None
 
 
 class CanonicalReplaceQueuedParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
-    admission_id: Annotated[str, Field(title="Admission Id")]
-    submission_id: Annotated[str, Field(title="Submission Id")]
-    text: Annotated[str, Field(title="Text")]
+    profile: str | None = None
+    session_id: str
+    admission_id: str
+    submission_id: str
+    text: str
     attachments: Annotated[
         list[CanonicalAttachment] | None, Field(title="Attachments")
     ] = None
-    display_kind: Annotated[Literal["hidden"] | None, Field(title="Display Kind")] = (
-        None
-    )
-    title_preview: Annotated[str | None, Field(title="Title Preview")] = None
+    display_kind: Literal["hidden"] | None = None
+    title_preview: str | None = None
 
 
 class CanonicalSteerQueuedParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
-    admission_id: Annotated[str, Field(title="Admission Id")]
+    profile: str | None = None
+    session_id: str
+    admission_id: str
 
 
 class CanonicalTurnAuthor(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    id: Annotated[str | None, Field(title="Id")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    is_bot: Annotated[bool, Field(title="Is Bot")] = False
-    origin: Annotated[str | None, Field(title="Origin")] = None
+    id: str | None = None
+    name: str | None = None
+    is_bot: bool = False
+    origin: str | None = None
 
 
 class PromptCancelParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    admission_id: Annotated[str, Field(title="Admission Id")]
+    session_id: str
+    admission_id: str
 
 
 class PromptReceiptParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    admission_id: Annotated[str, Field(title="Admission Id")]
-    include_result: Annotated[bool | None, Field(title="Include Result")] = None
+    session_id: str
+    admission_id: str
+    include_result: bool | None = None
 
 
-class PromptReceiptResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    admission_id: Annotated[str, Field(title="Admission Id")]
+class PromptReceiptResult(IncomingModel):
+    admission_id: str
     ref: CanonicalSessionRef
-    sequence: Annotated[int, Field(title="Sequence")]
-    status: Annotated[
-        Literal["queued", "started", "unknown", "terminal"], Field(title="Status")
-    ]
-    outcome: Annotated[str | None, Field(title="Outcome")]
-    authority_epoch: Annotated[int, Field(title="Authority Epoch")]
-    execution_generation: Annotated[int | None, Field(title="Execution Generation")]
-    result: Annotated[Any, Field(title="Result")] = None
+    sequence: int
+    status: Literal["queued", "started", "unknown", "terminal"]
+    outcome: str | None
+    authority_epoch: int
+    execution_generation: int | None
+    result: Any = None
     usage: Annotated[dict[str, Any] | None, Field(title="Usage")] = None
 
 
 class PromptResolveUnknownParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    admission_id: Annotated[str, Field(title="Admission Id")]
-    execution_generation: Annotated[int, Field(title="Execution Generation")]
+    session_id: str
+    admission_id: str
+    execution_generation: int
 
 
 class PromptSubmitParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    text: Annotated[Any, Field(title="Text")] = ""
-    display_kind: Annotated[str | None, Field(title="Display Kind")] = None
-    interrupted: Annotated[bool | None, Field(title="Interrupted")] = None
-    queued: Annotated[bool | None, Field(title="Queued")] = None
-    surface: Annotated[str | None, Field(title="Surface")] = None
-    voice_context: Annotated[str | None, Field(title="Voice Context")] = None
-    voice_turn: Annotated[bool | None, Field(title="Voice Turn")] = None
-    title_preview: Annotated[str | None, Field(title="Title Preview")] = None
-    truncate_before_user_ordinal: Annotated[
-        int | None, Field(title="Truncate Before User Ordinal")
-    ] = None
-    truncate_before_row_id: Annotated[
-        int | None, Field(title="Truncate Before Row Id")
-    ] = None
-    truncate_before_message_id: Annotated[
-        str | None, Field(title="Truncate Before Message Id")
-    ] = None
-    confirm_truncate: Annotated[bool | None, Field(title="Confirm Truncate")] = None
-    confirm_empty_truncate: Annotated[
-        bool | None, Field(title="Confirm Empty Truncate")
-    ] = None
-    confirm_deep_truncate: Annotated[
-        bool | None, Field(title="Confirm Deep Truncate")
-    ] = None
+    session_id: str
+    profile: str | None = None
+    text: Any = ""
+    display_kind: str | None = None
+    interrupted: bool | None = None
+    queued: bool | None = None
+    surface: str | None = None
+    voice_context: str | None = None
+    voice_turn: bool | None = None
+    title_preview: str | None = None
+    truncate_before_user_ordinal: int | None = None
+    truncate_before_row_id: int | None = None
+    truncate_before_message_id: str | None = None
+    confirm_truncate: bool | None = None
+    confirm_empty_truncate: bool | None = None
+    confirm_deep_truncate: bool | None = None
     rebind_survivor_row_ids: Annotated[
         list[int] | None, Field(title="Rebind Survivor Row Ids")
     ] = None
 
 
-class PromptSubmitResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class PromptSubmitResult(IncomingModel):
     status: Literal["streaming", "queued", "steered", "redirected"] | None = None
-    voice_stopped: Annotated[bool | None, Field(title="Voice Stopped")] = None
-    user_row_id: Annotated[int | None, Field(title="User Row Id")] = None
+    voice_stopped: bool | None = None
+    user_row_id: int | None = None
     survivor_user_row_ids: Annotated[
         list[int | None] | None, Field(title="Survivor User Row Ids")
     ] = None
     survivor_row_id_map: Annotated[
         dict[str, int | None] | None, Field(title="Survivor Row Id Map")
     ] = None
-    turn_isolation: Annotated[bool | None, Field(title="Turn Isolation")] = None
-    admission_id: Annotated[str | None, Field(title="Admission Id")] = None
-    forwarded: Annotated[bool | None, Field(title="Forwarded")] = None
+    turn_isolation: bool | None = None
+    admission_id: str | None = None
+    forwarded: bool | None = None
 
 
 class PromptSubmitStatus(
@@ -152,37 +130,33 @@ class PromptSubmitStatus(
 
 
 class SideAgentParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    text: Annotated[str, Field(title="Text")]
+    session_id: str
+    profile: str | None = None
+    text: str
 
 
 class CanonicalSubmitParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
-    text: Annotated[str, Field(title="Text")]
-    submission_id: Annotated[str | None, Field(title="Submission Id")] = None
-    input_id: Annotated[str | None, Field(title="Input Id")] = None
-    queued: Annotated[bool, Field(title="Queued")] = False
+    profile: str | None = None
+    session_id: str
+    text: str
+    submission_id: str | None = None
+    input_id: str | None = None
+    queued: bool = False
     attachments: Annotated[
         list[CanonicalAttachment] | None, Field(title="Attachments")
     ] = None
-    finite: Annotated[bool, Field(title="Finite")] = False
-    unattended: Annotated[bool, Field(title="Unattended")] = False
-    surface: Annotated[str | None, Field(title="Surface")] = None
-    voice_context: Annotated[str | None, Field(title="Voice Context")] = None
-    interrupted: Annotated[bool, Field(title="Interrupted")] = False
-    voice_turn: Annotated[bool, Field(title="Voice Turn")] = False
-    display_kind: Annotated[Literal["hidden"] | None, Field(title="Display Kind")] = (
-        None
-    )
-    title_preview: Annotated[str | None, Field(title="Title Preview")] = None
+    finite: bool = False
+    unattended: bool = False
+    surface: str | None = None
+    voice_context: str | None = None
+    interrupted: bool = False
+    voice_turn: bool = False
+    display_kind: Literal["hidden"] | None = None
+    title_preview: str | None = None
     turn_author: CanonicalTurnAuthor | None = None
-    api_text: Annotated[str | None, Field(title="Api Text")] = None
+    api_text: str | None = None
     model_override: CanonicalModelOverride | None = None
-    clarify_batch: Annotated[bool, Field(title="Clarify Batch")] = False
+    clarify_batch: bool = False
 
 
 class CanonicalSubmitResult(RootModel[AdmissionStatus | CanonicalVoiceStopped]):

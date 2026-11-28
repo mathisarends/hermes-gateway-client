@@ -11,11 +11,43 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .contract import Operation, Table, read_contract
+from .contract import Operation, Table, models_module, read_contract
 from .discriminators import name_tags
 
 HEADER = "# DO NOT EDIT. Generated from Hermes "
 SENTINEL_IMPORT = "from pydantic.experimental.missing_sentinel import MISSING"
+
+
+def _use_model_bases(source: str, requests: set[str]) -> str:
+    """Inherit a field policy only when it exactly matches the schema compiler's."""
+    module = ast.parse(source)
+    bases = set()
+    for cls in module.body:
+        if not isinstance(cls, ast.ClassDef) or [ast.unparse(b) for b in cls.bases] != [
+            "BaseModel"
+        ]:
+            continue
+        base = "RequestParams" if cls.name in requests else "IncomingModel"
+        extra = "forbid" if base == "RequestParams" else "allow"
+        for node in cls.body:
+            if (
+                isinstance(node, ast.Assign)
+                and ast.unparse(node) == f"model_config = ConfigDict(extra='{extra}')"
+            ):
+                cls.bases = [ast.Name(id=base, ctx=ast.Load())]
+                cls.body.remove(node)
+                if not cls.body:
+                    cls.body.append(ast.Pass())
+                bases.add(base)
+                break
+    if not bases:
+        return source
+    imports = ", ".join(sorted(bases))
+    return ast.unparse(module).replace(
+        "from __future__ import annotations",
+        f"from __future__ import annotations\nfrom hermes_gateway_client._model import {imports}",
+        1,
+    )
 
 
 def _models(
@@ -80,17 +112,7 @@ def _models(
         locations.update(dict.fromkeys(names, module.stem))
         # Keep a single provenance header, shared by all generated modules.
         source, tags = name_tags(source[source.index("from __future__") :])
-        request_models = requests.intersection(names)
-        if request_models:
-            source = source.replace(
-                "from __future__ import annotations",
-                "from __future__ import annotations\nfrom hermes_gateway_client.rpc import RequestParams",
-                1,
-            )
-            for name in request_models:
-                source = source.replace(
-                    f"class {name}(BaseModel):", f"class {name}(RequestParams):"
-                )
+        source = _use_model_bases(source, requests)
         locations.update(dict.fromkeys(tags, module.stem))
         if tags:
             tag_exports[module.stem] = tags
@@ -98,11 +120,13 @@ def _models(
             # The schema compiler emits the flat public export list here.
             target = tree / "models.py"
         else:
-            target = tree / "domains" / module.stem / "models.py"
+            target = tree.joinpath(
+                *models_module(module.stem).split(".")[1:]
+            ).with_suffix(".py")
             target.parent.mkdir(parents=True, exist_ok=True)
         source = re.sub(
             r"^from \.(\w+) import ",
-            r"from hermes_gateway_client.domains.\1.models import ",
+            lambda match: f"from {models_module(match[1])} import ",
             source,
             flags=re.MULTILINE,
         )
@@ -115,7 +139,7 @@ def _models(
     index = tree / "models.py"
     source = index.read_text(encoding="utf-8")
     exports = [
-        f"from hermes_gateway_client.domains.{module}.models import {', '.join(names)}"
+        f"from {models_module(module)} import {', '.join(names)}"
         for module, names in tag_exports.items()
     ]
     extra = ", ".join(repr(name) for names in tag_exports.values() for name in names)

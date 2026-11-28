@@ -28,6 +28,12 @@ class Operation:
 Table = dict[str, Operation]
 
 
+def models_module(owner: str) -> str:
+    if owner == "shared":
+        return "hermes_gateway_client.domains.models"
+    return f"hermes_gateway_client.domains.{owner}.models"
+
+
 def identifier(name: str) -> str:
     name = name.replace(".", "_")
     return name + "_" if keyword.iskeyword(name) else name
@@ -126,5 +132,19 @@ def read_contract(raw: bytes) -> tuple[dict, dict[str, Table]]:
         ):
             schema["additionalProperties"] = name not in outgoing
             schema.setdefault("properties", {})
+        for field_name, field in schema.get("properties", {}).items():
+            # Pydantic titles simple fields automatically. Nested schemas may
+            # use the title to name a generated model or a reference to it.
+            if (
+                field.get("title") == field_name.replace("_", " ").title()
+                and not (
+                    {"$ref", "oneOf", "allOf", "items", "properties"} & field.keys()
+                )
+                and all(
+                    branch.keys() <= {"type", "enum", "const"}
+                    for branch in field.get("anyOf", ())
+                )
+            ):
+                del field["title"]
         definitions[f"{modules[name]}.{name}"] = _rewrite(schema, schemas, modules)
     return {"$defs": definitions}, tables

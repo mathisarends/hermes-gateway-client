@@ -4,15 +4,14 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class OnboardingEndedPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    run_id: Annotated[str, Field(title="Run Id")]
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")]
+class OnboardingEndedPayload(IncomingModel):
+    run_id: str
+    stored_session_id: str
     outcome: Annotated[
         Literal["done", "skipped", "replaced", "deleted"],
         Field(title="OnboardingOutcome"),
@@ -30,50 +29,43 @@ class OnboardingOutcome(RootModel[Literal["done", "skipped", "replaced", "delete
     ]
 
 
-class OnboardingRunStateResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    run: Annotated[bool, Field(title="Run")]
-    eligible: Annotated[bool, Field(title="Eligible")]
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    run_id: Annotated[str | None, Field(title="Run Id")] = None
+class OnboardingRunStateResult(IncomingModel):
+    run: bool
+    eligible: bool
+    session_id: str | None = None
+    run_id: str | None = None
 
 
 class OnboardingSetRunParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    run: Annotated[bool, Field(title="Run")]
-    mark_profile_offered: Annotated[bool, Field(title="Mark Profile Offered")] = False
+    run: bool
+    mark_profile_offered: bool = False
 
 
 class OnboardingSkipParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class OnboardingSkipResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    skipped: Annotated[bool, Field(title="Skipped")]
+class OnboardingSkipResult(IncomingModel):
+    skipped: bool
 
 
 class OnboardingStartParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    rerun: Annotated[bool, Field(title="Rerun")] = False
-    fresh_launch: Annotated[bool, Field(title="Fresh Launch")] = False
-    assume_fresh: Annotated[bool, Field(title="Assume Fresh")] = False
+    rerun: bool = False
+    fresh_launch: bool = False
+    assume_fresh: bool = False
     facts_source: Annotated[
         Literal["local", "remote"], Field(title="OnboardingFactsSource")
     ] = "local"
-    locale: Annotated[str | None, Field(title="Locale")] = None
+    locale: str | None = None
 
 
-class OnboardingStartResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")]
-    resumed: Annotated[bool, Field(title="Resumed")]
-    run_id: Annotated[str, Field(title="Run Id")]
+class OnboardingStartResult(IncomingModel):
+    session_id: str
+    stored_session_id: str
+    resumed: bool
+    run_id: str
 
 
 class OnboardingStateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    assume_fresh: Annotated[bool, Field(title="Assume Fresh")] = False
+    assume_fresh: bool = False

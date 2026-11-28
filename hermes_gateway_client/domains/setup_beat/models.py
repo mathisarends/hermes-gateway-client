@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client._model import IncomingModel
 
 
 class SetupBeat(
@@ -22,8 +23,8 @@ class SetupBeat(
 
 class SetupBuildAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    build: Annotated[str, Field(title="Build")]
-    label: Annotated[str | None, Field(title="Label")] = None
+    build: str
+    label: str | None = None
 
 
 class SetupConnectorsAnswer(BaseModel):
@@ -34,74 +35,67 @@ class SetupConnectorsAnswer(BaseModel):
     )
 
 
-class SetupConnectorsCard(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SetupConnectorsCard(IncomingModel):
     suggested: Annotated[list[str], Field(title="Suggested")]
 
 
 class SetupLayoutAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    layout: Annotated[str, Field(title="Layout")]
+    layout: str
 
 
 class SetupNameAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    name: Annotated[str, Field(title="Name")]
+    name: str
 
 
-class SetupNameCard(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    suggested: Annotated[str | None, Field(title="Suggested")] = None
+class SetupNameCard(IncomingModel):
+    suggested: str | None = None
 
 
-class SetupOption(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    label: Annotated[str, Field(title="Label")]
+class SetupOption(IncomingModel):
+    id: str
+    label: str
 
 
-class SetupOptionsCard(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SetupOptionsCard(IncomingModel):
     options: Annotated[list[SetupOption], Field(title="Options")]
 
 
 class SetupPluginsAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
     installed: Annotated[list[str], Field(title="Installed")]
-    label: Annotated[str | None, Field(title="Label")] = None
+    label: str | None = None
 
 
-class SetupPluginsCard(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SetupPluginsCard(IncomingModel):
     plugins: Annotated[list[str], Field(title="Plugins")]
 
 
 class SetupThemeAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    accent: Annotated[str | None, Field(title="Accent")] = None
-    mode: Annotated[str | None, Field(title="Mode")] = None
+    accent: str | None = None
+    mode: str | None = None
 
 
-class SetupThemeCard(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    picker: Annotated[str, Field(title="Picker")]
+class SetupThemeCard(IncomingModel):
+    picker: str
 
 
 class SetupTourAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    tour: Annotated[str, Field(title="Tour")]
-    label: Annotated[str | None, Field(title="Label")] = None
+    tour: str
+    label: str | None = None
 
 
-class SetupBeatRequestParams(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
+class SetupBeatRequestParams(IncomingModel):
+    session_id: str
     beat: Annotated[
         Literal["name", "theme", "layout", "connectors", "plugins", "tour", "build"],
         Field(title="SetupBeat"),
     ]
-    question: Annotated[str | None, Field(title="Question")] = None
-    tool_call_id: Annotated[str | None, Field(title="Tool Call Id")] = None
+    question: str | None = None
+    tool_call_id: str | None = None
     card: Annotated[
         SetupNameCard
         | SetupThemeCard
@@ -125,5 +119,5 @@ class SetupBeatResult(BaseModel):
         | None,
         Field(title="Answer"),
     ] = None
-    said: Annotated[str | None, Field(title="Said")] = None
-    wrote_instead: Annotated[bool, Field(title="Wrote Instead")] = False
+    said: str | None = None
+    wrote_instead: bool = False

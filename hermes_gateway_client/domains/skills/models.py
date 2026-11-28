@@ -4,41 +4,37 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class SkillBrowseItem(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")] = ""
-    description: Annotated[str, Field(title="Description")] = ""
-    source: Annotated[str, Field(title="Source")] = ""
-    trust: Annotated[str | None, Field(title="Trust")] = None
-    identifier: Annotated[str | None, Field(title="Identifier")] = None
+class SkillBrowseItem(IncomingModel):
+    name: str = ""
+    description: str = ""
+    source: str = ""
+    trust: str | None = None
+    identifier: str | None = None
 
 
-class SkillCommandRef(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    description: Annotated[str, Field(title="Description")] = ""
+class SkillCommandRef(IncomingModel):
+    name: str
+    description: str = ""
 
 
-class SkillHubHit(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    description: Annotated[str, Field(title="Description")]
+class SkillHubHit(IncomingModel):
+    name: str
+    description: str
 
 
-class SkillInspectInfo(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str | None, Field(title="Name")] = None
-    description: Annotated[str | None, Field(title="Description")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
-    identifier: Annotated[str | None, Field(title="Identifier")] = None
+class SkillInspectInfo(IncomingModel):
+    name: str | None = None
+    description: str | None = None
+    source: str | None = None
+    identifier: str | None = None
     tags: Annotated[list[str] | None, Field(title="Tags")] = None
-    skill_md_preview: Annotated[str | None, Field(title="Skill Md Preview")] = None
+    skill_md_preview: str | None = None
 
 
 class SkillsAction(
@@ -51,48 +47,43 @@ class SkillsAction(
 
 
 class SkillsManageParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
     action: Annotated[
         Literal["list", "search", "install", "browse", "inspect"],
         Field(title="SkillsAction"),
     ] = "list"
-    query: Annotated[str | None, Field(title="Query")] = None
-    page: Annotated[int | None, Field(title="Page")] = None
-    page_size: Annotated[int | None, Field(title="Page Size")] = None
+    query: str | None = None
+    page: int | None = None
+    page_size: int | None = None
 
 
-class SkillsManageResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SkillsManageResult(IncomingModel):
     skills: Annotated[dict[str, list[str]] | None, Field(title="Skills")] = None
     results: Annotated[list[SkillHubHit] | None, Field(title="Results")] = None
-    installed: Annotated[bool | None, Field(title="Installed")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
+    installed: bool | None = None
+    name: str | None = None
     items: Annotated[list[SkillBrowseItem] | None, Field(title="Items")] = None
-    page: Annotated[int | None, Field(title="Page")] = None
-    total_pages: Annotated[int | None, Field(title="Total Pages")] = None
-    total: Annotated[int | None, Field(title="Total")] = None
+    page: int | None = None
+    total_pages: int | None = None
+    total: int | None = None
     info: SkillInspectInfo | None = None
 
 
-class SkillsReloadDiff(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SkillsReloadDiff(IncomingModel):
     added: Annotated[list[SkillCommandRef] | MISSING, Field(title="Added")] = MISSING
     removed: Annotated[list[SkillCommandRef] | MISSING, Field(title="Removed")] = (
         MISSING
     )
     unchanged: Annotated[list[str] | MISSING, Field(title="Unchanged")] = MISSING
-    total: Annotated[int, Field(title="Total")] = 0
-    commands: Annotated[int, Field(title="Commands")] = 0
+    total: int = 0
+    commands: int = 0
 
 
 class SkillsReloadParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str | None = None
+    profile: str | None = None
 
 
-class SkillsReloadResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    output: Annotated[str, Field(title="Output")]
+class SkillsReloadResult(IncomingModel):
+    output: str
     result: SkillsReloadDiff

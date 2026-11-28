@@ -8,7 +8,8 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import (
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import (
     CanonicalClientIdentity,
     CanonicalSessionRef,
     CanonicalVoiceStopped,
@@ -22,7 +23,6 @@ from hermes_gateway_client.domains.shared.models import (
     UndoRollbackHint,
     Usage,
 )
-from hermes_gateway_client.rpc import RequestParams
 
 
 class WaitBarrierType(StrEnum):
@@ -31,202 +31,178 @@ class WaitBarrierType(StrEnum):
     UNTIL = "until"
 
 
-class AutoContinue(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    attempt: Annotated[int, Field(title="Attempt")]
-    interrupted_at: Annotated[float, Field(title="Interrupted At")]
+class AutoContinue(IncomingModel):
+    attempt: int
+    interrupted_at: float
 
 
-class CanonicalClientLabel(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    version: Annotated[str | None, Field(title="Version")] = None
-    kind: Annotated[str | None, Field(title="Kind")] = None
+class CanonicalClientLabel(IncomingModel):
+    name: str
+    version: str | None = None
+    kind: str | None = None
 
 
 class CanonicalControlParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
-    execution_generation: Annotated[int, Field(title="Execution Generation")]
+    profile: str | None = None
+    session_id: str
+    execution_generation: int
 
 
-class CanonicalCorrectionAck(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    status: Annotated[
-        Literal["queued", "redirected", "rejected"], Field(title="Status")
-    ]
-    text: Annotated[str, Field(title="Text")]
-    execution_generation: Annotated[int, Field(title="Execution Generation")]
-    authority_epoch: Annotated[int, Field(title="Authority Epoch")]
-    delivered: Annotated[Literal[False] | None, Field(title="Delivered")] = None
+class CanonicalCorrectionAck(IncomingModel):
+    status: Literal["queued", "redirected", "rejected"]
+    text: str
+    execution_generation: int
+    authority_epoch: int
+    delivered: Literal[False] | None = None
 
 
 class CanonicalCorrectionParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
-    execution_generation: Annotated[int, Field(title="Execution Generation")]
-    text: Annotated[str, Field(title="Text")]
+    profile: str | None = None
+    session_id: str
+    execution_generation: int
+    text: str
 
 
 class CanonicalCreateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    request_id: Annotated[str | None, Field(title="Request Id")] = None
-    source: Annotated[
-        Literal["cli", "tui", "gui", "acp", "tool", "oneshot"], Field(title="Source")
-    ] = "cli"
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    row_cwd: Annotated[str | None, Field(title="Row Cwd")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    base_url: Annotated[str | None, Field(title="Base Url")] = None
-    api_key: Annotated[str | None, Field(title="Api Key")] = None
+    profile: str | None = None
+    request_id: str | None = None
+    source: Literal["cli", "tui", "gui", "acp", "tool", "oneshot"] = "cli"
+    cwd: str | None = None
+    row_cwd: str | None = None
+    model: str | None = None
+    provider: str | None = None
+    base_url: str | None = None
+    api_key: str | None = None
     toolsets: Annotated[list[str] | None, Field(title="Toolsets")] = None
-    reasoning: Annotated[str | None, Field(title="Reasoning")] = None
-    max_turns: Annotated[int | str | None, Field(title="Max Turns")] = None
-    ignore_rules: Annotated[bool, Field(title="Ignore Rules")] = False
-    yolo: Annotated[bool, Field(title="Yolo")] = False
-    safe_mode: Annotated[bool, Field(title="Safe Mode")] = False
-    ignore_user_config: Annotated[bool, Field(title="Ignore User Config")] = False
+    reasoning: str | None = None
+    max_turns: int | str | None = None
+    ignore_rules: bool = False
+    yolo: bool = False
+    safe_mode: bool = False
+    ignore_user_config: bool = False
     skills: Annotated[list[str] | None, Field(title="Skills")] = None
-    checkpoints: Annotated[bool, Field(title="Checkpoints")] = False
-    accept_hooks: Annotated[bool, Field(title="Accept Hooks")] = False
-    pass_session_id: Annotated[bool, Field(title="Pass Session Id")] = False
+    checkpoints: bool = False
+    accept_hooks: bool = False
+    pass_session_id: bool = False
     editor: Annotated[dict[str, Any] | None, Field(title="Editor")] = None
-    title: Annotated[str | None, Field(title="Title")] = None
-    hidden: Annotated[bool, Field(title="Hidden")] = False
-    follow_profile_config: Annotated[
-        bool | None, Field(title="Follow Profile Config")
-    ] = None
-    service_tier: Annotated[str | None, Field(title="Service Tier")] = None
-    cwd_explicit: Annotated[bool | None, Field(title="Cwd Explicit")] = None
-    run_budget: Annotated[float | None, Field(title="Run Budget")] = None
-    verbose: Annotated[bool, Field(title="Verbose")] = False
+    title: str | None = None
+    hidden: bool = False
+    follow_profile_config: bool | None = None
+    service_tier: str | None = None
+    cwd_explicit: bool | None = None
+    run_budget: float | None = None
+    verbose: bool = False
     client_env: Annotated[dict[str, str] | None, Field(title="Client Env")] = None
     client: CanonicalClientIdentity | None = None
 
 
 class CanonicalEventsParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
-    last_sequence: Annotated[int, Field(title="Last Sequence")] = 0
-    last_seen: Annotated[int, Field(title="Last Seen")] = 0
-    replay_epoch: Annotated[str | None, Field(title="Replay Epoch")] = None
+    profile: str | None = None
+    session_id: str
+    last_sequence: int = 0
+    last_seen: int = 0
+    replay_epoch: str | None = None
 
 
 class CanonicalListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    scope: Annotated[Literal["live", "stored"], Field(title="Scope")] = "live"
-    limit: Annotated[int, Field(title="Limit")] = 200
-    title: Annotated[str | None, Field(title="Title")] = None
-    include_hidden: Annotated[bool, Field(title="Include Hidden")] = False
-    workspace: Annotated[str | None, Field(title="Workspace")] = None
-    picker: Annotated[bool, Field(title="Picker")] = False
-    query: Annotated[str | None, Field(title="Query")] = None
-    cursor: Annotated[str | None, Field(title="Cursor")] = None
+    profile: str | None = None
+    scope: Literal["live", "stored"] = "live"
+    limit: int = 200
+    title: str | None = None
+    include_hidden: bool = False
+    workspace: str | None = None
+    picker: bool = False
+    query: str | None = None
+    cursor: str | None = None
 
 
-class CanonicalPendingPrompt(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    kind: Annotated[Literal["approval", "clarify"], Field(title="Kind")]
-    prompt_id: Annotated[str, Field(title="Prompt Id")]
-    execution_generation: Annotated[int, Field(title="Execution Generation")]
+class CanonicalPendingPrompt(IncomingModel):
+    kind: Literal["approval", "clarify"]
+    prompt_id: str
+    execution_generation: int
     choices: Annotated[list[str], Field(title="Choices")]
-    command: Annotated[str | None, Field(title="Command")] = None
-    description: Annotated[str | None, Field(title="Description")] = None
+    command: str | None = None
+    description: str | None = None
     edit: Annotated[dict[str, Any] | None, Field(title="Edit")] = None
-    question: Annotated[str | None, Field(title="Question")] = None
-    multi_select: Annotated[bool | None, Field(title="Multi Select")] = None
-    timeout_s: Annotated[int | None, Field(title="Timeout S")] = None
+    question: str | None = None
+    multi_select: bool | None = None
+    timeout_s: int | None = None
 
 
-class CanonicalReplayEvent(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    type: Annotated[str, Field(title="Type")]
-    session_id: Annotated[str, Field(title="Session Id")]
-    payload: Annotated[dict[str, Any], Field(title="Payload")]
-    replay_epoch: Annotated[str, Field(title="Replay Epoch")]
-    seq: Annotated[int, Field(title="Seq")]
-    authority_epoch: Annotated[int | None, Field(title="Authority Epoch")] = None
-    execution_generation: Annotated[int | None, Field(title="Execution Generation")] = (
-        None
-    )
-    admission_id: Annotated[str | None, Field(title="Admission Id")] = None
+class CanonicalReplayEvent(IncomingModel):
+    type: str
+    session_id: str
+    payload: dict[str, Any]
+    replay_epoch: str
+    seq: int
+    authority_epoch: int | None = None
+    execution_generation: int | None = None
+    admission_id: str | None = None
 
 
 class CanonicalResumeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")] = ""
-    title: Annotated[str | None, Field(title="Title")] = None
-    latest: Annotated[Literal["cli", "tui"] | None, Field(title="Latest")] = None
-    workspace: Annotated[str | None, Field(title="Workspace")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
+    profile: str | None = None
+    session_id: str = ""
+    title: str | None = None
+    latest: Literal["cli", "tui"] | None = None
+    workspace: str | None = None
+    source: str | None = None
     editor: Annotated[dict[str, Any] | None, Field(title="Editor")] = None
-    api_key: Annotated[str | None, Field(title="Api Key")] = None
-    defer_history: Annotated[bool, Field(title="Defer History")] = False
-    omit_messages: Annotated[bool, Field(title="Omit Messages")] = False
-    cols: Annotated[int | None, Field(title="Cols")] = None
-    display_projection: Annotated[bool, Field(title="Display Projection")] = False
+    api_key: str | None = None
+    defer_history: bool = False
+    omit_messages: bool = False
+    cols: int | None = None
+    display_projection: bool = False
 
 
 class CanonicalSessionInfoParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
+    session_id: str
 
 
-class CanonicalSessionListRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    id: Annotated[str, Field(title="Id")]
-    title: Annotated[str, Field(title="Title")]
-    source: Annotated[str | None, Field(title="Source")]
-    started_at: Annotated[float | None, Field(title="Started At")]
-    message_count: Annotated[int, Field(title="Message Count")]
-    running: Annotated[bool, Field(title="Running")]
-    model: Annotated[str | None, Field(title="Model")] = None
-    resolved_id: Annotated[str | None, Field(title="Resolved Id")] = None
-    root_title: Annotated[str | None, Field(title="Root Title")] = None
-    preview: Annotated[str | None, Field(title="Preview")] = None
-    last_reply: Annotated[str | None, Field(title="Last Reply")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    git_branch: Annotated[str | None, Field(title="Git Branch")] = None
-    workspace: Annotated[str | None, Field(title="Workspace")] = None
-    last_active_at: Annotated[float | None, Field(title="Last Active At")] = None
-    pinned: Annotated[bool | None, Field(title="Pinned")] = None
+class CanonicalSessionListRow(IncomingModel):
+    session_id: str
+    id: str
+    title: str
+    source: str | None
+    started_at: float | None
+    message_count: int
+    running: bool
+    model: str | None = None
+    resolved_id: str | None = None
+    root_title: str | None = None
+    preview: str | None = None
+    last_reply: str | None = None
+    cwd: str | None = None
+    git_branch: str | None = None
+    workspace: str | None = None
+    last_active_at: float | None = None
+    pinned: bool | None = None
 
 
-class CompressionSummary(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    noop: Annotated[bool, Field(title="Noop")] = False
-    aborted: Annotated[bool, Field(title="Aborted")] = False
-    refused_would_grow: Annotated[bool | None, Field(title="Refused Would Grow")] = None
-    fallback_used: Annotated[bool | None, Field(title="Fallback Used")] = None
-    headline: Annotated[str, Field(title="Headline")] = ""
-    token_line: Annotated[str, Field(title="Token Line")] = ""
-    note: Annotated[str | None, Field(title="Note")] = None
+class CompressionSummary(IncomingModel):
+    noop: bool = False
+    aborted: bool = False
+    refused_would_grow: bool | None = None
+    fallback_used: bool | None = None
+    headline: str = ""
+    token_line: str = ""
+    note: str | None = None
 
 
-class ContextCategory(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    color: Annotated[str, Field(title="Color")]
-    id: Annotated[str, Field(title="Id")]
-    label: Annotated[str, Field(title="Label")]
-    tokens: Annotated[int, Field(title="Tokens")]
+class ContextCategory(IncomingModel):
+    color: str
+    id: str
+    label: str
+    tokens: int
 
 
-class ContextFileSource(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    label: Annotated[str, Field(title="Label")]
-    path: Annotated[str, Field(title="Path")]
-    chars: Annotated[int, Field(title="Chars")]
-    est_tokens: Annotated[int, Field(title="Est Tokens")]
-    loaded: Annotated[bool, Field(title="Loaded")]
-    status: Annotated[str, Field(title="Status")]
+class ContextFileSource(IncomingModel):
+    label: str
+    path: str
+    chars: int
+    est_tokens: int
+    loaded: bool
+    status: str
 
 
 class CorrectionStatus(RootModel[Literal["queued", "redirected", "rejected"]]):
@@ -235,62 +211,56 @@ class CorrectionStatus(RootModel[Literal["queued", "redirected", "rejected"]]):
     ]
 
 
-class ForeignSessionRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
+class ForeignSessionRow(IncomingModel):
+    id: str
     source: Annotated[Literal["claude", "codex"], Field(title="ForeignSource")]
-    label: Annotated[str, Field(title="Label")]
-    title: Annotated[str, Field(title="Title")] = ""
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    mtime: Annotated[float, Field(title="Mtime")]
-    turn_count: Annotated[int, Field(title="Turn Count")] = 0
-    excerpt: Annotated[str, Field(title="Excerpt")] = ""
+    label: str
+    title: str = ""
+    cwd: str | None = None
+    mtime: float
+    turn_count: int = 0
+    excerpt: str = ""
 
 
 class ForeignSource(RootModel[Literal["claude", "codex"]]):
     root: Annotated[Literal["claude", "codex"], Field(title="ForeignSource")]
 
 
-class ForeignTurn(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    role: Annotated[str, Field(title="Role")]
-    content: Annotated[str, Field(title="Content")]
+class ForeignTurn(IncomingModel):
+    role: str
+    content: str
 
 
-class GoalContractSnapshot(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    outcome: Annotated[str, Field(title="Outcome")] = ""
-    verification: Annotated[str, Field(title="Verification")] = ""
-    constraints: Annotated[str, Field(title="Constraints")] = ""
-    boundaries: Annotated[str, Field(title="Boundaries")] = ""
-    stop_when: Annotated[str, Field(title="Stop When")] = ""
+class GoalContractSnapshot(IncomingModel):
+    outcome: str = ""
+    verification: str = ""
+    constraints: str = ""
+    boundaries: str = ""
+    stop_when: str = ""
 
 
-class GoalGateSnapshot(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    command: Annotated[str, Field(title="Command")]
-    timeout_seconds: Annotated[int, Field(title="Timeout Seconds")]
-    max_retries: Annotated[int, Field(title="Max Retries")]
-    attempts: Annotated[int, Field(title="Attempts")]
-    last_exit_code: Annotated[int | None, Field(title="Last Exit Code")] = None
+class GoalGateSnapshot(IncomingModel):
+    command: str
+    timeout_seconds: int
+    max_retries: int
+    attempts: int
+    last_exit_code: int | None = None
 
 
-class HeartbeatSnapshot(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    prompt: Annotated[str, Field(title="Prompt")]
-    status: Annotated[str, Field(title="Status")]
-    interval_seconds: Annotated[int, Field(title="Interval Seconds")]
-    created_at: Annotated[float, Field(title="Created At")]
-    last_fired_at: Annotated[float, Field(title="Last Fired At")]
-    fire_count: Annotated[int, Field(title="Fire Count")]
+class HeartbeatSnapshot(IncomingModel):
+    prompt: str
+    status: str
+    interval_seconds: int
+    created_at: float
+    last_fired_at: float
+    fire_count: int
 
 
-class InflightTurn(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    assistant: Annotated[str, Field(title="Assistant")] = ""
-    streaming: Annotated[bool, Field(title="Streaming")] = False
-    user: Annotated[str, Field(title="User")] = ""
-    display_kind: Annotated[str | None, Field(title="Display Kind")] = None
+class InflightTurn(IncomingModel):
+    assistant: str = ""
+    streaming: bool = False
+    user: str = ""
+    display_kind: str | None = None
     display_metadata: Annotated[
         dict[str, Any] | None, Field(title="Display Metadata")
     ] = None
@@ -298,9 +268,9 @@ class InflightTurn(BaseModel):
     correction_offsets: Annotated[
         list[int] | None, Field(title="Correction Offsets")
     ] = None
-    error: Annotated[str | None, Field(title="Error")] = None
-    status: Annotated[str | None, Field(title="Status")] = None
-    recoverable: Annotated[bool | None, Field(title="Recoverable")] = None
+    error: str | None = None
+    status: str | None = None
+    recoverable: bool | None = None
     error_surface: Annotated[dict[str, Any] | None, Field(title="Error Surface")] = None
 
 
@@ -321,78 +291,66 @@ class LiveSessionStatus(
     ]
 
 
-class LoopSnapshot(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    prompt: Annotated[str, Field(title="Prompt")]
-    status: Annotated[str, Field(title="Status")]
-    mode: Annotated[str, Field(title="Mode")]
-    interval_seconds: Annotated[float, Field(title="Interval Seconds")]
-    current_delay: Annotated[float, Field(title="Current Delay")]
-    times: Annotated[int, Field(title="Times")]
-    until: Annotated[str, Field(title="Until")]
-    max_ticks: Annotated[int, Field(title="Max Ticks")]
-    ticks_fired: Annotated[int, Field(title="Ticks Fired")]
-    created_at: Annotated[float, Field(title="Created At")]
-    last_fired_at: Annotated[float, Field(title="Last Fired At")]
-    next_due_at: Annotated[float, Field(title="Next Due At")]
-    awaiting_response: Annotated[bool, Field(title="Awaiting Response")]
-    deferred_by_goal: Annotated[bool, Field(title="Deferred By Goal")]
-    paused_reason: Annotated[str | None, Field(title="Paused Reason")] = None
-    last_stop_reason: Annotated[str | None, Field(title="Last Stop Reason")] = None
+class LoopSnapshot(IncomingModel):
+    prompt: str
+    status: str
+    mode: str
+    interval_seconds: float
+    current_delay: float
+    times: int
+    until: str
+    max_ticks: int
+    ticks_fired: int
+    created_at: float
+    last_fired_at: float
+    next_due_at: float
+    awaiting_response: bool
+    deferred_by_goal: bool
+    paused_reason: str | None = None
+    last_stop_reason: str | None = None
 
 
-class NousUsageBar(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    kind: Annotated[Literal["plan", "topup"], Field(title="Kind")]
-    remaining_usd: Annotated[float, Field(title="Remaining Usd")]
-    total_usd: Annotated[float, Field(title="Total Usd")]
-    spent_usd: Annotated[float, Field(title="Spent Usd")] = 0.0
+class NousUsageBar(IncomingModel):
+    kind: Literal["plan", "topup"]
+    remaining_usd: float
+    total_usd: float
+    spent_usd: float = 0.0
 
 
-class NousUsageDollars(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    available: Annotated[bool, Field(title="Available")]
-    status: Annotated[str, Field(title="Status")] = "free"
-    plan_name: Annotated[str | None, Field(title="Plan Name")] = None
-    renews_at: Annotated[str | None, Field(title="Renews At")] = None
-    renews_display: Annotated[str | None, Field(title="Renews Display")] = None
-    subscription_remaining_usd: Annotated[
-        float | None, Field(title="Subscription Remaining Usd")
-    ] = None
-    topup_remaining_usd: Annotated[float | None, Field(title="Topup Remaining Usd")] = (
-        None
-    )
-    total_spendable_usd: Annotated[float | None, Field(title="Total Spendable Usd")] = (
-        None
-    )
+class NousUsageDollars(IncomingModel):
+    available: bool
+    status: str = "free"
+    plan_name: str | None = None
+    renews_at: str | None = None
+    renews_display: str | None = None
+    subscription_remaining_usd: float | None = None
+    topup_remaining_usd: float | None = None
+    total_spendable_usd: float | None = None
     plan_bar: NousUsageBar | None = None
     topup_bar: NousUsageBar | None = None
 
 
-class OpenRequestEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    method: Annotated[str, Field(title="Method")]
-    params: Annotated[dict[str, Any], Field(title="Params")]
+class OpenRequestEntry(IncomingModel):
+    id: str
+    method: str
+    params: dict[str, Any]
 
 
-class PromptCacheWindow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    guaranteed_until: Annotated[float | None, Field(title="Guaranteed Until")]
-    estimated_until: Annotated[float | None, Field(title="Estimated Until")]
-    tier: Annotated[str | None, Field(title="Tier")]
-    confidence: Annotated[str, Field(title="Confidence")]
-    reason: Annotated[str, Field(title="Reason")]
-    refreshed_at: Annotated[float | None, Field(title="Refreshed At")] = None
-    coverage: Annotated[dict[str, float], Field(title="Coverage")] = {}
-    warming_off: Annotated[bool, Field(title="Warming Off")] = False
-    tier_pending: Annotated[bool, Field(title="Tier Pending")] = False
-    learned: Annotated[str | None, Field(title="Learned")] = None
+class PromptCacheWindow(IncomingModel):
+    guaranteed_until: float | None
+    estimated_until: float | None
+    tier: str | None
+    confidence: str
+    reason: str
+    refreshed_at: float | None = None
+    coverage: dict[str, float] = {}
+    warming_off: bool = False
+    tier_pending: bool = False
+    learned: str | None = None
 
 
-class QueuedPrompt(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    user: Annotated[str, Field(title="User")]
+class QueuedPrompt(IncomingModel):
+    user: str
 
 
 class ResumePhaseStatus(RootModel[Literal["loading", "complete", "failed"]]):
@@ -403,154 +361,136 @@ class ResumePhaseStatus(RootModel[Literal["loading", "complete", "failed"]]):
 
 class SeedMessage(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    role: Annotated[str, Field(title="Role")]
-    content: Annotated[str | None, Field(title="Content")] = None
-    text: Annotated[str | None, Field(title="Text")] = None
-    display_kind: Annotated[str | None, Field(title="Display Kind")] = None
+    role: str
+    content: str | None = None
+    text: str | None = None
+    display_kind: str | None = None
 
 
-class SessionAccountUsage(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionAccountUsage(IncomingModel):
     lines: Annotated[list[str], Field(title="Lines")]
     nous_lines: Annotated[list[str], Field(title="Nous Lines")] = []
-    nous_route: Annotated[bool, Field(title="Nous Route")]
+    nous_route: bool
     nous_usage: NousUsageDollars | None = None
 
 
 class SessionAccountUsageParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
+    session_id: str
 
 
 class SessionActivateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    cols: Annotated[int | None, Field(title="Cols")] = None
-    omit_messages: Annotated[bool, Field(title="Omit Messages")] = False
+    session_id: str
+    profile: str | None = None
+    cols: int | None = None
+    omit_messages: bool = False
 
 
-class SessionActiveItem(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    current: Annotated[bool, Field(title="Current")]
-    id: Annotated[str, Field(title="Id")]
-    last_active: Annotated[float, Field(title="Last Active")]
-    message_count: Annotated[int, Field(title="Message Count")]
-    model: Annotated[str, Field(title="Model")]
-    preview: Annotated[str, Field(title="Preview")]
-    session_key: Annotated[str, Field(title="Session Key")]
-    source: Annotated[str | None, Field(title="Source")] = None
-    started_at: Annotated[float, Field(title="Started At")]
+class SessionActiveItem(IncomingModel):
+    current: bool
+    id: str
+    last_active: float
+    message_count: int
+    model: str
+    preview: str
+    session_key: str
+    source: str | None = None
+    started_at: float
     status: Annotated[
         Literal["idle", "starting", "waiting", "working", "streaming", "resuming"],
         Field(title="LiveSessionStatus"),
     ]
-    title: Annotated[str, Field(title="Title")]
+    title: str
 
 
 class SessionActiveListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    current_session_id: Annotated[str | None, Field(title="Current Session Id")] = None
+    profile: str | None = None
+    current_session_id: str | None = None
 
 
-class SessionActiveListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionActiveListResult(IncomingModel):
     sessions: Annotated[list[SessionActiveItem], Field(title="Sessions")]
 
 
 class SessionArchiveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    session_key: Annotated[str | None, Field(title="Session Key")] = None
-    archived: Annotated[bool, Field(title="Archived")] = True
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str | None = None
+    session_key: str | None = None
+    archived: bool = True
+    profile: str | None = None
 
 
-class SessionArchiveResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    archived: Annotated[bool, Field(title="Archived")]
-    session_key: Annotated[str, Field(title="Session Key")]
+class SessionArchiveResult(IncomingModel):
+    archived: bool
+    session_key: str
 
 
 class SessionAutomationParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    kind: Annotated[Literal["goal", "loop", "heartbeat"], Field(title="Kind")]
-    call: Annotated[str, Field(title="Call")]
+    session_id: str
+    kind: Literal["goal", "loop", "heartbeat"]
+    call: str
     args: Annotated[list[Any] | None, Field(title="Args")] = None
     kwargs: Annotated[dict[str, Any] | None, Field(title="Kwargs")] = None
 
 
-class SessionAutomationResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    state: Annotated[str | None, Field(title="State")]
-    value: Annotated[Any, Field(title="Value")] = None
+class SessionAutomationResult(IncomingModel):
+    state: str | None
+    value: Any = None
     error: Annotated[dict[str, str] | None, Field(title="Error")] = None
 
 
 class SessionBranchParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    count: Annotated[int | None, Field(title="Count")] = None
-    idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
+    session_id: str
+    profile: str | None = None
+    name: str | None = None
+    count: int | None = None
+    idempotency_key: str | None = None
 
 
 class SessionBranchStoredParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    parent_session_id: Annotated[str, Field(min_length=1, title="Parent Session Id")]
-    cols: Annotated[int | None, Field(title="Cols")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
+    profile: str | None = None
+    parent_session_id: Annotated[str, Field(min_length=1)]
+    cols: int | None = None
+    source: str | None = None
+    cwd: str | None = None
+    idempotency_key: str | None = None
 
 
 class SessionBranchWholeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
+    session_id: str
+    profile: str | None = None
+    name: str | None = None
+    idempotency_key: str | None = None
 
 
 class SessionCloseParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class SessionCloseResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    closed: Annotated[bool, Field(title="Closed")]
+class SessionCloseResult(IncomingModel):
+    closed: bool
     messages: Annotated[list[str] | MISSING, Field(title="Messages")] = MISSING
 
 
 class SessionCompressParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    focus_topic: Annotated[str | None, Field(title="Focus Topic")] = None
+    session_id: str
+    profile: str | None = None
+    focus_topic: str | None = None
 
 
 class SessionContextBreakdownParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class SessionContextBreakdownResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionContextBreakdownResult(IncomingModel):
     categories: Annotated[list[ContextCategory], Field(title="Categories")]
-    context_max: Annotated[int, Field(title="Context Max")]
-    context_percent: Annotated[int, Field(title="Context Percent")]
-    context_used: Annotated[int, Field(title="Context Used")]
-    estimated_total: Annotated[int, Field(title="Estimated Total")]
-    context_estimated: Annotated[bool, Field(title="Context Estimated")]
-    context_source: Annotated[str, Field(title="Context Source")]
-    model: Annotated[str, Field(title="Model")]
+    context_max: int
+    context_percent: int
+    context_used: int
+    estimated_total: int
+    context_estimated: bool
+    context_source: str
+    model: str
     context_files: Annotated[
         list[ContextFileSource], Field(title="Context Files", validate_default=True)
     ] = []
@@ -559,517 +499,448 @@ class SessionContextBreakdownResult(BaseModel):
 
 class SessionControlArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    text: Annotated[str | None, Field(title="Text")] = None
-    index: Annotated[int | None, Field(title="Index")] = None
+    text: str | None = None
+    index: int | None = None
 
 
-class SessionControlDispatch(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    type: Annotated[str | None, Field(title="Type")]
-    output: Annotated[str | None, Field(title="Output")]
-    notice: Annotated[str | None, Field(title="Notice")]
-    message: Annotated[str | None, Field(title="Message")]
-    display: Annotated[str | None, Field(title="Display")]
+class SessionControlDispatch(IncomingModel):
+    type: str | None
+    output: str | None
+    notice: str | None
+    message: str | None
+    display: str | None
 
 
 class SessionControlParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
-    action: Annotated[str, Field(title="Action")]
+    profile: str | None = None
+    session_id: str
+    action: str
     args: SessionControlArgs | None = None
 
 
 class SessionControlReadParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
+    profile: str | None = None
+    session_id: str
 
 
 class SessionCorrectionParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    text: Annotated[str, Field(title="Text")]
+    session_id: str
+    profile: str | None = None
+    text: str
 
 
-class SessionCorrectionResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionCorrectionResult(IncomingModel):
     status: Annotated[
         Literal["queued", "redirected", "rejected"], Field(title="CorrectionStatus")
     ]
-    text: Annotated[str, Field(title="Text")]
+    text: str
 
 
 class SessionCreateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    cols: Annotated[int | None, Field(title="Cols")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    cwd_explicit: Annotated[bool | None, Field(title="Cwd Explicit")] = None
+    profile: str | None = None
+    cols: int | None = None
+    source: str | None = None
+    cwd: str | None = None
+    cwd_explicit: bool | None = None
     messages: Annotated[list[SeedMessage] | None, Field(title="Messages")] = None
-    parent_session_id: Annotated[str | None, Field(title="Parent Session Id")] = None
-    title: Annotated[str | None, Field(title="Title")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    reasoning_effort: Annotated[str | None, Field(title="Reasoning Effort")] = None
-    fast: Annotated[bool | None, Field(title="Fast")] = None
-    service_tier: Annotated[str | None, Field(title="Service Tier")] = None
-    close_on_disconnect: Annotated[bool, Field(title="Close On Disconnect")] = False
-    hidden: Annotated[bool, Field(title="Hidden")] = False
-    room_plumbing: Annotated[bool, Field(title="Room Plumbing")] = False
-    follow_profile_config: Annotated[bool, Field(title="Follow Profile Config")] = False
-    idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
+    parent_session_id: str | None = None
+    title: str | None = None
+    model: str | None = None
+    provider: str | None = None
+    reasoning_effort: str | None = None
+    fast: bool | None = None
+    service_tier: str | None = None
+    close_on_disconnect: bool = False
+    hidden: bool = False
+    room_plumbing: bool = False
+    follow_profile_config: bool = False
+    idempotency_key: str | None = None
 
 
 class SessionCwdSetParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    cwd: Annotated[str, Field(title="Cwd")]
+    session_id: str
+    profile: str | None = None
+    cwd: str
 
 
 class SessionDeleteParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class SessionDeleteResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    deleted: Annotated[str, Field(title="Deleted")]
+class SessionDeleteResult(IncomingModel):
+    deleted: str
 
 
 class SessionDetachParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    subscription_id: Annotated[str, Field(title="Subscription Id")]
-    end_reason: Annotated[str | None, Field(title="End Reason")] = None
+    session_id: str
+    subscription_id: str
+    end_reason: str | None = None
 
 
-class SessionDetachResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    subscription_id: Annotated[str, Field(title="Subscription Id")]
-    detached: Annotated[bool, Field(title="Detached")]
+class SessionDetachResult(IncomingModel):
+    session_id: str
+    subscription_id: str
+    detached: bool
 
 
 class SessionEventsSinceParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    last_seen: Annotated[int | None, Field(title="Last Seen")] = None
-    replay_epoch: Annotated[str | None, Field(title="Replay Epoch")] = None
+    session_id: str
+    profile: str | None = None
+    last_seen: int | None = None
+    replay_epoch: str | None = None
 
 
-class SessionEventsSinceResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionEventsSinceResult(IncomingModel):
     events: Annotated[list[dict[str, Any]], Field(title="Events")]
-    latest_seq: Annotated[int, Field(title="Latest Seq")]
-    truncated: Annotated[bool, Field(title="Truncated")]
-    count: Annotated[int, Field(title="Count")]
-    epoch: Annotated[str, Field(title="Epoch")]
+    latest_seq: int
+    truncated: bool
+    count: int
+    epoch: str
     open_requests: Annotated[list[OpenRequestEntry], Field(title="Open Requests")]
 
 
 class SessionEventsStatsParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
 
 
-class SessionEventsStatsResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    sessions: Annotated[int, Field(title="Sessions")]
-    events: Annotated[int, Field(title="Events")]
-    bytes: Annotated[int, Field(title="Bytes")]
-    max_per_session: Annotated[int, Field(title="Max Per Session")]
-    max_bytes_per_session: Annotated[int, Field(title="Max Bytes Per Session")]
-    max_bytes_process: Annotated[int, Field(title="Max Bytes Process")]
+class SessionEventsStatsResult(IncomingModel):
+    sessions: int
+    events: int
+    bytes: int
+    max_per_session: int
+    max_bytes_per_session: int
+    max_bytes_process: int
 
 
 class SessionExportParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    format: Annotated[str, Field(title="Format")] = "json"
-    redact: Annotated[bool, Field(title="Redact")] = False
+    session_id: str
+    profile: str | None = None
+    format: str = "json"
+    redact: bool = False
 
 
-class SessionExportResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    format: Annotated[str, Field(title="Format")]
-    filename: Annotated[str, Field(title="Filename")]
-    content: Annotated[str, Field(title="Content")]
+class SessionExportResult(IncomingModel):
+    format: str
+    filename: str
+    content: str
 
 
 class SessionForeignIdParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    id: Annotated[str | None, Field(title="Id")] = None
+    profile: str | None = None
+    id: str | None = None
 
 
-class SessionForeignImportResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    already_imported: Annotated[bool, Field(title="Already Imported")] = False
+class SessionForeignImportResult(IncomingModel):
+    session_id: str
+    already_imported: bool = False
 
 
 class SessionForeignListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
     source: Literal["claude", "codex"] | None = None
-    offset: Annotated[int | None, Field(title="Offset")] = None
-    limit: Annotated[int | None, Field(title="Limit")] = None
+    offset: int | None = None
+    limit: int | None = None
 
 
-class SessionForeignListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionForeignListResult(IncomingModel):
     sessions: Annotated[list[ForeignSessionRow] | MISSING, Field(title="Sessions")] = (
         MISSING
     )
-    next_offset: Annotated[int | None, Field(title="Next Offset")] = None
-    host: Annotated[str, Field(title="Host")]
-    unreadable: Annotated[int, Field(title="Unreadable")] = 0
+    next_offset: int | None = None
+    host: str
+    unreadable: int = 0
 
 
-class SessionForeignPreviewResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionForeignPreviewResult(IncomingModel):
     messages: Annotated[list[ForeignTurn] | MISSING, Field(title="Messages")] = MISSING
-    total: Annotated[int, Field(title="Total")] = 0
-    truncated: Annotated[bool, Field(title="Truncated")] = False
-    already_imported: Annotated[str | None, Field(title="Already Imported")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
+    total: int = 0
+    truncated: bool = False
+    already_imported: str | None = None
+    cwd: str | None = None
 
 
 class SessionHistoryParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
 class SessionInterruptParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    expected_hosted_task_id: Annotated[
-        str | None, Field(title="Expected Hosted Task Id")
-    ] = None
-    resume: Annotated[bool | None, Field(title="Resume")] = None
+    session_id: str
+    profile: str | None = None
+    expected_hosted_task_id: str | None = None
+    resume: bool | None = None
 
 
-class SessionInterruptResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionInterruptResult(IncomingModel):
     status: Annotated[
         Literal["interrupted", "not_interrupted"], Field(title="InterruptStatus")
     ]
-    interrupted: Annotated[bool | None, Field(title="Interrupted")] = None
-    turn_isolation: Annotated[bool | None, Field(title="Turn Isolation")] = None
+    interrupted: bool | None = None
+    turn_isolation: bool | None = None
 
 
 class SessionListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    title: Annotated[str | None, Field(title="Title")] = None
-    limit: Annotated[int | None, Field(title="Limit")] = None
-    include_hidden: Annotated[bool, Field(title="Include Hidden")] = False
+    profile: str | None = None
+    title: str | None = None
+    limit: int | None = None
+    include_hidden: bool = False
 
 
-class SessionListRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    resolved_id: Annotated[str | None, Field(title="Resolved Id")] = None
-    title: Annotated[str, Field(title="Title")] = ""
-    preview: Annotated[str, Field(title="Preview")] = ""
-    started_at: Annotated[float, Field(title="Started At")] = 0
-    message_count: Annotated[int, Field(title="Message Count")] = 0
-    live_message_count: Annotated[int | None, Field(title="Live Message Count")] = None
-    source: Annotated[str, Field(title="Source")] = ""
+class SessionListRow(IncomingModel):
+    id: str
+    resolved_id: str | None = None
+    title: str = ""
+    preview: str = ""
+    started_at: float = 0
+    message_count: int = 0
+    live_message_count: int | None = None
+    source: str = ""
     field_lineage_root_id: Annotated[
         str | None, Field(alias="_lineage_root_id", title="Lineage Root Id")
     ] = None
 
 
 class SessionMostRecentParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
 
 
-class SessionMostRecentResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str | None, Field(title="Session Id")]
-    title: Annotated[str | None, Field(title="Title")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
+class SessionMostRecentResult(IncomingModel):
+    session_id: str | None
+    title: str | None = None
+    started_at: float | None = None
+    source: str | None = None
 
 
 class SessionMutateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    request_id: Annotated[str, Field(title="Request Id")]
-    expected_revision: Annotated[int, Field(title="Expected Revision")]
-    operation: Annotated[str, Field(title="Operation")]
-    payload: Annotated[dict[str, Any], Field(title="Payload")]
-    expected_generation: Annotated[int | None, Field(title="Expected Generation")] = (
-        None
-    )
+    session_id: str
+    request_id: str
+    expected_revision: int
+    operation: str
+    payload: dict[str, Any]
+    expected_generation: int | None = None
 
 
-class SessionMutateResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    operation: Annotated[str, Field(title="Operation")]
-    revision: Annotated[int | None, Field(title="Revision")] = None
+class SessionMutateResult(IncomingModel):
+    session_id: str
+    operation: str
+    revision: int | None = None
 
 
 class SessionPruneParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
     filters: Annotated[dict[str, Any] | None, Field(title="Filters")] = None
-    never_active_days: Annotated[float | None, Field(title="Never Active Days")] = None
+    never_active_days: float | None = None
 
 
-class SessionPruneResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    deleted: Annotated[int, Field(title="Deleted")]
-    routing_deleted: Annotated[int | None, Field(title="Routing Deleted")] = None
-    skipped: Annotated[int | None, Field(title="Skipped")] = None
+class SessionPruneResult(IncomingModel):
+    deleted: int
+    routing_deleted: int | None = None
+    skipped: int | None = None
 
 
-class SessionReclaimedPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")]
-    reason: Annotated[str, Field(title="Reason")]
+class SessionReclaimedPayload(IncomingModel):
+    session_id: str
+    stored_session_id: str
+    reason: str
 
 
 class SessionResumeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    cols: Annotated[int | None, Field(title="Cols")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
-    lazy: Annotated[bool, Field(title="Lazy")] = False
-    defer_history: Annotated[bool, Field(title="Defer History")] = False
-    omit_messages: Annotated[bool, Field(title="Omit Messages")] = False
-    eager_build: Annotated[bool, Field(title="Eager Build")] = False
-    close_on_disconnect: Annotated[bool, Field(title="Close On Disconnect")] = False
-    inline_images: Annotated[bool, Field(title="Inline Images")] = True
+    session_id: str
+    profile: str | None = None
+    cols: int | None = None
+    source: str | None = None
+    lazy: bool = False
+    defer_history: bool = False
+    omit_messages: bool = False
+    eager_build: bool = False
+    close_on_disconnect: bool = False
+    inline_images: bool = True
 
 
-class SessionResumeProgressPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    phase: Annotated[str, Field(title="Phase")]
+class SessionResumeProgressPayload(IncomingModel):
+    phase: str
     status: Annotated[
         Literal["loading", "complete", "failed"], Field(title="ResumePhaseStatus")
     ]
-    message_count: Annotated[int | None, Field(title="Message Count")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
+    message_count: int | None = None
+    message: str | None = None
 
 
 class SessionSaveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class SessionSaveResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    file: Annotated[str | None, Field(title="File")] = None
+class SessionSaveResult(IncomingModel):
+    file: str | None = None
 
 
 class SessionSetHiddenParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    hidden: Annotated[bool, Field(title="Hidden")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    hidden: bool
+    profile: str | None = None
 
 
-class SessionSetHiddenResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    hidden: Annotated[bool, Field(title="Hidden")]
-    session_key: Annotated[str, Field(title="Session Key")]
+class SessionSetHiddenResult(IncomingModel):
+    hidden: bool
+    session_key: str
 
 
-class SessionStats(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    input_tokens: Annotated[int, Field(title="Input Tokens")]
-    output_tokens: Annotated[int, Field(title="Output Tokens")]
-    cache_read_tokens: Annotated[int, Field(title="Cache Read Tokens")]
-    cache_write_tokens: Annotated[int, Field(title="Cache Write Tokens")]
-    prompt_tokens: Annotated[int, Field(title="Prompt Tokens")]
-    completion_tokens: Annotated[int, Field(title="Completion Tokens")]
-    total_tokens: Annotated[int, Field(title="Total Tokens")]
-    reasoning_tokens: Annotated[int, Field(title="Reasoning Tokens")]
-    api_calls: Annotated[int, Field(title="Api Calls")]
-    last_prompt_tokens: Annotated[int, Field(title="Last Prompt Tokens")]
-    context_tokens: Annotated[int, Field(title="Context Tokens")]
-    context_length: Annotated[int | None, Field(title="Context Length")] = None
-    config_context_length: Annotated[
-        int | None, Field(title="Config Context Length")
-    ] = None
-    context_source: Annotated[str | None, Field(title="Context Source")] = None
-    compression_count: Annotated[int, Field(title="Compression Count")]
-    avg_latency_s: Annotated[float | None, Field(title="Avg Latency S")] = None
-    tokens_per_s: Annotated[float | None, Field(title="Tokens Per S")] = None
-    last_turn_tokens: Annotated[int, Field(title="Last Turn Tokens")]
+class SessionStats(IncomingModel):
+    input_tokens: int
+    output_tokens: int
+    cache_read_tokens: int
+    cache_write_tokens: int
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
+    reasoning_tokens: int
+    api_calls: int
+    last_prompt_tokens: int
+    context_tokens: int
+    context_length: int | None = None
+    config_context_length: int | None = None
+    context_source: str | None = None
+    compression_count: int
+    avg_latency_s: float | None = None
+    tokens_per_s: float | None = None
+    last_turn_tokens: int
     rate_limit: Annotated[dict[str, Any] | None, Field(title="Rate Limit")] = None
-    active_subagents: Annotated[int, Field(title="Active Subagents")]
-    model: Annotated[str, Field(title="Model")]
-    provider: Annotated[str, Field(title="Provider")]
-    fallback_model: Annotated[str | None, Field(title="Fallback Model")] = None
+    active_subagents: int
+    model: str
+    provider: str
+    fallback_model: str | None = None
     plan_gauge: PlanGauge | None = None
 
 
 class SessionStatsParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
+    session_id: str
 
 
 class SessionStatusParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class SessionStatusResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    output: Annotated[str, Field(title="Output")]
+class SessionStatusResult(IncomingModel):
+    output: str
 
 
 class SessionTitleParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    title: Annotated[str | None, Field(title="Title")] = None
+    session_id: str
+    profile: str | None = None
+    title: str | None = None
 
 
-class SessionTitlePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    title: Annotated[str, Field(title="Title")]
+class SessionTitlePayload(IncomingModel):
+    session_id: str
+    title: str
 
 
-class SessionTitleResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    title: Annotated[str, Field(title="Title")]
-    session_key: Annotated[str | None, Field(title="Session Key")] = None
-    pending: Annotated[bool | None, Field(title="Pending")] = None
+class SessionTitleResult(IncomingModel):
+    title: str
+    session_key: str | None = None
+    pending: bool | None = None
 
 
 class SessionUndoParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
     intent: Literal["retry", "undo"] | None = None
 
 
 class SessionUsageParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class SessionUsageResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    model: Annotated[str, Field(title="Model")] = ""
-    input: Annotated[int, Field(title="Input")] = 0
-    output: Annotated[int, Field(title="Output")] = 0
-    reasoning: Annotated[int, Field(title="Reasoning")] = 0
-    prompt: Annotated[int, Field(title="Prompt")] = 0
-    completion: Annotated[int, Field(title="Completion")] = 0
-    total: Annotated[int, Field(title="Total")] = 0
-    calls: Annotated[int, Field(title="Calls")] = 0
-    compressions: Annotated[int | None, Field(title="Compressions")] = None
-    context_used: Annotated[int | None, Field(title="Context Used")] = None
-    context_max: Annotated[int | None, Field(title="Context Max")] = None
-    context_percent: Annotated[int | None, Field(title="Context Percent")] = None
-    context_source: Annotated[str | None, Field(title="Context Source")] = None
-    context_estimated: Annotated[bool | None, Field(title="Context Estimated")] = None
-    cache_hit_pct: Annotated[int | None, Field(title="Cache Hit Pct")] = None
-    cache_read: Annotated[int | None, Field(title="Cache Read")] = None
-    cache_write: Annotated[int | None, Field(title="Cache Write")] = None
-    avg_latency_s: Annotated[float | None, Field(title="Avg Latency S")] = None
-    avg_tps: Annotated[float | None, Field(title="Avg Tps")] = None
-    active_subagents: Annotated[int | None, Field(title="Active Subagents")] = None
-    dev_credits_spent_micros: Annotated[
-        int | None, Field(title="Dev Credits Spent Micros")
-    ] = None
-    cost_usd: Annotated[float | None, Field(title="Cost Usd")] = None
-    cost_status: Annotated[str | None, Field(title="Cost Status")] = None
+class SessionUsageResult(IncomingModel):
+    model: str = ""
+    input: int = 0
+    output: int = 0
+    reasoning: int = 0
+    prompt: int = 0
+    completion: int = 0
+    total: int = 0
+    calls: int = 0
+    compressions: int | None = None
+    context_used: int | None = None
+    context_max: int | None = None
+    context_percent: int | None = None
+    context_source: str | None = None
+    context_estimated: bool | None = None
+    cache_hit_pct: int | None = None
+    cache_read: int | None = None
+    cache_write: int | None = None
+    avg_latency_s: float | None = None
+    avg_tps: float | None = None
+    active_subagents: int | None = None
+    dev_credits_spent_micros: int | None = None
+    cost_usd: float | None = None
+    cost_status: str | None = None
     plan_gauge: PlanGauge | None = None
     credits_lines: Annotated[list[str] | None, Field(title="Credits Lines")] = None
-    credits_usage_window: Annotated[
-        bool | None, Field(title="Credits Usage Window")
-    ] = None
-    nous_route: Annotated[bool | None, Field(title="Nous Route")] = None
+    credits_usage_window: bool | None = None
+    nous_route: bool | None = None
 
 
 class SessionWorkspaceMoveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_key: Annotated[str, Field(title="Session Key")]
-    cwd: Annotated[str, Field(title="Cwd")]
+    profile: str | None = None
+    session_key: str
+    cwd: str
 
 
-class SessionWorkspaceMoveResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    cwd: Annotated[str, Field(title="Cwd")]
-    branch: Annotated[str | None, Field(title="Branch")] = None
-    git_repo_root: Annotated[str | None, Field(title="Git Repo Root")] = None
+class SessionWorkspaceMoveResult(IncomingModel):
+    cwd: str
+    branch: str | None = None
+    git_repo_root: str | None = None
 
 
 class StoredTranscriptParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str, Field(title="Session Id")]
-    subagent_id: Annotated[str | None, Field(title="Subagent Id")] = None
-    cursor: Annotated[str | None, Field(title="Cursor")] = None
-    limit: Annotated[int, Field(title="Limit")] = 100
-    order: Annotated[Literal["oldest", "latest"], Field(title="Order")] = "oldest"
-    inline_images: Annotated[bool, Field(title="Inline Images")] = False
+    profile: str | None = None
+    session_id: str
+    subagent_id: str | None = None
+    cursor: str | None = None
+    limit: int = 100
+    order: Literal["oldest", "latest"] = "oldest"
+    inline_images: bool = False
 
 
-class TodoState(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class TodoState(IncomingModel):
     todos: Annotated[list[dict[str, Any]], Field(title="Todos")]
-    revision: Annotated[int, Field(title="Revision")]
+    revision: int
 
 
-class TranscriptMessage(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    role: Annotated[str, Field(title="Role")]
-    text: Annotated[str | None, Field(title="Text")] = None
-    content: Annotated[Any, Field(title="Content")] = None
-    tool_call_id: Annotated[str | None, Field(title="Tool Call Id")] = None
-    timestamp: Annotated[float | None, Field(title="Timestamp")] = None
-    row_id: Annotated[int | None, Field(title="Row Id")] = None
-    display_kind: Annotated[str | None, Field(title="Display Kind")] = None
-    display_metadata: Annotated[Any, Field(title="Display Metadata")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    context: Annotated[str | None, Field(title="Context")] = None
+class TranscriptMessage(IncomingModel):
+    role: str
+    text: str | None = None
+    content: Any = None
+    tool_call_id: str | None = None
+    timestamp: float | None = None
+    row_id: int | None = None
+    display_kind: str | None = None
+    display_metadata: Any = None
+    name: str | None = None
+    context: str | None = None
     args: Annotated[dict[str, Any] | None, Field(title="Args")] = None
     labels: Annotated[list[ToolLabel] | None, Field(title="Labels")] = None
-    reasoning: Annotated[str | None, Field(title="Reasoning")] = None
+    reasoning: str | None = None
 
 
 class UndoIntent(RootModel[Literal["retry", "undo"]]):
     root: Annotated[Literal["retry", "undo"], Field(title="UndoIntent")]
 
 
-class WaitBarrierTarget(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    type: Annotated[
-        Literal[WaitBarrierType.SESSION, WaitBarrierType.PID], Field(title="Type")
-    ]
-    target: Annotated[str | int, Field(title="Target")]
-    reason: Annotated[str, Field(title="Reason")] = ""
+class WaitBarrierTarget(IncomingModel):
+    type: Literal[WaitBarrierType.SESSION, WaitBarrierType.PID]
+    target: str | int
+    reason: str = ""
 
 
-class WaitBarrierUntil(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    type: Annotated[Literal[WaitBarrierType.UNTIL], Field(title="Type")]
-    until_at: Annotated[float, Field(title="Until At")]
-    reason: Annotated[str, Field(title="Reason")] = ""
+class WaitBarrierUntil(IncomingModel):
+    type: Literal[WaitBarrierType.UNTIL]
+    until_at: float
+    reason: str = ""
 
 
 class CanonicalCorrectionResult(
@@ -1084,76 +955,66 @@ class CanonicalCorrectionResult(
     ]
 
 
-class CanonicalEventsResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class CanonicalEventsResult(IncomingModel):
     events: Annotated[list[CanonicalReplayEvent], Field(title="Events")]
-    latest_seq: Annotated[int, Field(title="Latest Seq")]
-    last_sequence: Annotated[int, Field(title="Last Sequence")]
-    epoch: Annotated[str, Field(title="Epoch")]
-    replay_epoch: Annotated[str, Field(title="Replay Epoch")]
-    truncated: Annotated[bool, Field(title="Truncated")]
-    snapshot_required: Annotated[bool, Field(title="Snapshot Required")]
-    count: Annotated[int, Field(title="Count")]
+    latest_seq: int
+    last_sequence: int
+    epoch: str
+    replay_epoch: str
+    truncated: bool
+    snapshot_required: bool
+    count: int
     open_requests: Annotated[
         list[OpenRequestEntry] | None, Field(title="Open Requests")
     ] = None
 
 
-class CanonicalListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class CanonicalListResult(IncomingModel):
     sessions: Annotated[list[CanonicalSessionListRow], Field(title="Sessions")]
-    scope: Annotated[Literal["stored", "live"], Field(title="Scope")]
-    next_cursor: Annotated[str | None, Field(title="Next Cursor")] = None
+    scope: Literal["stored", "live"]
+    next_cursor: str | None = None
 
 
-class CanonicalPendingAdmission(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    admission_id: Annotated[str, Field(title="Admission Id")]
+class CanonicalPendingAdmission(IncomingModel):
+    admission_id: str
     ref: CanonicalSessionRef
-    sequence: Annotated[int, Field(title="Sequence")]
-    status: Annotated[
-        Literal["queued", "started", "unknown", "terminal"], Field(title="Status")
-    ]
-    outcome: Annotated[str | None, Field(title="Outcome")]
-    authority_epoch: Annotated[int, Field(title="Authority Epoch")]
-    execution_generation: Annotated[int | None, Field(title="Execution Generation")]
-    input_id: Annotated[str, Field(title="Input Id")]
-    text: Annotated[str, Field(title="Text")]
+    sequence: int
+    status: Literal["queued", "started", "unknown", "terminal"]
+    outcome: str | None
+    authority_epoch: int
+    execution_generation: int | None
+    input_id: str
+    text: str
     controls: Annotated[
         list[Literal["steer", "replace"]] | None, Field(title="Controls")
     ] = None
-    steering: Annotated[bool | None, Field(title="Steering")] = None
+    steering: bool | None = None
 
 
-class CanonicalSessionHandle(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class CanonicalSessionHandle(IncomingModel):
     ref: CanonicalSessionRef
-    instance_id: Annotated[str, Field(title="Instance Id")]
-    authority_epoch: Annotated[int, Field(title="Authority Epoch")]
-    revision: Annotated[int, Field(title="Revision")]
-    execution_generation: Annotated[int, Field(title="Execution Generation")]
-    execution_state: Annotated[
-        Literal["idle", "running", "waiting", "unknown", "terminal"],
-        Field(title="Execution State"),
-    ]
+    instance_id: str
+    authority_epoch: int
+    revision: int
+    execution_generation: int
+    execution_state: Literal["idle", "running", "waiting", "unknown", "terminal"]
 
 
-class CanonicalSessionInfo(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    provider: Annotated[str | None, Field(title="Provider")] = None
+class CanonicalSessionInfo(IncomingModel):
+    provider: str | None = None
     tools: Annotated[dict[str, list[str]] | None, Field(title="Tools")] = None
     skills: Annotated[dict[str, list[str]] | None, Field(title="Skills")] = None
     mcp_servers: Annotated[list[McpServerStatus] | None, Field(title="Mcp Servers")] = (
         None
     )
-    version: Annotated[str | None, Field(title="Version")] = None
-    release_date: Annotated[str | None, Field(title="Release Date")] = None
-    update_behind: Annotated[Any, Field(title="Update Behind")] = None
-    update_command: Annotated[str | None, Field(title="Update Command")] = None
-    branch: Annotated[str | None, Field(title="Branch")] = None
+    version: str | None = None
+    release_date: str | None = None
+    update_behind: Any = None
+    update_command: str | None = None
+    branch: str | None = None
     project: ProjectRef | None = None
-    system_prompt: Annotated[str | None, Field(title="System Prompt")] = None
-    context_length: Annotated[int | None, Field(title="Context Length")] = None
+    system_prompt: str | None = None
+    context_length: int | None = None
     enabled_toolsets: Annotated[list[str] | None, Field(title="Enabled Toolsets")] = (
         None
     )
@@ -1167,54 +1028,48 @@ class CanonicalSessionInfo(BaseModel):
         None
     )
     usage: Usage | None = None
-    source: Annotated[str, Field(title="Source")]
-    model: Annotated[str | None, Field(title="Model")] = None
-    lazy: Annotated[bool, Field(title="Lazy")]
-    profile_id: Annotated[str, Field(title="Profile Id")]
-    desktop_protocol: Annotated[str, Field(title="Desktop Protocol")]
-    profile_name: Annotated[str, Field(title="Profile Name")]
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    edit_approval_policy: Annotated[
-        Literal["ask", "workspace_session", "session"] | None,
-        Field(title="Edit Approval Policy"),
-    ] = None
+    source: str
+    model: str | None = None
+    lazy: bool
+    profile_id: str
+    desktop_protocol: str
+    profile_name: str
+    cwd: str | None = None
+    edit_approval_policy: Literal["ask", "workspace_session", "session"] | None = None
     launch_request: Annotated[dict[str, Any] | None, Field(title="Launch Request")] = (
         None
     )
     client: CanonicalClientLabel | None = None
-    reasoning_effort: Annotated[str | None, Field(title="Reasoning Effort")] = None
-    reasoning_effort_wire: Annotated[
-        str | None, Field(title="Reasoning Effort Wire")
-    ] = None
-    service_tier: Annotated[str | None, Field(title="Service Tier")] = None
-    fast: Annotated[bool | None, Field(title="Fast")] = None
-    title: Annotated[str | None, Field(title="Title")] = None
-    archived: Annotated[bool | None, Field(title="Archived")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    last_active_at: Annotated[float | None, Field(title="Last Active At")] = None
-    yolo: Annotated[bool | None, Field(title="Yolo")] = None
-    api_mode: Annotated[str | None, Field(title="Api Mode")] = None
-    tool_count: Annotated[int | None, Field(title="Tool Count")] = None
-    credential_hint: Annotated[str | None, Field(title="Credential Hint")] = None
-    config_warning: Annotated[str | None, Field(title="Config Warning")] = None
+    reasoning_effort: str | None = None
+    reasoning_effort_wire: str | None = None
+    service_tier: str | None = None
+    fast: bool | None = None
+    title: str | None = None
+    archived: bool | None = None
+    started_at: float | None = None
+    last_active_at: float | None = None
+    yolo: bool | None = None
+    api_mode: str | None = None
+    tool_count: int | None = None
+    credential_hint: str | None = None
+    config_warning: str | None = None
 
 
-class CanonicalSnapshotInfo(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    provider: Annotated[str | None, Field(title="Provider")] = None
+class CanonicalSnapshotInfo(IncomingModel):
+    provider: str | None = None
     tools: Annotated[dict[str, list[str]] | None, Field(title="Tools")] = None
     skills: Annotated[dict[str, list[str]] | None, Field(title="Skills")] = None
     mcp_servers: Annotated[list[McpServerStatus] | None, Field(title="Mcp Servers")] = (
         None
     )
-    version: Annotated[str | None, Field(title="Version")] = None
-    release_date: Annotated[str | None, Field(title="Release Date")] = None
-    update_behind: Annotated[Any, Field(title="Update Behind")] = None
-    update_command: Annotated[str | None, Field(title="Update Command")] = None
-    branch: Annotated[str | None, Field(title="Branch")] = None
+    version: str | None = None
+    release_date: str | None = None
+    update_behind: Any = None
+    update_command: str | None = None
+    branch: str | None = None
     project: ProjectRef | None = None
-    system_prompt: Annotated[str | None, Field(title="System Prompt")] = None
-    context_length: Annotated[int | None, Field(title="Context Length")] = None
+    system_prompt: str | None = None
+    context_length: int | None = None
     enabled_toolsets: Annotated[list[str] | None, Field(title="Enabled Toolsets")] = (
         None
     )
@@ -1228,137 +1083,121 @@ class CanonicalSnapshotInfo(BaseModel):
         None
     )
     usage: Usage | None = None
-    desktop_protocol: Annotated[
-        Literal["hermes-gateway-v1"], Field(title="Desktop Protocol")
-    ]
-    source: Annotated[str | None, Field(title="Source")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    lazy: Annotated[bool | None, Field(title="Lazy")] = None
-    profile_id: Annotated[str | None, Field(title="Profile Id")] = None
-    profile_name: Annotated[str | None, Field(title="Profile Name")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    edit_approval_policy: Annotated[
-        Literal["ask", "workspace_session", "session"] | None,
-        Field(title="Edit Approval Policy"),
-    ] = None
+    desktop_protocol: Literal["hermes-gateway-v1"]
+    source: str | None = None
+    model: str | None = None
+    lazy: bool | None = None
+    profile_id: str | None = None
+    profile_name: str | None = None
+    cwd: str | None = None
+    edit_approval_policy: Literal["ask", "workspace_session", "session"] | None = None
     launch_request: Annotated[dict[str, Any] | None, Field(title="Launch Request")] = (
         None
     )
     client: CanonicalClientLabel | None = None
-    reasoning_effort: Annotated[str | None, Field(title="Reasoning Effort")] = None
-    reasoning_effort_wire: Annotated[
-        str | None, Field(title="Reasoning Effort Wire")
-    ] = None
-    service_tier: Annotated[str | None, Field(title="Service Tier")] = None
-    fast: Annotated[bool | None, Field(title="Fast")] = None
-    title: Annotated[str | None, Field(title="Title")] = None
-    archived: Annotated[bool | None, Field(title="Archived")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    last_active_at: Annotated[float | None, Field(title="Last Active At")] = None
-    yolo: Annotated[bool | None, Field(title="Yolo")] = None
-    api_mode: Annotated[str | None, Field(title="Api Mode")] = None
-    tool_count: Annotated[int | None, Field(title="Tool Count")] = None
-    credential_hint: Annotated[str | None, Field(title="Credential Hint")] = None
-    config_warning: Annotated[str | None, Field(title="Config Warning")] = None
+    reasoning_effort: str | None = None
+    reasoning_effort_wire: str | None = None
+    service_tier: str | None = None
+    fast: bool | None = None
+    title: str | None = None
+    archived: bool | None = None
+    started_at: float | None = None
+    last_active_at: float | None = None
+    yolo: bool | None = None
+    api_mode: str | None = None
+    tool_count: int | None = None
+    credential_hint: str | None = None
+    config_warning: str | None = None
 
 
-class GoalSnapshot(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    title: Annotated[str, Field(title="Title")]
-    status: Annotated[str, Field(title="Status")]
-    turns_used: Annotated[int, Field(title="Turns Used")]
-    max_turns: Annotated[int, Field(title="Max Turns")]
+class GoalSnapshot(IncomingModel):
+    title: str
+    status: str
+    turns_used: int
+    max_turns: int
     contract: GoalContractSnapshot
     subgoals: Annotated[list[str], Field(title="Subgoals")]
     gates: Annotated[list[GoalGateSnapshot], Field(title="Gates")]
-    created_at: Annotated[float | None, Field(title="Created At")] = None
-    updated_at: Annotated[float | None, Field(title="Updated At")] = None
-    paused_reason: Annotated[str | None, Field(title="Paused Reason")] = None
-    last_verdict: Annotated[str | None, Field(title="Last Verdict")] = None
-    last_reason: Annotated[str | None, Field(title="Last Reason")] = None
+    created_at: float | None = None
+    updated_at: float | None = None
+    paused_reason: str | None = None
+    last_verdict: str | None = None
+    last_reason: str | None = None
     wait_barrier: Annotated[
         WaitBarrierUntil | WaitBarrierTarget | None, Field(title="Wait Barrier")
     ] = None
 
 
-class SessionControlSnapshot(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionControlSnapshot(IncomingModel):
     goal: GoalSnapshot | None
     loop: LoopSnapshot | None
     heartbeat: HeartbeatSnapshot | None
-    revision: Annotated[str, Field(title="Revision")]
-    updated_at: Annotated[float, Field(title="Updated At")]
+    revision: str
+    updated_at: float
 
 
-class SessionControlUpdatePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionControlUpdatePayload(IncomingModel):
     control: SessionControlSnapshot
 
 
-class SessionCwdSetResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    model: Annotated[str, Field(title="Model")] = ""
-    provider: Annotated[str, Field(title="Provider")] = ""
-    reasoning_effort: Annotated[str, Field(title="Reasoning Effort")] = ""
-    reasoning_effort_wire: Annotated[str, Field(title="Reasoning Effort Wire")] = ""
-    service_tier: Annotated[str, Field(title="Service Tier")] = ""
-    fast: Annotated[bool, Field(title="Fast")] = False
-    yolo: Annotated[bool, Field(title="Yolo")] = False
-    approval_mode: Annotated[str, Field(title="Approval Mode")] = "manual"
-    tools: Annotated[dict[str, list[str]] | MISSING, Field(title="Tools")] = MISSING
-    skills: Annotated[dict[str, list[str]] | MISSING, Field(title="Skills")] = MISSING
-    cwd: Annotated[str, Field(title="Cwd")] = ""
-    branch: Annotated[str | None, Field(title="Branch")] = None
+class SessionCwdSetResult(IncomingModel):
+    model: str = ""
+    provider: str = ""
+    reasoning_effort: str = ""
+    reasoning_effort_wire: str = ""
+    service_tier: str = ""
+    fast: bool = False
+    yolo: bool = False
+    approval_mode: str = "manual"
+    tools: dict[str, list[str]] | MISSING = MISSING
+    skills: dict[str, list[str]] | MISSING = MISSING
+    cwd: str = ""
+    branch: str | None = None
     project: ProjectRef | None = None
-    terminal_backend: Annotated[str, Field(title="Terminal Backend")] = ""
-    personality: Annotated[str, Field(title="Personality")] = ""
-    running: Annotated[bool, Field(title="Running")] = False
-    turn_started_at: Annotated[float | None, Field(title="Turn Started At")] = None
-    title: Annotated[str, Field(title="Title")] = ""
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")] = ""
-    desktop_contract: Annotated[int | str | None, Field(title="Desktop Contract")] = (
-        None
-    )
-    version: Annotated[str, Field(title="Version")] = ""
-    release_date: Annotated[str, Field(title="Release Date")] = ""
-    update_behind: Annotated[Any, Field(title="Update Behind")] = None
-    update_command: Annotated[str, Field(title="Update Command")] = ""
+    terminal_backend: str = ""
+    personality: str = ""
+    running: bool = False
+    turn_started_at: float | None = None
+    title: str = ""
+    stored_session_id: str = ""
+    desktop_contract: int | str | None = None
+    version: str = ""
+    release_date: str = ""
+    update_behind: Any = None
+    update_command: str = ""
     usage: Usage | None = None
-    profile_name: Annotated[str | None, Field(title="Profile Name")] = None
+    profile_name: str | None = None
     mcp_servers: Annotated[
         list[McpServerStatus] | MISSING, Field(title="Mcp Servers")
     ] = MISSING
-    system_prompt: Annotated[str | None, Field(title="System Prompt")] = None
-    credential_warning: Annotated[str | None, Field(title="Credential Warning")] = None
-    lazy: Annotated[bool | None, Field(title="Lazy")] = None
+    system_prompt: str | None = None
+    credential_warning: str | None = None
+    lazy: bool | None = None
 
 
-class SessionHistoryResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    count: Annotated[int, Field(title="Count")]
+class SessionHistoryResult(IncomingModel):
+    count: int
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
 
 
-class SessionListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionListResult(IncomingModel):
     sessions: Annotated[list[SessionListRow], Field(title="Sessions")]
 
 
-class SessionResumeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    message_count: Annotated[int, Field(title="Message Count")]
+class SessionResumeResult(IncomingModel):
+    session_id: str
+    message_count: int
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
     info: SessionLiveInfo
-    stored_session_id: Annotated[str | None, Field(title="Stored Session Id")] = None
-    resumed: Annotated[str | None, Field(title="Resumed")] = None
-    session_key: Annotated[str | None, Field(title="Session Key")] = None
-    messages_omitted: Annotated[bool | None, Field(title="Messages Omitted")] = None
-    hydrating: Annotated[bool | None, Field(title="Hydrating")] = None
-    running: Annotated[bool | None, Field(title="Running")] = None
-    turn_started_at: Annotated[float | None, Field(title="Turn Started At")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    status: Annotated[str | None, Field(title="Status")] = None
+    stored_session_id: str | None = None
+    resumed: str | None = None
+    session_key: str | None = None
+    messages_omitted: bool | None = None
+    hydrating: bool | None = None
+    running: bool | None = None
+    turn_started_at: float | None = None
+    started_at: float | None = None
+    status: str | None = None
     inflight: InflightTurn | None = None
     queued: QueuedPrompt | None = None
     pending_approval: PendingApproval | None = None
@@ -1370,80 +1209,74 @@ class SessionResumeResult(BaseModel):
     auto_continue: AutoContinue | None = None
 
 
-class SessionUndoResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    removed: Annotated[int, Field(title="Removed")]
+class SessionUndoResult(IncomingModel):
+    removed: int
     undo_hint: UndoRollbackHint | None = None
 
 
-class SessionUsagePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionUsagePayload(IncomingModel):
     usage: Usage | None = None
-    input_tokens: Annotated[int | None, Field(title="Input Tokens")] = None
-    output_tokens: Annotated[int | None, Field(title="Output Tokens")] = None
-    cache_read_tokens: Annotated[int | None, Field(title="Cache Read Tokens")] = None
-    cache_write_tokens: Annotated[int | None, Field(title="Cache Write Tokens")] = None
-    prompt_tokens: Annotated[int | None, Field(title="Prompt Tokens")] = None
-    completion_tokens: Annotated[int | None, Field(title="Completion Tokens")] = None
-    total_tokens: Annotated[int | None, Field(title="Total Tokens")] = None
-    reasoning_tokens: Annotated[int | None, Field(title="Reasoning Tokens")] = None
-    api_calls: Annotated[int | None, Field(title="Api Calls")] = None
-    last_prompt_tokens: Annotated[int | None, Field(title="Last Prompt Tokens")] = None
-    context_tokens: Annotated[int | None, Field(title="Context Tokens")] = None
-    context_length: Annotated[int | None, Field(title="Context Length")] = None
-    config_context_length: Annotated[
-        int | None, Field(title="Config Context Length")
-    ] = None
-    context_source: Annotated[str | None, Field(title="Context Source")] = None
-    compression_count: Annotated[int | None, Field(title="Compression Count")] = None
-    avg_latency_s: Annotated[float | None, Field(title="Avg Latency S")] = None
-    tokens_per_s: Annotated[float | None, Field(title="Tokens Per S")] = None
-    last_turn_tokens: Annotated[int | None, Field(title="Last Turn Tokens")] = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cache_read_tokens: int | None = None
+    cache_write_tokens: int | None = None
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    total_tokens: int | None = None
+    reasoning_tokens: int | None = None
+    api_calls: int | None = None
+    last_prompt_tokens: int | None = None
+    context_tokens: int | None = None
+    context_length: int | None = None
+    config_context_length: int | None = None
+    context_source: str | None = None
+    compression_count: int | None = None
+    avg_latency_s: float | None = None
+    tokens_per_s: float | None = None
+    last_turn_tokens: int | None = None
     rate_limit: Annotated[dict[str, Any] | None, Field(title="Rate Limit")] = None
-    active_subagents: Annotated[int | None, Field(title="Active Subagents")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    fallback_model: Annotated[str | None, Field(title="Fallback Model")] = None
+    active_subagents: int | None = None
+    model: str | None = None
+    provider: str | None = None
+    fallback_model: str | None = None
     plan_gauge: PlanGauge | None = None
 
 
-class StoredTranscriptRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    role: Annotated[str, Field(title="Role")]
-    text: Annotated[str | None, Field(title="Text")] = None
-    content: Annotated[Any, Field(title="Content")] = None
-    tool_call_id: Annotated[str | None, Field(title="Tool Call Id")] = None
-    timestamp: Annotated[float | None, Field(title="Timestamp")] = None
-    row_id: Annotated[int | None, Field(title="Row Id")] = None
-    display_kind: Annotated[str | None, Field(title="Display Kind")] = None
-    display_metadata: Annotated[Any, Field(title="Display Metadata")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    context: Annotated[str | None, Field(title="Context")] = None
+class StoredTranscriptRow(IncomingModel):
+    role: str
+    text: str | None = None
+    content: Any = None
+    tool_call_id: str | None = None
+    timestamp: float | None = None
+    row_id: int | None = None
+    display_kind: str | None = None
+    display_metadata: Any = None
+    name: str | None = None
+    context: str | None = None
     args: Annotated[dict[str, Any] | None, Field(title="Args")] = None
     labels: Annotated[list[ToolLabel] | None, Field(title="Labels")] = None
-    reasoning: Annotated[str | None, Field(title="Reasoning")] = None
-    row_kind: Annotated[Literal["message", "compaction"], Field(title="Row Kind")]
-    compacted_messages: Annotated[int | None, Field(title="Compacted Messages")] = None
-    truncated: Annotated[bool | None, Field(title="Truncated")] = None
+    reasoning: str | None = None
+    row_kind: Literal["message", "compaction"]
+    compacted_messages: int | None = None
+    truncated: bool | None = None
 
 
-class CanonicalSnapshot(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")]
+class CanonicalSnapshot(IncomingModel):
+    session_id: str
+    stored_session_id: str
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
-    messages_omitted: Annotated[bool | None, Field(title="Messages Omitted")] = None
+    messages_omitted: bool | None = None
     display_messages: Annotated[
         list[TranscriptMessage] | None, Field(title="Display Messages")
     ] = None
-    message_count: Annotated[int, Field(title="Message Count")]
-    running: Annotated[bool, Field(title="Running")]
-    authority_epoch: Annotated[int, Field(title="Authority Epoch")]
-    replay_epoch: Annotated[str, Field(title="Replay Epoch")]
-    last_sequence: Annotated[int, Field(title="Last Sequence")]
-    subscription_id: Annotated[str, Field(title="Subscription Id")]
-    revision: Annotated[int, Field(title="Revision")]
-    execution_generation: Annotated[int, Field(title="Execution Generation")]
+    message_count: int
+    running: bool
+    authority_epoch: int
+    replay_epoch: str
+    last_sequence: int
+    subscription_id: str
+    revision: int
+    execution_generation: int
     pending: Annotated[list[CanonicalPendingAdmission], Field(title="Pending")]
     prompts: Annotated[list[CanonicalPendingPrompt], Field(title="Prompts")]
     info: CanonicalSnapshotInfo
@@ -1454,21 +1287,20 @@ class CanonicalSnapshot(BaseModel):
     ] = None
 
 
-class SessionActivateResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    message_count: Annotated[int, Field(title="Message Count")]
+class SessionActivateResult(IncomingModel):
+    session_id: str
+    message_count: int
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
     info: SessionLiveInfo
-    stored_session_id: Annotated[str | None, Field(title="Stored Session Id")] = None
-    resumed: Annotated[str | None, Field(title="Resumed")] = None
-    session_key: Annotated[str | None, Field(title="Session Key")] = None
-    messages_omitted: Annotated[bool | None, Field(title="Messages Omitted")] = None
-    hydrating: Annotated[bool | None, Field(title="Hydrating")] = None
-    running: Annotated[bool | None, Field(title="Running")] = None
-    turn_started_at: Annotated[float | None, Field(title="Turn Started At")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    status: Annotated[str | None, Field(title="Status")] = None
+    stored_session_id: str | None = None
+    resumed: str | None = None
+    session_key: str | None = None
+    messages_omitted: bool | None = None
+    hydrating: bool | None = None
+    running: bool | None = None
+    turn_started_at: float | None = None
+    started_at: float | None = None
+    status: str | None = None
     inflight: InflightTurn | None = None
     queued: QueuedPrompt | None = None
     pending_approval: PendingApproval | None = None
@@ -1480,83 +1312,75 @@ class SessionActivateResult(BaseModel):
     auto_continue: AutoContinue | None = None
 
 
-class SessionBranchResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")]
-    title: Annotated[str, Field(title="Title")]
-    parent: Annotated[str, Field(title="Parent")]
-    message_count: Annotated[int, Field(title="Message Count")]
+class SessionBranchResult(IncomingModel):
+    session_id: str
+    stored_session_id: str
+    title: str
+    parent: str
+    message_count: int
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
     info: SessionLiveInfo
 
 
-class SessionBranchStoredResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")]
-    message_count: Annotated[int, Field(title="Message Count")]
-    messages_omitted: Annotated[bool, Field(title="Messages Omitted")]
+class SessionBranchStoredResult(IncomingModel):
+    session_id: str
+    stored_session_id: str
+    message_count: int
+    messages_omitted: bool
     info: SessionLiveInfo
 
 
-class SessionBranchWholeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")]
-    title: Annotated[str, Field(title="Title")]
-    parent: Annotated[str, Field(title="Parent")]
-    message_count: Annotated[int, Field(title="Message Count")]
-    messages_omitted: Annotated[bool, Field(title="Messages Omitted")]
+class SessionBranchWholeResult(IncomingModel):
+    session_id: str
+    stored_session_id: str
+    title: str
+    parent: str
+    message_count: int
+    messages_omitted: bool
     info: SessionLiveInfo
 
 
-class SessionCompressResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    status: Annotated[str | None, Field(title="Status")] = None
-    removed: Annotated[int | None, Field(title="Removed")] = None
-    before_messages: Annotated[int | None, Field(title="Before Messages")] = None
-    after_messages: Annotated[int | None, Field(title="After Messages")] = None
-    before_tokens: Annotated[int | None, Field(title="Before Tokens")] = None
-    after_tokens: Annotated[int | None, Field(title="After Tokens")] = None
+class SessionCompressResult(IncomingModel):
+    status: str | None = None
+    removed: int | None = None
+    before_messages: int | None = None
+    after_messages: int | None = None
+    before_tokens: int | None = None
+    after_tokens: int | None = None
     summary: CompressionSummary | None = None
     usage: Usage | None = None
     info: SessionLiveInfo | None = None
     messages: Annotated[list[TranscriptMessage] | None, Field(title="Messages")] = None
-    compressed: Annotated[bool | None, Field(title="Compressed")] = None
-    lock_held: Annotated[bool | None, Field(title="Lock Held")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    turn_isolation: Annotated[bool | None, Field(title="Turn Isolation")] = None
+    compressed: bool | None = None
+    lock_held: bool | None = None
+    message: str | None = None
+    turn_isolation: bool | None = None
     host_ack: Annotated[dict[str, Any] | None, Field(title="Host Ack")] = None
 
 
-class SessionControlReadResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionControlReadResult(IncomingModel):
     control: SessionControlSnapshot
 
 
-class SessionControlResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class SessionControlResult(IncomingModel):
     control: SessionControlSnapshot
     dispatch: SessionControlDispatch
 
 
-class SessionCreateResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    stored_session_id: Annotated[str, Field(title="Stored Session Id")]
-    message_count: Annotated[int, Field(title="Message Count")]
+class SessionCreateResult(IncomingModel):
+    session_id: str
+    stored_session_id: str
+    message_count: int
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
     info: SessionLiveInfo
 
 
-class StoredTranscriptResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
+class StoredTranscriptResult(IncomingModel):
+    session_id: str
     rows: Annotated[list[StoredTranscriptRow], Field(title="Rows")]
-    next_cursor: Annotated[str | None, Field(title="Next Cursor")]
-    reset: Annotated[bool, Field(title="Reset")]
-    subagent_id: Annotated[str | None, Field(title="Subagent Id")] = None
-    available: Annotated[bool | None, Field(title="Available")] = None
-    running: Annotated[bool | None, Field(title="Running")] = None
-    child_session_id: Annotated[str | None, Field(title="Child Session Id")] = None
+    next_cursor: str | None
+    reset: bool
+    subagent_id: str | None = None
+    available: bool | None = None
+    running: bool | None = None
+    child_session_id: str | None = None

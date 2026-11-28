@@ -4,57 +4,53 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.domains.shared.models import ToolLabel
-
-
-class ToolGeneratingPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
+from hermes_gateway_client._model import IncomingModel
+from hermes_gateway_client.domains.models import ToolLabel
 
 
-class ToolOutputRiskPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    tool_id: Annotated[str, Field(title="Tool Id")]
-    name: Annotated[str, Field(title="Name")]
-    risk: Annotated[str, Field(title="Risk")]
+class ToolGeneratingPayload(IncomingModel):
+    name: str
+
+
+class ToolOutputRiskPayload(IncomingModel):
+    tool_id: str
+    name: str
+    risk: str
     findings: Annotated[list[str], Field(title="Findings")]
-    redacted: Annotated[bool, Field(title="Redacted")]
+    redacted: bool
 
 
-class ToolProgressPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    tool_id: Annotated[str, Field(title="Tool Id")]
-    name: Annotated[str, Field(title="Name")]
-    progress: Annotated[float, Field(title="Progress")]
-    total: Annotated[float | None, Field(title="Total")] = None
-    percent: Annotated[int | None, Field(title="Percent")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
+class ToolProgressPayload(IncomingModel):
+    tool_id: str
+    name: str
+    progress: float
+    total: float | None = None
+    percent: int | None = None
+    message: str | None = None
 
 
-class ToolStartPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    tool_id: Annotated[str, Field(title="Tool Id")]
-    name: Annotated[str, Field(title="Name")]
-    context: Annotated[str | None, Field(title="Context")] = None
+class ToolStartPayload(IncomingModel):
+    tool_id: str
+    name: str
+    context: str | None = None
     args: Annotated[dict[str, Any] | None, Field(title="Args")] = None
-    args_text: Annotated[str | None, Field(title="Args Text")] = None
-    preview: Annotated[str | None, Field(title="Preview")] = None
+    args_text: str | None = None
+    preview: str | None = None
     labels: Annotated[list[ToolLabel] | None, Field(title="Labels")] = None
 
 
-class ToolCompletePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    tool_id: Annotated[str, Field(title="Tool Id")]
-    name: Annotated[str, Field(title="Name")]
+class ToolCompletePayload(IncomingModel):
+    tool_id: str
+    name: str
     args: Annotated[dict[str, Any] | None, Field(title="Args")] = None
-    duration_s: Annotated[float | None, Field(title="Duration S")] = None
-    result: Annotated[Any, Field(title="Result")] = None
-    summary: Annotated[str | None, Field(title="Summary")] = None
-    result_text: Annotated[str | None, Field(title="Result Text")] = None
-    inline_diff: Annotated[str | None, Field(title="Inline Diff")] = None
+    duration_s: float | None = None
+    result: Any = None
+    summary: str | None = None
+    result_text: str | None = None
+    inline_diff: str | None = None
     todos: Annotated[list[Any] | None, Field(title="Todos")] = None
-    revision: Annotated[int | None, Field(title="Revision")] = None
+    revision: int | None = None
     labels: Annotated[list[ToolLabel] | None, Field(title="Labels")] = None
-    image_path: Annotated[str | None, Field(title="Image Path")] = None
+    image_path: str | None = None

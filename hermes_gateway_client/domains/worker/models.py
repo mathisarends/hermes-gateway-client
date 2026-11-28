@@ -2,61 +2,55 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class WorkerExecution(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    execution_id: Annotated[str, Field(title="Execution Id")]
-    session_id: Annotated[str, Field(title="Session Id")]
-    kind: Annotated[str, Field(title="Kind")]
-    owner_epoch: Annotated[int, Field(title="Owner Epoch")]
-    generation: Annotated[int, Field(title="Generation")]
-    status: Annotated[str, Field(title="Status")]
-    last_sequence: Annotated[int, Field(title="Last Sequence")]
+class WorkerExecution(IncomingModel):
+    execution_id: str
+    session_id: str
+    kind: str
+    owner_epoch: int
+    generation: int
+    status: str
+    last_sequence: int
 
 
 class WorkerPersistParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile_id: Annotated[str, Field(title="Profile Id")]
-    session_id: Annotated[str, Field(title="Session Id")]
-    execution_id: Annotated[str, Field(title="Execution Id")]
-    generation: Annotated[int, Field(title="Generation")]
-    pid: Annotated[int, Field(title="Pid")]
-    birth: Annotated[float, Field(title="Birth")]
-    secret: Annotated[str, Field(title="Secret")]
-    epoch: Annotated[int, Field(title="Epoch")]
-    sequence: Annotated[int, Field(title="Sequence")]
-    operation: Annotated[str, Field(title="Operation")]
-    payload: Annotated[dict[str, Any], Field(title="Payload")]
+    profile_id: str
+    session_id: str
+    execution_id: str
+    generation: int
+    pid: int
+    birth: float
+    secret: str
+    epoch: int
+    sequence: int
+    operation: str
+    payload: dict[str, Any]
 
 
-class WorkerPersistResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class WorkerPersistResult(IncomingModel):
+    pass
 
 
 class WorkerRegisterParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile_id: Annotated[str, Field(title="Profile Id")]
-    session_id: Annotated[str, Field(title="Session Id")]
-    execution_id: Annotated[str, Field(title="Execution Id")]
-    generation: Annotated[int, Field(title="Generation")]
-    pid: Annotated[int, Field(title="Pid")]
-    birth: Annotated[float, Field(title="Birth")]
-    secret: Annotated[str, Field(title="Secret")]
-    kind: Annotated[str, Field(title="Kind")]
+    profile_id: str
+    session_id: str
+    execution_id: str
+    generation: int
+    pid: int
+    birth: float
+    secret: str
+    kind: str
 
 
 class WorkerScopeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile_id: Annotated[str, Field(title="Profile Id")]
-    session_id: Annotated[str, Field(title="Session Id")]
-    execution_id: Annotated[str, Field(title="Execution Id")]
-    generation: Annotated[int, Field(title="Generation")]
-    pid: Annotated[int, Field(title="Pid")]
-    birth: Annotated[float, Field(title="Birth")]
-    secret: Annotated[str, Field(title="Secret")]
+    profile_id: str
+    session_id: str
+    execution_id: str
+    generation: int
+    pid: int
+    birth: float
+    secret: str

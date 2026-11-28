@@ -7,12 +7,12 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import (
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import (
     AccountOwner,
     ConnectionOperationTarget,
     SessionOwner,
 )
-from hermes_gateway_client.rpc import RequestParams
 
 
 class ConnectionActor(RootModel[Literal["user", "backend_watcher", "clock"]]):
@@ -37,7 +37,7 @@ class ConnectionAnswerStatus(RootModel[Literal["approved", "skipped"]]):
 
 class ConnectionAnswerTarget(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    name: Annotated[str, Field(title="Name")]
+    name: str
     status: Annotated[
         Literal["approved", "skipped"],
         Field(
@@ -45,14 +45,13 @@ class ConnectionAnswerTarget(BaseModel):
             title="ConnectionAnswerStatus",
         ),
     ]
-    detail: Annotated[str | None, Field(title="Detail")] = None
+    detail: str | None = None
     env: Annotated[dict[str, str] | None, Field(title="Env")] = None
 
 
-class ConnectionRespondResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    status: Annotated[Literal["ok"], Field(title="Status")]
-    settled: Annotated[bool, Field(title="Settled")]
+class ConnectionRespondResult(IncomingModel):
+    status: Literal["ok"]
+    settled: bool
 
 
 class ConnectionAnswer(BaseModel):
@@ -63,26 +62,24 @@ class ConnectionAnswer(BaseModel):
     settled_by: Literal["all_resolved", "continue", "deadline", "interrupt"] | None = (
         None
     )
-    said: Annotated[str | None, Field(title="Said")] = None
+    said: str | None = None
 
 
 class ConnectionRespondParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
     owner: Annotated[
         SessionOwner | AccountOwner, Field(discriminator="type", title="Owner")
     ]
-    op_id: Annotated[str, Field(title="Op Id")]
+    op_id: str
     result: ConnectionAnswer
 
 
-class ConnectionUpdatePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    op_id: Annotated[str, Field(title="Op Id")]
-    seq: Annotated[int, Field(title="Seq")]
-    deadline_at: Annotated[float, Field(title="Deadline At")]
-    settled: Annotated[bool, Field(title="Settled")]
-    settled_at: Annotated[float | None, Field(title="Settled At")] = None
+class ConnectionUpdatePayload(IncomingModel):
+    op_id: str
+    seq: int
+    deadline_at: float
+    settled: bool
+    settled_at: float | None = None
     settled_by: Literal["all_resolved", "continue", "deadline", "interrupt"] | None = (
         None
     )
@@ -90,7 +87,7 @@ class ConnectionUpdatePayload(BaseModel):
     owner: Annotated[
         SessionOwner | AccountOwner, Field(discriminator="type", title="Owner")
     ]
-    target: Annotated[str | None, Field(title="Target")] = None
+    target: str | None = None
     from_: Annotated[
         Literal[
             "pending",
@@ -117,4 +114,4 @@ class ConnectionUpdatePayload(BaseModel):
         | None
     ) = None
     actor: Literal["user", "backend_watcher", "clock"] | None = None
-    detail: Annotated[str | None, Field(title="Detail")] = None
+    detail: str | None = None

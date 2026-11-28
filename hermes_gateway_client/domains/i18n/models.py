@@ -4,33 +4,30 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class I18nCatalogParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    lang: Annotated[str, Field(title="Lang")]
+    profile: str | None = None
+    lang: str
     surface: Annotated[
         Literal["core", "tui", "desktop"], Field(title="LocaleSurface")
     ] = "core"
 
 
-class I18nCatalogResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    lang: Annotated[str, Field(title="Lang")]
+class I18nCatalogResult(IncomingModel):
+    lang: str
     surface: Annotated[Literal["core", "tui", "desktop"], Field(title="LocaleSurface")]
-    messages: Annotated[dict[str, str], Field(title="Messages")]
+    messages: dict[str, str]
 
 
-class LanguageOption(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    endonym: Annotated[str, Field(title="Endonym")]
-    rtl: Annotated[bool, Field(title="Rtl")]
-    source: Annotated[str, Field(title="Source")]
+class LanguageOption(IncomingModel):
+    id: str
+    endonym: str
+    rtl: bool
+    source: str
     surfaces: Annotated[
         list[Literal["core", "tui", "desktop"]], Field(title="Surfaces")
     ]
@@ -40,6 +37,5 @@ class LocaleSurface(RootModel[Literal["core", "tui", "desktop"]]):
     root: Annotated[Literal["core", "tui", "desktop"], Field(title="LocaleSurface")]
 
 
-class I18nLanguagesResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class I18nLanguagesResult(IncomingModel):
     languages: Annotated[list[LanguageOption], Field(title="Languages")]

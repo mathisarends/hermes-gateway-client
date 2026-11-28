@@ -2,59 +2,49 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated
-
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class SetupReadyPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    provider_configured: Annotated[bool, Field(title="Provider Configured")]
-    inference_provider: Annotated[str, Field(title="Inference Provider")]
-    free_tier_account: Annotated[bool, Field(title="Free Tier Account")]
-    free_tier_route: Annotated[bool, Field(title="Free Tier Route")]
-    has_identity: Annotated[bool, Field(title="Has Identity")]
-    other_providers: Annotated[bool, Field(title="Other Providers")]
-    error: Annotated[str, Field(title="Error")] = ""
-    error_code: Annotated[str | None, Field(title="Error Code")] = None
-    retryable: Annotated[bool | None, Field(title="Retryable")] = None
-    retry_after: Annotated[int | None, Field(title="Retry After")] = None
-    finished_at: Annotated[float, Field(title="Finished At")]
+class SetupReadyPayload(IncomingModel):
+    provider_configured: bool
+    inference_provider: str
+    free_tier_account: bool
+    free_tier_route: bool
+    has_identity: bool
+    other_providers: bool
+    error: str = ""
+    error_code: str | None = None
+    retryable: bool | None = None
+    retry_after: int | None = None
+    finished_at: float
 
 
 class SetupRuntimeCheckParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
+    profile: str | None = None
+    provider: str | None = None
 
 
-class SetupRuntimeCheckResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    ok: Annotated[bool, Field(title="Ok")]
-    provider: Annotated[str | None, Field(title="Provider")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
-    error_code: Annotated[str | None, Field(title="Error Code")] = None
-    free_tier_route: Annotated[bool | None, Field(title="Free Tier Route")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+class SetupRuntimeCheckResult(IncomingModel):
+    ok: bool
+    provider: str | None = None
+    model: str | None = None
+    source: str | None = None
+    error: str | None = None
+    error_code: str | None = None
+    free_tier_route: bool | None = None
+    profile: str | None = None
 
 
-class SetupStatusResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    provider_configured: Annotated[bool | None, Field(title="Provider Configured")] = (
-        None
-    )
-    ready: Annotated[bool | None, Field(title="Ready")] = None
-    free_tier_account: Annotated[bool | None, Field(title="Free Tier Account")] = None
-    free_tier_route: Annotated[bool | None, Field(title="Free Tier Route")] = None
-    other_providers: Annotated[bool | None, Field(title="Other Providers")] = None
-    inference_provider: Annotated[str | None, Field(title="Inference Provider")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    ok: Annotated[bool | None, Field(title="Ok")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
-    error_code: Annotated[str | None, Field(title="Error Code")] = None
-    retryable: Annotated[bool | None, Field(title="Retryable")] = None
-    retry_after: Annotated[int | None, Field(title="Retry After")] = None
+class SetupStatusResult(IncomingModel):
+    provider_configured: bool | None = None
+    ready: bool | None = None
+    free_tier_account: bool | None = None
+    free_tier_route: bool | None = None
+    other_providers: bool | None = None
+    inference_provider: str | None = None
+    profile: str | None = None
+    ok: bool | None = None
+    error: str | None = None
+    error_code: str | None = None
+    retryable: bool | None = None
+    retry_after: int | None = None

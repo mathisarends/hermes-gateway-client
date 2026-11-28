@@ -6,10 +6,13 @@ import pytest
 from pydantic import ValidationError
 
 from hermes_gateway_client import GatewayDisconnectedError, HermesGatewayClient
+from hermes_gateway_client._model import RequestParams
 from hermes_gateway_client.api import GatewayFacade
 from hermes_gateway_client.channel import Channel, decode
 from hermes_gateway_client.codegen import identifier
 from hermes_gateway_client.domains import VoiceApi
+from hermes_gateway_client.domains.a2a.models import A2aForwardParams, A2aForwardResult
+from hermes_gateway_client.domains.models import CanonicalSessionRef
 from hermes_gateway_client.models import (
     ApprovalResult,
     PingParams,
@@ -22,7 +25,7 @@ from hermes_gateway_client.registry import (
     NOTIFICATIONS,
     SERVER_REQUESTS,
 )
-from hermes_gateway_client.rpc import RequestParams, RpcExecutor
+from hermes_gateway_client.rpc import RpcExecutor
 from hermes_gateway_client.testing import FakeGateway
 
 
@@ -108,6 +111,20 @@ def test_outgoing_models_and_enums():
         PingParams.model_validate({"surprise": 1})
     with pytest.raises(ValidationError):
         SeedMessage.model_validate({"role": "user", "surprise": 1})
+
+
+def test_a2a_models_keep_their_contract_after_inheriting_field_policies():
+    params = A2aForwardParams.model_json_schema()
+    assert params["additionalProperties"] is False
+    assert params["properties"]["context_id"] == {
+        "title": "Context Id",
+        "type": "string",
+    }
+    result = A2aForwardResult.model_json_schema()
+    assert result["additionalProperties"] is True
+    assert "outcome" in result["required"]
+    assert {"type": "null"} in result["properties"]["outcome"]["anyOf"]
+    assert A2aForwardResult.model_fields["ref"].annotation is CanonicalSessionRef
 
 
 async def test_stalled_event_consumer_closes_connection():

@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import StrEnum
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import ProfileParams, UsageModel
+from hermes_gateway_client.domains.models import ProfileParams, UsageModel
 from hermes_gateway_client.rpc import RpcExecutor, decode_result
 
 

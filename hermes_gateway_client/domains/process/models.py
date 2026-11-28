@@ -4,55 +4,52 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class ProcessEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    command: Annotated[str, Field(title="Command")] = ""
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    pid: Annotated[int | None, Field(title="Pid")] = None
-    owner_task_id: Annotated[str | None, Field(title="Owner Task Id")] = None
-    started_at: Annotated[str | None, Field(title="Started At")] = None
-    uptime_seconds: Annotated[int | None, Field(title="Uptime Seconds")] = None
-    status: Annotated[str, Field(title="Status")] = "running"
-    output_preview: Annotated[str, Field(title="Output Preview")] = ""
-    output_tail: Annotated[str | None, Field(title="Output Tail")] = None
-    session_scoped: Annotated[bool | None, Field(title="Session Scoped")] = None
+class ProcessEntry(IncomingModel):
+    session_id: str
+    command: str = ""
+    cwd: str | None = None
+    pid: int | None = None
+    owner_task_id: str | None = None
+    started_at: str | None = None
+    uptime_seconds: int | None = None
+    status: str = "running"
+    output_preview: str = ""
+    output_tail: str | None = None
+    session_scoped: bool | None = None
     watch_patterns: Annotated[list[str] | None, Field(title="Watch Patterns")] = None
-    watch_hit: Annotated[bool | None, Field(title="Watch Hit")] = None
-    notify_on_complete: Annotated[bool | None, Field(title="Notify On Complete")] = None
-    exit_code: Annotated[int | None, Field(title="Exit Code")] = None
-    exited_at: Annotated[float | None, Field(title="Exited At")] = None
-    started_epoch: Annotated[float | None, Field(title="Started Epoch")] = None
-    completion_reason: Annotated[str | None, Field(title="Completion Reason")] = None
-    detached: Annotated[bool | None, Field(title="Detached")] = None
+    watch_hit: bool | None = None
+    notify_on_complete: bool | None = None
+    exit_code: int | None = None
+    exited_at: float | None = None
+    started_epoch: float | None = None
+    completion_reason: str | None = None
+    detached: bool | None = None
 
 
 class ProcessKillParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    process_id: Annotated[str, Field(title="Process Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    process_id: str
+    profile: str | None = None
 
 
-class ProcessKillResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProcessKillResult(IncomingModel):
     status: Annotated[
         Literal["killed", "already_exited", "not_found", "error"],
         Field(title="ProcessKillStatus"),
     ]
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    command: Annotated[str | None, Field(title="Command")] = None
-    exit_code: Annotated[int | None, Field(title="Exit Code")] = None
-    completion_reason: Annotated[str | None, Field(title="Completion Reason")] = None
-    termination_source: Annotated[str | None, Field(title="Termination Source")] = None
-    output: Annotated[str | None, Field(title="Output")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
+    session_id: str | None = None
+    command: str | None = None
+    exit_code: int | None = None
+    completion_reason: str | None = None
+    termination_source: str | None = None
+    output: str | None = None
+    error: str | None = None
 
 
 class ProcessKillStatus(
@@ -65,25 +62,21 @@ class ProcessKillStatus(
 
 
 class ProcessListParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    profile: str | None = None
 
 
-class ProcessListResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProcessListResult(IncomingModel):
     processes: Annotated[list[ProcessEntry] | MISSING, Field(title="Processes")] = (
         MISSING
     )
 
 
 class ProcessStopParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str | None = None
+    profile: str | None = None
 
 
-class ProcessStopResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    killed: Annotated[int, Field(title="Killed")]
-    delegations: Annotated[int, Field(title="Delegations")] = 0
+class ProcessStopResult(IncomingModel):
+    killed: int
+    delegations: int = 0

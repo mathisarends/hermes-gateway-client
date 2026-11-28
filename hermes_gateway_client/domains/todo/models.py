@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
+
+from hermes_gateway_client._model import IncomingModel
 
 
-class TodoUpdatedPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class TodoUpdatedPayload(IncomingModel):
     todos: Annotated[list[Any], Field(title="Todos")]
-    revision: Annotated[int, Field(title="Revision")]
+    revision: int

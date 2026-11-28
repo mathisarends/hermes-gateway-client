@@ -2,35 +2,31 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated
+from pydantic import BaseModel, ConfigDict
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class FileAttachResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    attached: Annotated[bool, Field(title="Attached")]
-    name: Annotated[str, Field(title="Name")]
-    path: Annotated[str, Field(title="Path")]
-    ref_path: Annotated[str, Field(title="Ref Path")]
-    ref_text: Annotated[str, Field(title="Ref Text")]
-    uploaded: Annotated[bool, Field(title="Uploaded")]
+class FileAttachResult(IncomingModel):
+    attached: bool
+    name: str
+    path: str
+    ref_path: str
+    ref_text: str
+    uploaded: bool
 
 
 class StagedFileUpload(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    install_id: Annotated[str, Field(title="Install Id")]
-    path: Annotated[str, Field(title="Path")]
-    profile_home: Annotated[str, Field(title="Profile Home")]
+    install_id: str
+    path: str
+    profile_home: str
 
 
 class FileAttachParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    path: Annotated[str | None, Field(title="Path")] = None
-    data_url: Annotated[str | None, Field(title="Data Url")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
+    session_id: str
+    profile: str | None = None
+    path: str | None = None
+    data_url: str | None = None
+    name: str | None = None
     staged_upload: StagedFileUpload | None = None

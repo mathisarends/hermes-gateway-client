@@ -4,38 +4,35 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class PdfAttachParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    path: Annotated[str | None, Field(title="Path")] = None
-    content_base64: Annotated[str | None, Field(title="Content Base64")] = None
-    data: Annotated[str | None, Field(title="Data")] = None
-    filename: Annotated[str | None, Field(title="Filename")] = None
-    first_page: Annotated[int | None, Field(title="First Page")] = None
-    last_page: Annotated[int | None, Field(title="Last Page")] = None
+    session_id: str
+    profile: str | None = None
+    path: str | None = None
+    content_base64: str | None = None
+    data: str | None = None
+    filename: str | None = None
+    first_page: int | None = None
+    last_page: int | None = None
 
 
-class PdfPage(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str | None, Field(title="Name")] = None
-    width: Annotated[int | None, Field(title="Width")] = None
-    height: Annotated[int | None, Field(title="Height")] = None
-    token_estimate: Annotated[int | None, Field(title="Token Estimate")] = None
-    path: Annotated[str, Field(title="Path")]
-    page: Annotated[int, Field(title="Page")]
+class PdfPage(IncomingModel):
+    name: str | None = None
+    width: int | None = None
+    height: int | None = None
+    token_estimate: int | None = None
+    path: str
+    page: int
 
 
-class PdfAttachResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    attached: Annotated[bool, Field(title="Attached")]
-    filename: Annotated[str, Field(title="Filename")]
-    pages_attached: Annotated[int, Field(title="Pages Attached")]
+class PdfAttachResult(IncomingModel):
+    attached: bool
+    filename: str
+    pages_attached: int
     pages: Annotated[list[PdfPage], Field(title="Pages")]
-    count: Annotated[int, Field(title="Count")]
-    text: Annotated[str, Field(title="Text")]
+    count: int
+    text: str

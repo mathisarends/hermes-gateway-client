@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class BrowserAction(RootModel[Literal["status", "connect", "disconnect"]]):
@@ -16,23 +16,20 @@ class BrowserAction(RootModel[Literal["status", "connect", "disconnect"]]):
 
 
 class BrowserManageParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["status", "connect", "disconnect"], Field(title="BrowserAction")
     ] = "status"
-    url: Annotated[str | None, Field(title="Url")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    url: str | None = None
+    session_id: str | None = None
+    profile: str | None = None
 
 
-class BrowserManageResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    connected: Annotated[bool, Field(title="Connected")]
-    url: Annotated[str | None, Field(title="Url")] = None
+class BrowserManageResult(IncomingModel):
+    connected: bool
+    url: str | None = None
     messages: Annotated[list[str] | None, Field(title="Messages")] = None
 
 
-class BrowserProgressPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    message: Annotated[str, Field(title="Message")]
-    level: Annotated[str, Field(title="Level")]
+class BrowserProgressPayload(IncomingModel):
+    message: str
+    level: str

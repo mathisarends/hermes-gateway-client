@@ -4,44 +4,40 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
-
-
-class VerificationEvidenceRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[int | None, Field(title="Id")] = None
-    created_at: Annotated[str | None, Field(title="Created At")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    root: Annotated[str | None, Field(title="Root")] = None
-    command: Annotated[str | None, Field(title="Command")] = None
-    canonical_command: Annotated[str | None, Field(title="Canonical Command")] = None
-    kind: Annotated[str | None, Field(title="Kind")] = None
-    scope: Annotated[str | None, Field(title="Scope")] = None
-    status: Annotated[str | None, Field(title="Status")] = None
-    exit_code: Annotated[int | None, Field(title="Exit Code")] = None
-    output_summary: Annotated[str | None, Field(title="Output Summary")] = None
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class VerificationStatusInfo(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    status: Annotated[str, Field(title="Status")]
+class VerificationEvidenceRow(IncomingModel):
+    id: int | None = None
+    created_at: str | None = None
+    session_id: str | None = None
+    cwd: str | None = None
+    root: str | None = None
+    command: str | None = None
+    canonical_command: str | None = None
+    kind: str | None = None
+    scope: str | None = None
+    status: str | None = None
+    exit_code: int | None = None
+    output_summary: str | None = None
+
+
+class VerificationStatusInfo(IncomingModel):
+    status: str
     evidence: VerificationEvidenceRow | None = None
-    root: Annotated[str | None, Field(title="Root")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
+    root: str | None = None
+    session_id: str | None = None
     changed_paths: Annotated[list[str] | None, Field(title="Changed Paths")] = None
 
 
 class VerificationStatusParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    session_key: Annotated[str | None, Field(title="Session Key")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
+    profile: str | None = None
+    session_id: str | None = None
+    session_key: str | None = None
+    cwd: str | None = None
 
 
-class VerificationStatusResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class VerificationStatusResult(IncomingModel):
     verification: VerificationStatusInfo

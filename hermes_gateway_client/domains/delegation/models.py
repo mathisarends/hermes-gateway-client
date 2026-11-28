@@ -4,41 +4,35 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class ActiveSubagent(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    subagent_id: Annotated[str, Field(title="Subagent Id")]
-    parent_id: Annotated[str | None, Field(title="Parent Id")] = None
-    depth: Annotated[int | None, Field(title="Depth")] = None
-    goal: Annotated[str | None, Field(title="Goal")] = None
-    delegation_id: Annotated[str | None, Field(title="Delegation Id")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    started_at: Annotated[float | None, Field(title="Started At")] = None
-    status: Annotated[str | None, Field(title="Status")] = None
-    tool_count: Annotated[int | None, Field(title="Tool Count")] = None
-    owner_agent_session_id: Annotated[
-        str | None, Field(title="Owner Agent Session Id")
-    ] = None
+class ActiveSubagent(IncomingModel):
+    subagent_id: str
+    parent_id: str | None = None
+    depth: int | None = None
+    goal: str | None = None
+    delegation_id: str | None = None
+    model: str | None = None
+    started_at: float | None = None
+    status: str | None = None
+    tool_count: int | None = None
+    owner_agent_session_id: str | None = None
 
 
 class DelegationPauseParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    paused: Annotated[bool, Field(title="Paused")] = True
+    profile: str | None = None
+    paused: bool = True
 
 
-class DelegationPauseResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    paused: Annotated[bool, Field(title="Paused")]
+class DelegationPauseResult(IncomingModel):
+    paused: bool
 
 
-class DelegationStatusResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class DelegationStatusResult(IncomingModel):
     active: Annotated[list[ActiveSubagent], Field(title="Active")]
-    paused: Annotated[bool, Field(title="Paused")]
-    max_spawn_depth: Annotated[int, Field(title="Max Spawn Depth")]
-    max_concurrent_children: Annotated[int, Field(title="Max Concurrent Children")]
+    paused: bool
+    max_spawn_depth: int
+    max_concurrent_children: int

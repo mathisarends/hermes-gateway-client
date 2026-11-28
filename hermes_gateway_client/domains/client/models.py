@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.domains.shared.models import CanonicalClientIdentity
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import CanonicalClientIdentity
 
 
 class Session(RootModel[str]):
@@ -15,30 +15,25 @@ class Session(RootModel[str]):
 
 
 class ClientActivityParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
     sessions: Annotated[list[Session], Field(max_length=16, title="Sessions")]
-    idle_seconds: Annotated[float, Field(ge=0.0, title="Idle Seconds")]
-    basis: Annotated[Literal["system", "page"], Field(title="Basis")]
-    can_alert: Annotated[bool, Field(title="Can Alert")] = True
-    away: Annotated[bool, Field(title="Away")] = False
+    idle_seconds: Annotated[float, Field(ge=0.0)]
+    basis: Literal["system", "page"]
+    can_alert: bool = True
+    away: bool = False
 
 
 class ClientCapabilitiesParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    server_requests: Annotated[bool, Field(title="Server Requests")] = False
-    desktop_local: Annotated[bool, Field(title="Desktop Local")] = False
+    server_requests: bool = False
+    desktop_local: bool = False
     client: CanonicalClientIdentity | None = None
 
 
-class ClientCapabilitiesResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ClientCapabilitiesResult(IncomingModel):
     server_requests: Annotated[list[str], Field(title="Server Requests")]
-    declines_not_shown: Annotated[bool, Field(title="Declines Not Shown")] = False
-    canonical_clarify_batch: Annotated[bool, Field(title="Canonical Clarify Batch")] = (
-        False
-    )
-    client_activity: Annotated[bool, Field(title="Client Activity")] = False
+    declines_not_shown: bool = False
+    canonical_clarify_batch: bool = False
+    client_activity: bool = False
 
 
-class EmptyResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class EmptyResult(IncomingModel):
+    pass

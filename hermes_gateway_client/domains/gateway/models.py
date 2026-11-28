@@ -2,34 +2,25 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated
-
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.domains.shared.models import SkinPayload
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import SkinPayload
 
 
-class GatewayCapabilitiesResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    per_session_exclusive_submit: Annotated[
-        bool, Field(title="Per Session Exclusive Submit")
-    ]
+class GatewayCapabilitiesResult(IncomingModel):
+    per_session_exclusive_submit: bool
 
 
 class PingParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
+    pass
 
 
-class PingResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    pong: Annotated[bool, Field(title="Pong")]
+class PingResult(IncomingModel):
+    pong: bool
 
 
-class GatewayReadyPayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class GatewayReadyPayload(IncomingModel):
     skin: SkinPayload
-    change_events: Annotated[bool, Field(title="Change Events")]
-    replay_epoch: Annotated[str, Field(title="Replay Epoch")]
-    heartbeat: Annotated[bool | None, Field(title="Heartbeat")] = None
-    session_authority: Annotated[bool | None, Field(title="Session Authority")] = None
+    change_events: bool
+    replay_epoch: str
+    heartbeat: bool | None = None
+    session_authority: bool | None = None

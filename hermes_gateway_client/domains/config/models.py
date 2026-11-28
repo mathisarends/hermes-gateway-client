@@ -4,126 +4,112 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import SessionLiveInfo
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import SessionLiveInfo
 
 
 class CanonicalConfigSetParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    key: Annotated[str, Field(title="Key")]
-    value: Annotated[Any, Field(title="Value")] = None
-    confirm_expensive_model: Annotated[
-        bool | None, Field(title="Confirm Expensive Model")
-    ] = None
-    scope: Annotated[Literal["session", "global"] | None, Field(title="Scope")] = None
+    profile: str | None = None
+    session_id: str | None = None
+    key: str
+    value: Any = None
+    confirm_expensive_model: bool | None = None
+    scope: Literal["session", "global"] | None = None
 
 
 class ConfigGetParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    key: Annotated[str, Field(title="Key")]
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
+    profile: str | None = None
+    key: str
+    cwd: str | None = None
+    session_id: str | None = None
 
 
-class ConfigProviderRef(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    label: Annotated[str, Field(title="Label")]
+class ConfigProviderRef(IncomingModel):
+    id: str
+    label: str
     aliases: Annotated[list[str] | MISSING, Field(title="Aliases")] = MISSING
-    authenticated: Annotated[bool, Field(title="Authenticated")] = False
+    authenticated: bool = False
 
 
-class ConfigSection(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    title: Annotated[str, Field(title="Title")]
+class ConfigSection(IncomingModel):
+    title: str
     rows: Annotated[list[list[str]] | MISSING, Field(title="Rows")] = MISSING
 
 
 class ConfigSetParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    key: Annotated[str, Field(title="Key")]
-    value: Annotated[Any, Field(title="Value")] = ""
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    scope: Annotated[str | None, Field(title="Scope")] = None
-    confirm_expensive_model: Annotated[bool, Field(title="Confirm Expensive Model")] = (
-        False
-    )
+    profile: str | None = None
+    key: str
+    value: Any = ""
+    session_id: str | None = None
+    scope: str | None = None
+    confirm_expensive_model: bool = False
 
 
 class ConfigShowParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    profile: str | None = None
 
 
-class ConfigShowResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ConfigShowResult(IncomingModel):
     sections: Annotated[list[ConfigSection] | MISSING, Field(title="Sections")] = (
         MISSING
     )
 
 
-class CanonicalConfigGetResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    value: Annotated[str | None, Field(title="Value")] = None
-    display: Annotated[str | None, Field(title="Display")] = None
-    tool_progress: Annotated[str | None, Field(title="Tool Progress")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
+class CanonicalConfigGetResult(IncomingModel):
+    value: str | None = None
+    display: str | None = None
+    tool_progress: str | None = None
+    model: str | None = None
+    provider: str | None = None
     providers: Annotated[list[ConfigProviderRef] | None, Field(title="Providers")] = (
         None
     )
-    home: Annotated[str | None, Field(title="Home")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    branch: Annotated[str | None, Field(title="Branch")] = None
+    home: str | None = None
+    cwd: str | None = None
+    branch: str | None = None
     config: Annotated[dict[str, Any] | None, Field(title="Config")] = None
-    prompt: Annotated[str | None, Field(title="Prompt")] = None
-    mtime: Annotated[float | None, Field(title="Mtime")] = None
-    mcp_rev: Annotated[str | None, Field(title="Mcp Rev")] = None
-    key: Annotated[str | None, Field(title="Key")] = None
-    scope: Annotated[str | None, Field(title="Scope")] = None
+    prompt: str | None = None
+    mtime: float | None = None
+    mcp_rev: str | None = None
+    key: str | None = None
+    scope: str | None = None
     options: Annotated[
         list[Literal["normal", "fast", "auto", "cold", "ultrafast"]] | None,
         Field(title="Options"),
     ] = None
 
 
-class ConfigGetResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    value: Annotated[str | None, Field(title="Value")] = None
-    display: Annotated[str | None, Field(title="Display")] = None
-    tool_progress: Annotated[str | None, Field(title="Tool Progress")] = None
-    model: Annotated[str | None, Field(title="Model")] = None
-    provider: Annotated[str | None, Field(title="Provider")] = None
+class ConfigGetResult(IncomingModel):
+    value: str | None = None
+    display: str | None = None
+    tool_progress: str | None = None
+    model: str | None = None
+    provider: str | None = None
     providers: Annotated[list[ConfigProviderRef] | None, Field(title="Providers")] = (
         None
     )
-    home: Annotated[str | None, Field(title="Home")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    branch: Annotated[str | None, Field(title="Branch")] = None
+    home: str | None = None
+    cwd: str | None = None
+    branch: str | None = None
     config: Annotated[dict[str, Any] | None, Field(title="Config")] = None
-    prompt: Annotated[str | None, Field(title="Prompt")] = None
-    mtime: Annotated[float | None, Field(title="Mtime")] = None
-    mcp_rev: Annotated[str | None, Field(title="Mcp Rev")] = None
+    prompt: str | None = None
+    mtime: float | None = None
+    mcp_rev: str | None = None
 
 
-class ConfigSetResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    key: Annotated[str, Field(title="Key")]
-    value: Annotated[str | bool | None, Field(title="Value")] = None
-    warning: Annotated[str | None, Field(title="Warning")] = None
-    confirm_required: Annotated[bool | None, Field(title="Confirm Required")] = None
-    confirm_message: Annotated[str | None, Field(title="Confirm Message")] = None
-    scope: Annotated[str | None, Field(title="Scope")] = None
-    deferred: Annotated[bool | None, Field(title="Deferred")] = None
-    tool_progress: Annotated[str | None, Field(title="Tool Progress")] = None
-    cwd: Annotated[str | None, Field(title="Cwd")] = None
-    branch: Annotated[str | None, Field(title="Branch")] = None
-    history_reset: Annotated[bool | None, Field(title="History Reset")] = None
+class ConfigSetResult(IncomingModel):
+    key: str
+    value: str | bool | None = None
+    warning: str | None = None
+    confirm_required: bool | None = None
+    confirm_message: str | None = None
+    scope: str | None = None
+    deferred: bool | None = None
+    tool_progress: str | None = None
+    cwd: str | None = None
+    branch: str | None = None
+    history_reset: bool | None = None
     info: SessionLiveInfo | None = None

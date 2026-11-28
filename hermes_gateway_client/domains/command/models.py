@@ -4,21 +4,19 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class CommandDispatchParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    name: Annotated[str, Field(title="Name")]
-    arg: Annotated[str | None, Field(title="Arg")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    name: str
+    arg: str | None = None
+    session_id: str | None = None
+    profile: str | None = None
 
 
-class CommandDispatchResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class CommandDispatchResult(IncomingModel):
     type: Annotated[
         Literal["exec", "alias", "plugin", "send", "skill", "prefill"],
         Field(
@@ -26,36 +24,32 @@ class CommandDispatchResult(BaseModel):
             title="DispatchType",
         ),
     ]
-    output: Annotated[str | None, Field(title="Output")] = None
-    target: Annotated[str | None, Field(title="Target")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    notice: Annotated[str | None, Field(title="Notice")] = None
-    display: Annotated[str | None, Field(title="Display")] = None
-    name: Annotated[str | None, Field(title="Name")] = None
-    status: Annotated[str | None, Field(title="Status")] = None
+    output: str | None = None
+    target: str | None = None
+    message: str | None = None
+    notice: str | None = None
+    display: str | None = None
+    name: str | None = None
+    status: str | None = None
 
 
 class CommandObserveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    name: Annotated[str, Field(title="Name")]
-    arg: Annotated[str | None, Field(title="Arg")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str
+    name: str
+    arg: str | None = None
+    profile: str | None = None
 
 
-class CommandObserveResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    queued: Annotated[bool, Field(title="Queued")]
+class CommandObserveResult(IncomingModel):
+    queued: bool
 
 
 class CommandResolveParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    name: Annotated[str | None, Field(title="Name")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    name: str | None = None
+    profile: str | None = None
 
 
-class CommandResolveResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    canonical: Annotated[str, Field(title="Canonical")]
-    description: Annotated[str, Field(title="Description")]
-    category: Annotated[str, Field(title="Category")]
+class CommandResolveResult(IncomingModel):
+    canonical: str
+    description: str
+    category: str

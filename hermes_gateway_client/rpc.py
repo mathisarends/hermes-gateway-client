@@ -2,26 +2,16 @@
 
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Self, TypeVar, overload
+from typing import Any, TypeVar, overload
 
 from pydantic import BaseModel, ValidationError
 
-from ._compat import MISSING
+from ._model import RequestParams
 from .errors import GatewayProtocolError, GatewayRPCError
 
 Result = TypeVar("Result", bound=BaseModel)
 Other = TypeVar("Other", bound=BaseModel)
 Frame = dict[str, Any]
-
-
-class RequestParams(BaseModel):
-    @classmethod
-    def from_fields(cls, **fields: Any) -> Self:
-        """Validate supplied keywords while preserving the model's field defaults."""
-        supplied = {
-            name: value for name, value in fields.items() if value is not MISSING
-        }
-        return cls.model_validate(supplied, extra="forbid", strict=True, by_name=True)
 
 
 MethodModels = tuple[type[RequestParams], type[BaseModel]]

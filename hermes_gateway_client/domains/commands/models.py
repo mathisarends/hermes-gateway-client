@@ -4,60 +4,49 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class ArgumentMode(RootModel[Literal["options", "text", "mixed"]]):
     root: Annotated[Literal["options", "text", "mixed"], Field(title="ArgumentMode")]
 
 
-class CommandCatalogMeta(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class CommandCatalogMeta(IncomingModel):
     argument_mode: Literal["options", "text", "mixed"] | None = None
-    desktop: Annotated[str | None, Field(title="Desktop")] = None
+    desktop: str | None = None
     desktop_subcommands: Annotated[
         list[str] | None, Field(title="Desktop Subcommands")
     ] = None
 
 
-class CommandCategory(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
+class CommandCategory(IncomingModel):
+    name: str
     pairs: Annotated[list[list[str]] | MISSING, Field(title="Pairs")] = MISSING
 
 
 class CommandsCatalogParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str | None = None
+    profile: str | None = None
 
 
-class SkillCatalogEntry(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    usage: Annotated[int, Field(title="Usage")] = 0
-    origin: Annotated[str, Field(title="Origin")] = "local"
+class SkillCatalogEntry(IncomingModel):
+    usage: int = 0
+    origin: str = "local"
 
 
-class CommandsCatalogResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class CommandsCatalogResult(IncomingModel):
     pairs: Annotated[list[list[str]] | MISSING, Field(title="Pairs")] = MISSING
-    sub: Annotated[dict[str, list[str]] | MISSING, Field(title="Sub")] = MISSING
-    canon: Annotated[dict[str, str] | MISSING, Field(title="Canon")] = MISSING
-    commands: Annotated[
-        dict[str, CommandCatalogMeta] | MISSING, Field(title="Commands")
-    ] = MISSING
+    sub: dict[str, list[str]] | MISSING = MISSING
+    canon: dict[str, str] | MISSING = MISSING
+    commands: dict[str, CommandCatalogMeta] | MISSING = MISSING
     categories: Annotated[
         list[CommandCategory] | MISSING, Field(title="Categories")
     ] = MISSING
-    skills: Annotated[dict[str, SkillCatalogEntry] | MISSING, Field(title="Skills")] = (
-        MISSING
-    )
-    skill_count: Annotated[int, Field(title="Skill Count")] = 0
-    warning: Annotated[str, Field(title="Warning")] = ""
-    plugin_discovery_error: Annotated[str, Field(title="Plugin Discovery Error")] = ""
-    plugin_commands: Annotated[
-        dict[str, str] | MISSING, Field(title="Plugin Commands")
-    ] = MISSING
+    skills: dict[str, SkillCatalogEntry] | MISSING = MISSING
+    skill_count: int = 0
+    warning: str = ""
+    plugin_discovery_error: str = ""
+    plugin_commands: dict[str, str] | MISSING = MISSING

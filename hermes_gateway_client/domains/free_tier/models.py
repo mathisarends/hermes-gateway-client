@@ -3,85 +3,70 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class FreeTierChallengeType(StrEnum):
     BROWSER = "browser"
 
 
-class FreeTierAckNoticeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    acked: Annotated[bool, Field(title="Acked")]
+class FreeTierAckNoticeResult(IncomingModel):
+    acked: bool
 
 
-class FreeTierChallengePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    type: Annotated[Literal[FreeTierChallengeType.BROWSER], Field(title="Type")]
-    url: Annotated[str, Field(title="Url")]
-    required: Annotated[bool, Field(title="Required")]
-    expires_in: Annotated[int, Field(title="Expires In")]
-    message: Annotated[str, Field(title="Message")]
-    attempt: Annotated[int, Field(title="Attempt")] = 0
+class FreeTierChallengePayload(IncomingModel):
+    type: Literal[FreeTierChallengeType.BROWSER]
+    url: str
+    required: bool
+    expires_in: int
+    message: str
+    attempt: int = 0
 
 
-class FreeTierChallengeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    accepted: Annotated[bool, Field(title="Accepted")]
+class FreeTierChallengeResult(IncomingModel):
+    accepted: bool
 
 
 class FreeTierChallengeResultParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    url: Annotated[str, Field(title="Url")]
-    attempt: Annotated[int, Field(title="Attempt")] = 0
-    outcome: Annotated[
-        Literal[
-            "done", "failed", "closed", "timeout", "refused", "error", "unsupported"
-        ],
-        Field(title="Outcome"),
+    profile: str | None = None
+    url: str
+    attempt: int = 0
+    outcome: Literal[
+        "done", "failed", "closed", "timeout", "refused", "error", "unsupported"
     ]
 
 
 class FreeTierClaimNudgeParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    kind: Annotated[Literal["trial", "connector"], Field(title="Kind")] = "trial"
+    profile: str | None = None
+    kind: Literal["trial", "connector"] = "trial"
 
 
-class FreeTierClaimNudgeResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    claimed: Annotated[bool, Field(title="Claimed")]
+class FreeTierClaimNudgeResult(IncomingModel):
+    claimed: bool
 
 
-class FreeTierProvisionResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    has_guest: Annotated[bool, Field(title="Has Guest")]
-    enabled: Annotated[bool, Field(title="Enabled")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    error_code: Annotated[str | None, Field(title="Error Code")] = None
-    retryable: Annotated[bool | None, Field(title="Retryable")] = None
-    retry_after: Annotated[int | None, Field(title="Retry After")] = None
+class FreeTierProvisionResult(IncomingModel):
+    has_guest: bool
+    enabled: bool
+    error: str | None = None
+    error_code: str | None = None
+    retryable: bool | None = None
+    retry_after: int | None = None
 
 
-class FreeTierStatusResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    has_guest: Annotated[bool, Field(title="Has Guest")]
-    enabled: Annotated[bool, Field(title="Enabled")]
-    available: Annotated[bool, Field(title="Available")]
-    notice_pending: Annotated[bool, Field(title="Notice Pending")]
-    model: Annotated[str, Field(title="Model")]
-    label: Annotated[str, Field(title="Label")]
-    error: Annotated[str | None, Field(title="Error")] = None
-    error_code: Annotated[str | None, Field(title="Error Code")] = None
-    retryable: Annotated[bool | None, Field(title="Retryable")] = None
-    retry_after: Annotated[int | None, Field(title="Retry After")] = None
+class FreeTierStatusResult(IncomingModel):
+    has_guest: bool
+    enabled: bool
+    available: bool
+    notice_pending: bool
+    model: str
+    label: str
+    error: str | None = None
+    error_code: str | None = None
+    retryable: bool | None = None
+    retry_after: int | None = None
     challenge: FreeTierChallengePayload | None = None
-    nudge_due_in: Annotated[int | None, Field(title="Nudge Due In")] = None
-    connector_nudge_due_in: Annotated[
-        int | None, Field(title="Connector Nudge Due In")
-    ] = None
+    nudge_due_in: int | None = None
+    connector_nudge_due_in: int | None = None

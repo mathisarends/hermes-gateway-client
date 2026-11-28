@@ -4,24 +4,22 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class LlmOneshotParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    template: Annotated[str | None, Field(title="Template")] = None
-    instructions: Annotated[str | None, Field(title="Instructions")] = None
-    input: Annotated[str | None, Field(title="Input")] = None
+    profile: str | None = None
+    template: str | None = None
+    instructions: str | None = None
+    input: str | None = None
     variables: Annotated[dict[str, Any] | None, Field(title="Variables")] = None
-    task: Annotated[str | None, Field(title="Task")] = None
-    temperature: Annotated[float | None, Field(title="Temperature")] = None
-    max_tokens: Annotated[int | None, Field(title="Max Tokens")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
+    task: str | None = None
+    temperature: float | None = None
+    max_tokens: int | None = None
+    session_id: str | None = None
 
 
-class LlmOneshotResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    text: Annotated[str, Field(title="Text")]
+class LlmOneshotResult(IncomingModel):
+    text: str

@@ -4,94 +4,80 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.shared.models import PlanUsage
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import PlanUsage
 
 
-class ModelCapabilities(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    fast: Annotated[bool, Field(title="Fast")]
-    ultrafast: Annotated[bool, Field(title="Ultrafast")] = False
-    daybreak: Annotated[bool, Field(title="Daybreak")] = False
-    reasoning: Annotated[bool, Field(title="Reasoning")]
-    can_disable_reasoning: Annotated[
-        bool | None, Field(title="Can Disable Reasoning")
-    ] = None
+class ModelCapabilities(IncomingModel):
+    fast: bool
+    ultrafast: bool = False
+    daybreak: bool = False
+    reasoning: bool
+    can_disable_reasoning: bool | None = None
 
 
 class ModelDisconnectParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    slug: Annotated[str, Field(title="Slug")]
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
+    slug: str
+    session_id: str | None = None
 
 
-class ModelDisconnectResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    slug: Annotated[str, Field(title="Slug")]
-    name: Annotated[str, Field(title="Name")]
-    disconnected: Annotated[bool, Field(title="Disconnected")]
+class ModelDisconnectResult(IncomingModel):
+    slug: str
+    name: str
+    disconnected: bool
 
 
 class ModelOptionsParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    explicit_only: Annotated[bool, Field(title="Explicit Only")] = False
-    include_unconfigured: Annotated[bool, Field(title="Include Unconfigured")] = False
-    refresh: Annotated[bool, Field(title="Refresh")] = False
+    profile: str | None = None
+    session_id: str | None = None
+    explicit_only: bool = False
+    include_unconfigured: bool = False
+    refresh: bool = False
 
 
-class ModelPricing(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    input: Annotated[str, Field(title="Input")]
-    output: Annotated[str, Field(title="Output")]
-    cache: Annotated[str | None, Field(title="Cache")] = None
-    free: Annotated[bool, Field(title="Free")]
-    discount_percent: Annotated[int | None, Field(title="Discount Percent")] = None
-    was_input: Annotated[str | None, Field(title="Was Input")] = None
-    was_output: Annotated[str | None, Field(title="Was Output")] = None
+class ModelPricing(IncomingModel):
+    input: str
+    output: str
+    cache: str | None = None
+    free: bool
+    discount_percent: int | None = None
+    was_input: str | None = None
+    was_output: str | None = None
 
 
 class ModelSaveKeyParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    slug: Annotated[str, Field(title="Slug")]
-    api_key: Annotated[str, Field(title="Api Key")]
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
+    slug: str
+    api_key: str
+    session_id: str | None = None
 
 
-class ProviderLimit(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    scope: Annotated[Literal["account", "models"], Field(title="Scope")]
-    resets_at: Annotated[str | None, Field(title="Resets At")] = None
+class ProviderLimit(IncomingModel):
+    scope: Literal["account", "models"]
+    resets_at: str | None = None
     models: Annotated[dict[str, str] | None, Field(title="Models")] = None
 
 
-class ProviderUsageWindow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    label: Annotated[str, Field(title="Label")]
-    used_percent: Annotated[float, Field(title="Used Percent")]
-    resets_at: Annotated[str | None, Field(title="Resets At")] = None
-    scope: Annotated[Literal["account", "model"], Field(title="Scope")] = "account"
+class ProviderUsageWindow(IncomingModel):
+    label: str
+    used_percent: float
+    resets_at: str | None = None
+    scope: Literal["account", "model"] = "account"
 
 
-class ProviderUsageAccount(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    id: Annotated[str, Field(title="Id")]
-    label: Annotated[str, Field(title="Label")] = ""
+class ProviderUsageAccount(IncomingModel):
+    id: str
+    label: str = ""
     windows: Annotated[list[ProviderUsageWindow] | MISSING, Field(title="Windows")] = (
         MISSING
     )
-    state: Annotated[
-        Literal["ready", "limited", "unknown", "unavailable"], Field(title="State")
-    ]
-    resets_at: Annotated[str | None, Field(title="Resets At")] = None
+    state: Literal["ready", "limited", "unknown", "unavailable"]
+    resets_at: str | None = None
 
 
-class ProviderUsage(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ProviderUsage(IncomingModel):
     windows: Annotated[list[ProviderUsageWindow] | MISSING, Field(title="Windows")] = (
         MISSING
     )
@@ -100,30 +86,29 @@ class ProviderUsage(BaseModel):
     )
 
 
-class ModelOptionProvider(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    slug: Annotated[str, Field(title="Slug")]
-    name: Annotated[str, Field(title="Name")]
+class ModelOptionProvider(IncomingModel):
+    slug: str
+    name: str
     models: Annotated[list[str] | MISSING, Field(title="Models")] = MISSING
-    total_models: Annotated[int | None, Field(title="Total Models")] = None
-    is_current: Annotated[bool | None, Field(title="Is Current")] = None
-    is_user_defined: Annotated[bool | None, Field(title="Is User Defined")] = None
-    source: Annotated[str | None, Field(title="Source")] = None
+    total_models: int | None = None
+    is_current: bool | None = None
+    is_user_defined: bool | None = None
+    source: str | None = None
     aliases: Annotated[list[str] | None, Field(title="Aliases")] = None
-    api_url: Annotated[str | None, Field(title="Api Url")] = None
-    auth_type: Annotated[str | None, Field(title="Auth Type")] = None
-    authenticated: Annotated[bool | None, Field(title="Authenticated")] = None
-    key_env: Annotated[str | None, Field(title="Key Env")] = None
-    warning: Annotated[str | None, Field(title="Warning")] = None
+    api_url: str | None = None
+    auth_type: str | None = None
+    authenticated: bool | None = None
+    key_env: str | None = None
+    warning: str | None = None
     featured_models: Annotated[list[str] | None, Field(title="Featured Models")] = None
     capabilities: Annotated[
         dict[str, ModelCapabilities] | None, Field(title="Capabilities")
     ] = None
     pricing: Annotated[dict[str, ModelPricing] | None, Field(title="Pricing")] = None
-    pricing_pending: Annotated[bool | None, Field(title="Pricing Pending")] = None
-    free_tier: Annotated[bool | None, Field(title="Free Tier")] = None
-    free_tier_pending: Annotated[bool | None, Field(title="Free Tier Pending")] = None
-    free_tier_row: Annotated[bool | None, Field(title="Free Tier Row")] = None
+    pricing_pending: bool | None = None
+    free_tier: bool | None = None
+    free_tier_pending: bool | None = None
+    free_tier_row: bool | None = None
     unavailable_models: Annotated[
         list[str] | None, Field(title="Unavailable Models")
     ] = None
@@ -133,13 +118,11 @@ class ModelOptionProvider(BaseModel):
     usage: ProviderUsage | None = None
 
 
-class ModelOptionsResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ModelOptionsResult(IncomingModel):
     providers: Annotated[list[ModelOptionProvider], Field(title="Providers")]
-    model: Annotated[str, Field(title="Model")] = ""
-    provider: Annotated[str, Field(title="Provider")] = ""
+    model: str = ""
+    provider: str = ""
 
 
-class ModelSaveKeyResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ModelSaveKeyResult(IncomingModel):
     provider: ModelOptionProvider

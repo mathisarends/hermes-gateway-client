@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
+
+from hermes_gateway_client._model import IncomingModel
 
 
 class TourPreset(RootModel[Literal["quick", "full"]]):
@@ -17,23 +19,21 @@ class TourPreset(RootModel[Literal["quick", "full"]]):
     ]
 
 
-class TourStep(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    selector: Annotated[str | None, Field(title="Selector")] = None
-    title: Annotated[str | None, Field(title="Title")] = None
-    text: Annotated[str | None, Field(title="Text")] = None
-    side: Annotated[str | None, Field(title="Side")] = None
+class TourStep(IncomingModel):
+    selector: str | None = None
+    title: str | None = None
+    text: str | None = None
+    side: str | None = None
 
 
-class TourRequestParams(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    action: Annotated[str, Field(title="Action")]
-    surface: Annotated[str | None, Field(title="Surface")] = None
-    selector: Annotated[str | None, Field(title="Selector")] = None
-    title: Annotated[str | None, Field(title="Title")] = None
-    text: Annotated[str | None, Field(title="Text")] = None
-    side: Annotated[str | None, Field(title="Side")] = None
+class TourRequestParams(IncomingModel):
+    session_id: str
+    action: str
+    surface: str | None = None
+    selector: str | None = None
+    title: str | None = None
+    text: str | None = None
+    side: str | None = None
     steps: Annotated[list[TourStep] | None, Field(title="Steps")] = None
-    step_index: Annotated[int | None, Field(title="Step Index")] = None
+    step_index: int | None = None
     preset: Literal["quick", "full"] | None = None

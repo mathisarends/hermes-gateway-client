@@ -4,91 +4,80 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
-class CanonicalAttachedImageResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str | None, Field(title="Name")] = None
-    width: Annotated[int | None, Field(title="Width")] = None
-    height: Annotated[int | None, Field(title="Height")] = None
-    token_estimate: Annotated[int | None, Field(title="Token Estimate")] = None
-    attached: Annotated[bool, Field(title="Attached")]
-    path: Annotated[str | None, Field(title="Path")] = None
-    count: Annotated[int | None, Field(title="Count")] = None
-    remainder: Annotated[str | None, Field(title="Remainder")] = None
-    text: Annotated[str | None, Field(title="Text")] = None
-    bytes: Annotated[int | None, Field(title="Bytes")] = None
-    message: Annotated[str | None, Field(title="Message")] = None
-    mime: Annotated[str, Field(title="Mime")]
+class CanonicalAttachedImageResult(IncomingModel):
+    name: str | None = None
+    width: int | None = None
+    height: int | None = None
+    token_estimate: int | None = None
+    attached: bool
+    path: str | None = None
+    count: int | None = None
+    remainder: str | None = None
+    text: str | None = None
+    bytes: int | None = None
+    message: str | None = None
+    mime: str
 
 
 class ImageAttachBytesParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    content_base64: Annotated[str | None, Field(title="Content Base64")] = None
-    data: Annotated[str | None, Field(title="Data")] = None
-    filename: Annotated[str | None, Field(title="Filename")] = None
-    ext: Annotated[str | None, Field(title="Ext")] = None
+    session_id: str
+    profile: str | None = None
+    content_base64: str | None = None
+    data: str | None = None
+    filename: str | None = None
+    ext: str | None = None
 
 
 class ImageAttachParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    path: Annotated[str, Field(title="Path")]
+    session_id: str
+    profile: str | None = None
+    path: str
 
 
 class ImageDetachParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str, Field(title="Session Id")]
-    profile: Annotated[str | None, Field(title="Profile")] = None
-    path: Annotated[str, Field(title="Path")]
+    session_id: str
+    profile: str | None = None
+    path: str
 
 
-class ImageDetachResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    detached: Annotated[bool, Field(title="Detached")]
-    count: Annotated[int, Field(title="Count")]
+class ImageDetachResult(IncomingModel):
+    detached: bool
+    count: int
 
 
 class ImageGenerateParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    prompt: Annotated[str | None, Field(title="Prompt")] = None
-    aspect_ratio: Annotated[str | None, Field(title="Aspect Ratio")] = None
-    probe: Annotated[Any, Field(title="Probe")] = None
-    max_bytes: Annotated[int | None, Field(title="Max Bytes")] = None
+    prompt: str | None = None
+    aspect_ratio: str | None = None
+    probe: Any = None
+    max_bytes: int | None = None
 
 
-class ImageGenerateResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    available: Annotated[bool, Field(title="Available")]
-    success: Annotated[bool | None, Field(title="Success")] = None
-    image: Annotated[str | None, Field(title="Image")] = None
-    image_data: Annotated[str | None, Field(title="Image Data")] = None
-    error: Annotated[str | None, Field(title="Error")] = None
+class ImageGenerateResult(IncomingModel):
+    available: bool
+    success: bool | None = None
+    image: str | None = None
+    image_data: str | None = None
+    error: str | None = None
 
 
 class ImageRenderParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    path: Annotated[str, Field(title="Path")]
-    cols: Annotated[int, Field(title="Cols")]
-    rows: Annotated[int, Field(title="Rows")]
-    graphics: Annotated[bool, Field(title="Graphics")] = False
-    terminal: Annotated[Literal["kitty", "unicode"], Field(title="Terminal")] = (
-        "unicode"
-    )
+    path: str
+    cols: int
+    rows: int
+    graphics: bool = False
+    terminal: Literal["kitty", "unicode"] = "unicode"
 
 
-class ImageRenderResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    mode: Annotated[Literal["kitty", "unicode", "off"], Field(title="Mode")]
-    cols: Annotated[int | None, Field(title="Cols")] = None
-    rows: Annotated[int | None, Field(title="Rows")] = None
-    color: Annotated[str | None, Field(title="Color")] = None
-    transmit: Annotated[str | None, Field(title="Transmit")] = None
+class ImageRenderResult(IncomingModel):
+    mode: Literal["kitty", "unicode", "off"]
+    cols: int | None = None
+    rows: int | None = None
+    color: str | None = None
+    transmit: str | None = None
     placeholder: Annotated[list[str] | None, Field(title="Placeholder")] = None
     cells: Annotated[list[list[list[int]]] | None, Field(title="Cells")] = None

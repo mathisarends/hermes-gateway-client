@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
+
+from hermes_gateway_client._model import IncomingModel
 
 
-class SecretRequestParams(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    env_var: Annotated[str, Field(title="Env Var")]
-    prompt: Annotated[str, Field(title="Prompt")]
+class SecretRequestParams(IncomingModel):
+    session_id: str
+    env_var: str
+    prompt: str
     metadata: Annotated[dict[str, Any] | None, Field(title="Metadata")] = None

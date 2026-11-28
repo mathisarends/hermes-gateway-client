@@ -4,40 +4,36 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class ReloadEnvParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str | None = None
+    profile: str | None = None
 
 
-class ReloadEnvResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    updated: Annotated[int, Field(title="Updated")]
+class ReloadEnvResult(IncomingModel):
+    updated: int
 
 
 class ReloadMcpParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    confirm: Annotated[bool, Field(title="Confirm")] = False
-    always: Annotated[bool, Field(title="Always")] = False
-    rev: Annotated[str | None, Field(title="Rev")] = None
+    session_id: str | None = None
+    confirm: bool = False
+    always: bool = False
+    rev: str | None = None
 
 
-class ReloadMcpResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ReloadMcpResult(IncomingModel):
     status: Annotated[
         Literal["confirm_required", "reloaded"], Field(title="ReloadMcpStatus")
     ]
-    message: Annotated[str | None, Field(title="Message")] = None
-    loaded_rev: Annotated[str | None, Field(title="Loaded Rev")] = None
-    coalesced: Annotated[bool | None, Field(title="Coalesced")] = None
-    turn_isolation: Annotated[bool | None, Field(title="Turn Isolation")] = None
-    host_ack: Annotated[Any, Field(title="Host Ack")] = None
+    message: str | None = None
+    loaded_rev: str | None = None
+    coalesced: bool | None = None
+    turn_isolation: bool | None = None
+    host_ack: Any = None
     session: Literal["applied", "unchanged", "busy"] | None = None
     unavailable: Annotated[list[str] | None, Field(title="Unavailable")] = None
     session_servers: Annotated[list[str] | None, Field(title="Session Servers")] = None

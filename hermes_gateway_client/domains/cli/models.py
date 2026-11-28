@@ -4,21 +4,19 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class CliExecParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
     argv: Annotated[list[str], Field(title="Argv")]
-    timeout: Annotated[int | None, Field(title="Timeout")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    timeout: int | None = None
+    profile: str | None = None
 
 
-class CliExecResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    blocked: Annotated[bool, Field(title="Blocked")]
-    code: Annotated[int, Field(title="Code")]
-    output: Annotated[str, Field(title="Output")]
-    hint: Annotated[str | None, Field(title="Hint")] = None
+class CliExecResult(IncomingModel):
+    blocked: bool
+    code: int
+    output: str
+    hint: str | None = None

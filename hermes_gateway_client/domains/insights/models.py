@@ -2,21 +2,15 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated
-
-from pydantic import BaseModel, ConfigDict, Field
-
-from hermes_gateway_client.rpc import RequestParams
+from hermes_gateway_client._model import IncomingModel, RequestParams
 
 
 class InsightsGetParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
-    days: Annotated[int | None, Field(title="Days")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    days: int | None = None
+    profile: str | None = None
 
 
-class InsightsGetResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    days: Annotated[int, Field(title="Days")]
-    sessions: Annotated[int, Field(title="Sessions")]
-    messages: Annotated[int, Field(title="Messages")]
+class InsightsGetResult(IncomingModel):
+    days: int
+    sessions: int
+    messages: int

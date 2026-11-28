@@ -4,21 +4,19 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import Field, RootModel
 
-from hermes_gateway_client.domains.shared.models import SessionLiveInfo
-from hermes_gateway_client.rpc import RequestParams
-
-
-class ToolShowRow(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
-    description: Annotated[str, Field(title="Description")]
+from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.domains.models import SessionLiveInfo
 
 
-class ToolShowSection(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    name: Annotated[str, Field(title="Name")]
+class ToolShowRow(IncomingModel):
+    name: str
+    description: str
+
+
+class ToolShowSection(IncomingModel):
+    name: str
     tools: Annotated[list[ToolShowRow], Field(title="Tools")]
 
 
@@ -27,24 +25,21 @@ class ToolsAction(RootModel[Literal["enable", "disable"]]):
 
 
 class ToolsConfigureParams(RequestParams):
-    model_config = ConfigDict(extra="forbid")
     action: Annotated[Literal["enable", "disable"], Field(title="ToolsAction")]
     names: Annotated[list[str], Field(title="Names")]
-    session_id: Annotated[str | None, Field(title="Session Id")] = None
-    profile: Annotated[str | None, Field(title="Profile")] = None
+    session_id: str | None = None
+    profile: str | None = None
 
 
-class ToolsShowResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ToolsShowResult(IncomingModel):
     sections: Annotated[list[ToolShowSection], Field(title="Sections")]
-    total: Annotated[int, Field(title="Total")]
+    total: int
 
 
-class ToolsConfigureResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class ToolsConfigureResult(IncomingModel):
     changed: Annotated[list[str], Field(title="Changed")]
     enabled_toolsets: Annotated[list[str], Field(title="Enabled Toolsets")]
     info: SessionLiveInfo | None = None
     missing_servers: Annotated[list[str], Field(title="Missing Servers")]
-    reset: Annotated[bool, Field(title="Reset")]
+    reset: bool
     unknown: Annotated[list[str], Field(title="Unknown")]

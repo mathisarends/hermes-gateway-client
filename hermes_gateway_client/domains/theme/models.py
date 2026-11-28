@@ -6,22 +6,22 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from hermes_gateway_client._model import IncomingModel
 
-class ThemeApplyRequestParams(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
-    accent: Annotated[str | None, Field(title="Accent")] = None
+
+class ThemeApplyRequestParams(IncomingModel):
+    session_id: str
+    accent: str | None = None
     mode: Literal["light", "dark", "system"] | None = None
-    layout: Annotated[str | None, Field(title="Layout")] = None
+    layout: str | None = None
 
 
 class ThemeMode(RootModel[Literal["light", "dark", "system"]]):
     root: Annotated[Literal["light", "dark", "system"], Field(title="ThemeMode")]
 
 
-class ThemePickRequestParams(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    session_id: Annotated[str, Field(title="Session Id")]
+class ThemePickRequestParams(IncomingModel):
+    session_id: str
     picker: Annotated[Literal["accent", "layout"], Field(title="ThemePicker")]
 
 
@@ -31,13 +31,13 @@ class ThemePicker(RootModel[Literal["accent", "layout"]]):
 
 class ThemeValues(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    accent: Annotated[str | None, Field(title="Accent")] = None
+    accent: str | None = None
     mode: Literal["light", "dark", "system"] | None = None
-    layout: Annotated[str | None, Field(title="Layout")] = None
+    layout: str | None = None
 
 
 class ThemePickResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
     picked: ThemeValues | None = None
-    said: Annotated[str | None, Field(title="Said")] = None
-    cancelled: Annotated[bool | None, Field(title="Cancelled")] = None
+    said: str | None = None
+    cancelled: bool | None = None

@@ -2,11 +2,8 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
-from typing import Annotated
-
-from pydantic import BaseModel, ConfigDict, Field
+from hermes_gateway_client._model import IncomingModel
 
 
-class NoticePayload(BaseModel):
-    model_config = ConfigDict(extra="allow")
-    message: Annotated[str, Field(title="Message")]
+class NoticePayload(IncomingModel):
+    message: str
