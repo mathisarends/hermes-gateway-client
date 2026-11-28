@@ -7,12 +7,23 @@ from websockets.asyncio.server import serve
 
 import hermes_gateway_client.channel as channel
 from hermes_gateway_client import (
-    Connection, GatewayConnectError, GatewayDisconnectedError, GatewayNotSentError,
-    GatewayProtocolError, GatewayRPCError, GatewayTimeoutError, HermesGatewayClient,
+    Connection,
+    GatewayConnectError,
+    GatewayDisconnectedError,
+    GatewayNotSentError,
+    GatewayProtocolError,
+    GatewayRPCError,
+    GatewayTimeoutError,
+    HermesGatewayClient,
 )
 from hermes_gateway_client.models import (
-    ApprovalRequestParams, ApprovalResult, CanonicalApprovalParams,
-    MessageDeltaPayload, PingParams, PingResult, PromptResponseResult,
+    ApprovalRequestParams,
+    ApprovalResult,
+    CanonicalApprovalParams,
+    MessageDeltaPayload,
+    PingParams,
+    PingResult,
+    PromptResponseResult,
 )
 from hermes_gateway_client.testing import FakeGateway
 
@@ -142,7 +153,9 @@ async def test_invalid_result_rpc_error_timeout_and_disconnect():
 
 @pytest.mark.parametrize("case", ["subprotocol", "wrong_event", "timeout", "bad_ready"])
 async def test_handshake_failures(case):
-    gateway = FakeGateway(auto_ready=False, subprotocol="other" if case == "subprotocol" else "hermes-gateway-v1")
+    gateway = FakeGateway(
+        auto_ready=False, subprotocol="other" if case == "subprotocol" else "hermes-gateway-v1"
+    )
     if case in ("wrong_event", "bad_ready"):
         gateway.event("gateway.ready" if case == "bad_ready" else "message.delta", {})
     with pytest.raises(GatewayConnectError):
@@ -173,8 +186,18 @@ async def test_real_websocket():
 
     async def server(socket):
         offered.append(socket.request.headers["Sec-WebSocket-Protocol"])
-        await socket.send(json.dumps({"jsonrpc": "2.0", "method": "event", "params": {"type": "gateway.ready",
-                                    "payload": {"skin": {}, "change_events": False, "replay_epoch": "real"}}}))
+        await socket.send(
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "method": "event",
+                    "params": {
+                        "type": "gateway.ready",
+                        "payload": {"skin": {}, "change_events": False, "replay_epoch": "real"},
+                    },
+                }
+            )
+        )
         for expected, result in [("client.capabilities", {"server_requests": []}), ("ping", {"pong": True})]:
             msg = json.loads(await socket.recv())
             assert msg["method"] == expected

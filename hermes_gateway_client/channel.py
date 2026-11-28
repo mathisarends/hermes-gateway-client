@@ -1,4 +1,5 @@
 """Bidirectional JSON-RPC. The reader never executes an application callback inline."""
+
 from __future__ import annotations
 
 import asyncio
@@ -8,8 +9,11 @@ from collections.abc import Awaitable, Callable, Coroutine
 from typing import Any
 
 from .errors import (
-    GatewayDisconnectedError, GatewayNotSentError, GatewayProtocolError,
-    GatewayRPCError, GatewayTimeoutError,
+    GatewayDisconnectedError,
+    GatewayNotSentError,
+    GatewayProtocolError,
+    GatewayRPCError,
+    GatewayTimeoutError,
 )
 from .transport import Transport
 
@@ -37,15 +41,26 @@ def decode(raw: str) -> Frame:
 
 def event_params(frame: Frame) -> Frame:
     params = frame.get("params")
-    if (frame.get("method") != "event" or "id" in frame or not isinstance(params, dict)
-            or not isinstance(params.get("type"), str)):
+    if (
+        frame.get("method") != "event"
+        or "id" in frame
+        or not isinstance(params, dict)
+        or not isinstance(params.get("type"), str)
+    ):
         raise GatewayProtocolError("Invalid event envelope", frame)
     return params
 
 
 class Channel:
-    def __init__(self, transport: Transport, event: EventHandler, request: RequestHandler,
-                 error: Callable[[Exception], None], queue_size: int = 256, stall_timeout: float = 30):
+    def __init__(
+        self,
+        transport: Transport,
+        event: EventHandler,
+        request: RequestHandler,
+        error: Callable[[Exception], None],
+        queue_size: int = 256,
+        stall_timeout: float = 30,
+    ):
         if queue_size < 1:
             raise ValueError("queue_size must be positive")
         self.transport = transport
@@ -66,7 +81,9 @@ class Channel:
         try:
             self._error(error)
         except Exception as exc:
-            asyncio.get_running_loop().call_exception_handler({"message": "Gateway error callback failed", "exception": exc})
+            asyncio.get_running_loop().call_exception_handler(
+                {"message": "Gateway error callback failed", "exception": exc}
+            )
 
     def _spawn(self, work: Coroutine[Any, Any, None]) -> asyncio.Task[None]:
         task = asyncio.create_task(work)
@@ -96,7 +113,9 @@ class Channel:
                 raise GatewayDisconnectedError("Heartbeat acknowledgement timed out")
             ident = f"heartbeat-{next(self._ids)}"
             self._pings.add(ident)
-            await self.transport.send(json.dumps({"jsonrpc": "2.0", "id": ident, "method": "gateway.ping", "params": {}}))
+            await self.transport.send(
+                json.dumps({"jsonrpc": "2.0", "id": ident, "method": "gateway.ping", "params": {}})
+            )
 
     def _stop(self, cause: Exception | None = None) -> None:
         if self.closed.is_set():
@@ -122,7 +141,9 @@ class Channel:
         if self.closed.is_set() or not self.transport.is_open:
             raise GatewayNotSentError("Connection closed before send")
         ident = next(self._ids)
-        wire = json.dumps({"jsonrpc": "2.0", "id": ident, "method": method, "params": params}, allow_nan=False)
+        wire = json.dumps(
+            {"jsonrpc": "2.0", "id": ident, "method": method, "params": params}, allow_nan=False
+        )
         future: asyncio.Future[Frame] = asyncio.get_running_loop().create_future()
         self._pending[ident] = future
         try:
@@ -155,8 +176,12 @@ class Channel:
                     self._last_response = asyncio.get_running_loop().time()
                     self._response(frame, future)
             elif "id" in frame:
-                if (not isinstance(ident, (str, int)) or isinstance(ident, bool)
-                        or ident in self._requests or not isinstance(frame["method"], str)):
+                if (
+                    not isinstance(ident, (str, int))
+                    or isinstance(ident, bool)
+                    or ident in self._requests
+                    or not isinstance(frame["method"], str)
+                ):
                     raise GatewayProtocolError("Invalid or duplicate server request", frame)
                 self._requests[ident] = self._spawn(self._serve(ident, frame))
             elif frame["method"] == "event":
@@ -174,8 +199,12 @@ class Channel:
             future.set_result(frame)
             return
         error = frame.get("error")
-        if ("result" not in frame and isinstance(error, dict) and type(error.get("code")) is int
-                and isinstance(error.get("message"), str)):
+        if (
+            "result" not in frame
+            and isinstance(error, dict)
+            and type(error.get("code")) is int
+            and isinstance(error.get("message"), str)
+        ):
             future.set_exception(GatewayRPCError(error["code"], error["message"], error.get("data")))
         else:
             future.set_exception(GatewayProtocolError("Invalid JSON-RPC response", frame))

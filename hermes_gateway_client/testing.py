@@ -1,4 +1,5 @@
 """A single in-memory gateway connection for testing application code."""
+
 from __future__ import annotations
 
 import asyncio
@@ -41,10 +42,19 @@ class _MemoryTransport:
 class FakeGateway:
     """Pass open as transport_factory. receive() observes every client frame, including handshake."""
 
-    def __init__(self, *, canonical: bool = False, heartbeat: bool = False,
-                 subprotocol: str | None = "hermes-gateway-v1", auto_ready: bool = True,
-                 auto_handshake: bool = True, auto_pong: bool = True):
-        self.connection = Connection("ws://test.invalid/api/ws", ["hermes-gateway-v1", "hermes-gateway-ticket.test"])
+    def __init__(
+        self,
+        *,
+        canonical: bool = False,
+        heartbeat: bool = False,
+        subprotocol: str | None = "hermes-gateway-v1",
+        auto_ready: bool = True,
+        auto_handshake: bool = True,
+        auto_pong: bool = True,
+    ):
+        self.connection = Connection(
+            "ws://test.invalid/api/ws", ["hermes-gateway-v1", "hermes-gateway-ticket.test"]
+        )
         self.subprotocol = subprotocol
         self.auto_handshake = auto_handshake
         self.auto_pong = auto_pong
@@ -53,8 +63,16 @@ class FakeGateway:
         self._transport = _MemoryTransport(self)
         self._used = False
         if auto_ready:
-            self.event("gateway.ready", {"skin": {}, "change_events": True, "replay_epoch": "test",
-                                        "session_authority": canonical, "heartbeat": heartbeat})
+            self.event(
+                "gateway.ready",
+                {
+                    "skin": {},
+                    "change_events": True,
+                    "replay_epoch": "test",
+                    "session_authority": canonical,
+                    "heartbeat": heartbeat,
+                },
+            )
 
     async def open(self, connection: Connection) -> Transport:
         if self._used:

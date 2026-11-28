@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["pydantic>=2.12,<3", "websockets>=15,<17"]
 
 [project.optional-dependencies]
-codegen = ["datamodel-code-generator==0.104.0"]
+codegen = ["datamodel-code-generator[black,isort]==0.104.0"]
 
 [project.scripts]
 hermes-gateway-codegen = "hermes_gateway_client.codegen:main"

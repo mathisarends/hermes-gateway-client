@@ -167,6 +167,14 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/50/b4/327d24246fd1405a5b8ce590d57a9f3abe45a40ba0c67742f5cbca15c45b/datamodel_code_generator-0.104.0-py3-none-any.whl", hash = "sha256:380809c4a5e031ab9a1acfa886cfc4177caba3309f18350f4cf5ea1e0939981c", size = 2657506, upload-time = "2026-11-27T19:17:30.198Z" },
 ]
 
+[package.optional-dependencies]
+black = [
+    { name = "black", marker = "sys_platform != 'emscripten'" },
+]
+isort = [
+    { name = "isort", marker = "sys_platform != 'emscripten'" },
+]
+
 [[package]]
 name = "genson"
 version = "1.4.0"
@@ -187,7 +195,7 @@ dependencies = [
 
 [package.optional-dependencies]
 codegen = [
-    { name = "datamodel-code-generator" },
+    { name = "datamodel-code-generator", extra = ["black", "isort"] },
 ]
 
 [package.dev-dependencies]
@@ -199,7 +207,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "datamodel-code-generator", marker = "extra == 'codegen'", specifier = "==0.104.0" },
+    { name = "datamodel-code-generator", extras = ["black", "isort"], marker = "extra == 'codegen'", specifier = "==0.104.0" },
     { name = "pydantic", specifier = ">=2.12,<3" },
     { name = "websockets", specifier = ">=15,<17" },
 ]

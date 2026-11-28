@@ -11,7 +11,10 @@ from pydantic import BaseModel, ValidationError
 from ._generated.api import GatewayFacade
 from ._generated.events import Subscriptions, Unsubscribe
 from ._generated.models import (
-    CanonicalClientIdentity, ClientCapabilitiesParams, ClientCapabilitiesResult, GatewayReadyPayload,
+    CanonicalClientIdentity,
+    ClientCapabilitiesParams,
+    ClientCapabilitiesResult,
+    GatewayReadyPayload,
 )
 from ._generated.registry import CANONICAL_METHODS, CLIENT_METHODS, NOTIFICATIONS, SERVER_REQUESTS
 from .channel import Channel, Frame, UnhandledRequest, decode, event_params
@@ -24,7 +27,7 @@ Handler = Callable[..., Awaitable[Any]]
 
 def incoming(model: type[Model], value: Any, frame: Frame) -> Model:
     try:
-        return model.model_validate(value, extra="allow")
+        return model.model_validate(value, extra="allow", strict=True)
     except ValidationError as exc:
         raise GatewayProtocolError(f"Invalid {model.__name__}", frame, exc) from exc
 
@@ -33,7 +36,9 @@ def outgoing(model: type[BaseModel], value: BaseModel) -> Any:
     if not isinstance(value, model):
         raise TypeError(f"Expected {model.__name__}, got {type(value).__name__}")
     data = value.model_dump(mode="json", by_alias=True, exclude_unset=True)
-    return model.model_validate(data, extra="forbid").model_dump(mode="json", by_alias=True, exclude_unset=True)
+    return model.model_validate(data, extra="forbid", strict=True).model_dump(
+        mode="json", by_alias=True, exclude_unset=True
+    )
 
 
 def report_error(exc: Exception) -> None:
@@ -56,12 +61,17 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
 
     @classmethod
     @asynccontextmanager
-    async def connect(cls, connection: Connection, *,
-                      setup: Callable[[HermesGatewayClient], None] | None = None,
-                      identity: CanonicalClientIdentity | None = None,
-                      on_error: Callable[[Exception], None] = report_error,
-                      transport_factory: Callable[[Connection], Awaitable[Transport]] = WebSocketTransport.open,
-                      connect_timeout: float = 15, queue_size: int = 256) -> AsyncIterator[HermesGatewayClient]:
+    async def connect(
+        cls,
+        connection: Connection,
+        *,
+        setup: Callable[[HermesGatewayClient], None] | None = None,
+        identity: CanonicalClientIdentity | None = None,
+        on_error: Callable[[Exception], None] = report_error,
+        transport_factory: Callable[[Connection], Awaitable[Transport]] = WebSocketTransport.open,
+        connect_timeout: float = 15,
+        queue_size: int = 256,
+    ) -> AsyncIterator[HermesGatewayClient]:
         """Open one ticket-bearing connection. Register server handlers in setup."""
         transport = None
         client = None
@@ -82,7 +92,8 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
                         setup(client)
                     client._channel.start(frame, bool(client.ready.heartbeat))
                     client.capabilities = await client.client.capabilities(
-                        ClientCapabilitiesParams(server_requests=bool(client._handlers)))
+                        ClientCapabilitiesParams(server_requests=bool(client._handlers))
+                    )
                     if identity is not None:
                         await client.client.capabilities(ClientCapabilitiesParams(client=identity))
             except GatewayConnectError:
@@ -118,10 +129,13 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
         if name not in SERVER_REQUESTS or name in self._handlers:
             raise ValueError(f"Unknown or already handled server request {name}")
         self._handlers[name] = handler
+        active = True
 
         def remove() -> None:
-            if self._handlers.get(name) is handler:
-                del self._handlers[name]
+            nonlocal active
+            if active:
+                self._handlers.pop(name, None)
+                active = False
 
         return remove
 

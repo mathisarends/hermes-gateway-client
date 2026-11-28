@@ -1,4 +1,5 @@
 """Gateway failures, distinguished by whether delivery is still possible."""
+
 from typing import Any
 
 from pydantic import ValidationError
