@@ -6,6 +6,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class ProjectFacts(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -16,7 +18,7 @@ class ProjectFacts(BaseModel):
     contextFiles: Annotated[list[str], Field(title="Contextfiles")]
 
 
-class ProjectFactsParams(BaseModel):
+class ProjectFactsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     cwd: Annotated[str | None, Field(title="Cwd")] = None

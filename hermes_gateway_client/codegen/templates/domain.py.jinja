@@ -1,14 +1,23 @@
 {% from "methods.py.jinja" import method %}
-{% if methods | selectattr("overloaded") | list %}
-from typing import overload
-{% endif %}
+from __future__ import annotations
+import builtins
+from enum import StrEnum
+from typing import Any, Literal, overload
+from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RpcExecutor, decode_result
 {% for package, names in imports.items() %}
 from {{ package }} import {{ names | join(", ") }}
 {% endfor %}
-from hermes_gateway_client.rpc import RpcNamespace
 
-
-class {{ class_name }}(RpcNamespace):
+class {{ command }}(StrEnum):
 {% for rpc in methods %}
-{{ method(rpc) }}
+    {{ rpc.function.upper() }} = {{ rpc.name | repr }}
+{% endfor %}
+
+class {{ class_name }}:
+    def __init__(self, executor: RpcExecutor) -> None:
+        self._executor = executor
+
+{% for rpc in methods %}
+{{ method(rpc, command, "list" in methods | map(attribute="function") | list) }}
 {% endfor %}

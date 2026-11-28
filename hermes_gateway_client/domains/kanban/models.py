@@ -7,9 +7,10 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client.domains.shared.models import AdmissionStatus
+from hermes_gateway_client.rpc import RequestParams
 
 
-class KanbanRunParams(BaseModel):
+class KanbanRunParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     board: Annotated[str, Field(title="Board")]
     task_id: Annotated[str, Field(title="Task Id")]

@@ -1,12 +1,13 @@
 from pydantic import BaseModel
 
 from hermes_gateway_client.models import {{ models | join(", ") }}
+from hermes_gateway_client.rpc import MethodModels
 
 HERMES_VERSION = {{ version | repr }}
 CONTRACT_SHA256 = {{ digest | repr }}
 {% for key, table in tables.items() %}
 
-{{ key }}: dict[str, {% if key == "NOTIFICATIONS" %}type[BaseModel]{% else %}tuple[type[BaseModel], type[BaseModel]]{% endif %}] = {
+{{ key }}: dict[str, {% if key == "NOTIFICATIONS" %}type[BaseModel]{% elif key == "SERVER_REQUESTS" %}tuple[type[BaseModel], type[BaseModel]]{% else %}MethodModels{% endif %}] = {
 {% for name, operation in table | dictsort %}
     {{ name | repr }}: {% if operation.result %}({{ operation.params }}, {{ operation.result }}){% else %}{{ operation.params }}{% endif %},
 {% endfor %}

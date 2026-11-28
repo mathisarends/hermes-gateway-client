@@ -6,13 +6,15 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class TerminalClosePayload(BaseModel):
     model_config = ConfigDict(extra="allow")
     process_id: Annotated[str, Field(title="Process Id")]
 
 
-class TerminalResizeParams(BaseModel):
+class TerminalResizeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None

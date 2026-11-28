@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class DisplayImageSwitch(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -43,7 +45,7 @@ class DisplayLease(BaseModel):
     reason: Annotated[str, Field(title="Reason")] = ""
 
 
-class DisplayLeaseAcquireParams(BaseModel):
+class DisplayLeaseAcquireParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     viewer_id: Annotated[str, Field(title="Viewer Id")]
@@ -56,7 +58,7 @@ class DisplayLeasePayload(BaseModel):
     lease: DisplayLease
 
 
-class DisplayLeaseReleaseParams(BaseModel):
+class DisplayLeaseReleaseParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     viewer_id: Annotated[str | None, Field(title="Viewer Id")] = None
@@ -68,7 +70,7 @@ class DisplayLeaseResult(BaseModel):
     lease: DisplayLease
 
 
-class DisplayObserveParams(BaseModel):
+class DisplayObserveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     viewer_id: Annotated[str | None, Field(title="Viewer Id")] = None
@@ -149,7 +151,7 @@ class DisplayStatusPayload(BaseModel):
     profile_key: Annotated[str, Field(title="Profile Key")]
 
 
-class DisplayStopParams(BaseModel):
+class DisplayStopParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     force: Annotated[bool | None, Field(title="Force")] = None
@@ -180,7 +182,7 @@ class DisplayStopResult(BaseModel):
     stopped: Annotated[bool, Field(title="Stopped")]
 
 
-class DisplaySwitchSandboxImageParams(BaseModel):
+class DisplaySwitchSandboxImageParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     approve: Annotated[bool, Field(title="Approve")] = True

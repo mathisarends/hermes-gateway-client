@@ -1,7 +1,13 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Any, Literal
+
+from hermes_gateway_client._compat import MISSING
 from hermes_gateway_client.domains.shared.models import OkResult, ProfileParams
-from hermes_gateway_client.rpc import RpcNamespace
+from hermes_gateway_client.rpc import RpcExecutor, decode_result
 
 from .models import (
     PetCancelParams,
@@ -29,110 +35,275 @@ from .models import (
 )
 
 
-class PetApi(RpcNamespace):
+class PetCommand(StrEnum):
+    CANCEL = "pet.cancel"
+    CELLS = "pet.cells"
+    DISABLE = "pet.disable"
+    EXPORT = "pet.export"
+    GALLERY = "pet.gallery"
+    GENERATE = "pet.generate"
+    GENERATE_STATUS = "pet.generate.status"
+    HATCH = "pet.hatch"
+    INFO = "pet.info"
+    INFO_META = "pet.info.meta"
+    REMOVE = "pet.remove"
+    RENAME = "pet.rename"
+    SCALE = "pet.scale"
+    SELECT = "pet.select"
+    THUMB = "pet.thumb"
+
+
+class PetApi:
+    def __init__(self, executor: RpcExecutor) -> None:
+        self._executor = executor
+
     async def cancel(
-        self, params: PetCancelParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        token: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> PetCancelResult:
         """Stop an in-flight pet generate/hatch by token (idempotent)."""
-        return await self._call("pet.cancel", params, PetCancelResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.CANCEL,
+            params=PetCancelParams.from_fields(profile=profile, token=token),
+            timeout=timeout,
+        )
+        return decode_result(PetCancelResult, rpc_reply)
 
     async def cells(
-        self, params: PetCellsParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        state: str | None | MISSING = MISSING,
+        cols: int | None | MISSING = MISSING,
+        graphics: bool | MISSING = MISSING,
+        terminal: Literal["kitty", "unicode"] | MISSING = MISSING,
+        timeout: float = 30,
     ) -> PetCellsResult:
         """Half-block cell frames (or a kitty placement) for one pet state."""
-        return await self._call("pet.cells", params, PetCellsResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.CELLS,
+            params=PetCellsParams.from_fields(
+                profile=profile,
+                state=state,
+                cols=cols,
+                graphics=graphics,
+                terminal=terminal,
+            ),
+            timeout=timeout,
+        )
+        return decode_result(PetCellsResult, rpc_reply)
 
     async def disable(
-        self, params: ProfileParams | None = None, *, timeout: float = 30
+        self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> OkResult:
         """Turn the pet display off from the desktop picker."""
-        return await self._call("pet.disable", params, OkResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.DISABLE,
+            params=ProfileParams.from_fields(profile=profile),
+            timeout=timeout,
+        )
+        return decode_result(OkResult, rpc_reply)
 
     async def export(
-        self, params: PetSlugParams, *, timeout: float = 30
+        self, *, slug: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetExportResult:
         """Export an installed pet as a re-importable .zip."""
-        return await self._call("pet.export", params, PetExportResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.EXPORT,
+            params=PetSlugParams.from_fields(slug=slug, profile=profile),
+            timeout=timeout,
+        )
+        return decode_result(PetExportResult, rpc_reply)
 
     async def gallery(
-        self, params: PetGalleryParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        localOnly: bool | MISSING = MISSING,
+        timeout: float = 30,
     ) -> PetGalleryResult:
         """Petdex gallery + local install state (installed-only offline); localOnly
         skips the remote manifest."""
-        return await self._call(
-            "pet.gallery", params, PetGalleryResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.GALLERY,
+            params=PetGalleryParams.from_fields(profile=profile, localOnly=localOnly),
+            timeout=timeout,
         )
+        return decode_result(PetGalleryResult, rpc_reply)
 
     async def generate(
-        self, params: PetGenerateParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        prompt: str | None | MISSING = MISSING,
+        referenceImage: str | None | MISSING = MISSING,
+        count: int | None | MISSING = MISSING,
+        style: str | None | MISSING = MISSING,
+        provider: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> PetGenerateResult:
         """Candidate base looks for a new pet (draft step); drafts also stream via
         pet.generate.progress."""
-        return await self._call(
-            "pet.generate", params, PetGenerateResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.GENERATE,
+            params=PetGenerateParams.from_fields(
+                profile=profile,
+                prompt=prompt,
+                referenceImage=referenceImage,
+                count=count,
+                style=style,
+                provider=provider,
+            ),
+            timeout=timeout,
         )
+        return decode_result(PetGenerateResult, rpc_reply)
 
     async def generate_status(
-        self, params: ProfileParams | None = None, *, timeout: float = 30
+        self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetGenerateStatusResult:
         """Whether pet generation is possible (a reference-capable image backend)
         and which providers."""
-        return await self._call(
-            "pet.generate.status", params, PetGenerateStatusResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.GENERATE_STATUS,
+            params=ProfileParams.from_fields(profile=profile),
+            timeout=timeout,
         )
+        return decode_result(PetGenerateStatusResult, rpc_reply)
 
     async def hatch(
-        self, params: PetHatchParams, *, timeout: float = 30
+        self,
+        *,
+        token: str,
+        name: str,
+        profile: str | None | MISSING = MISSING,
+        cancelToken: str | None | MISSING = MISSING,
+        index: int | None | MISSING = MISSING,
+        description: str | None | MISSING = MISSING,
+        prompt: str | None | MISSING = MISSING,
+        style: str | None | MISSING = MISSING,
+        provider: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> PetHatchResult:
         """Turn a base draft into a full spritesheet pet; progress streams via
         pet.hatch.progress."""
-        return await self._call("pet.hatch", params, PetHatchResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.HATCH,
+            params=PetHatchParams.from_fields(
+                token=token,
+                name=name,
+                profile=profile,
+                cancelToken=cancelToken,
+                index=index,
+                description=description,
+                prompt=prompt,
+                style=style,
+                provider=provider,
+            ),
+            timeout=timeout,
+        )
+        return decode_result(PetHatchResult, rpc_reply)
 
     async def info(
-        self, params: PetInfoParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        knownRevision: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> PetInfoResult:
         """Active pet for sprite renderers: spritesheet (base64) + frame geometry +
         state-row taxonomy."""
-        return await self._call("pet.info", params, PetInfoResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.INFO,
+            params=PetInfoParams.from_fields(
+                profile=profile, knownRevision=knownRevision
+            ),
+            timeout=timeout,
+        )
+        return decode_result(PetInfoResult, rpc_reply)
 
     async def info_meta(
-        self, params: ProfileParams | None = None, *, timeout: float = 30
+        self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetInfoMetaResult:
         """Cheap active-pet metadata used to avoid full payload refreshes."""
-        return await self._call(
-            "pet.info.meta", params, PetInfoMetaResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.INFO_META,
+            params=ProfileParams.from_fields(profile=profile),
+            timeout=timeout,
         )
+        return decode_result(PetInfoMetaResult, rpc_reply)
 
     async def remove(
-        self, params: PetSlugParams, *, timeout: float = 30
+        self, *, slug: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetSlugResult:
         """Uninstall a pet (delete its directory); if it was active, turn the
         display off."""
-        return await self._call("pet.remove", params, PetSlugResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.REMOVE,
+            params=PetSlugParams.from_fields(slug=slug, profile=profile),
+            timeout=timeout,
+        )
+        return decode_result(PetSlugResult, rpc_reply)
 
     async def rename(
-        self, params: PetRenameParams, *, timeout: float = 30
+        self,
+        *,
+        slug: str,
+        name: str,
+        profile: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> PetSlugResult:
         """Rename a pet's display name + realign its slug/dir; follows the active
         slug in config."""
-        return await self._call("pet.rename", params, PetSlugResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.RENAME,
+            params=PetRenameParams.from_fields(slug=slug, name=name, profile=profile),
+            timeout=timeout,
+        )
+        return decode_result(PetSlugResult, rpc_reply)
 
     async def scale(
-        self, params: PetScaleParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        scale: Any = MISSING,
+        timeout: float = 30,
     ) -> PetScaleResult:
         """Persist display.pet.scale (clamped to engine bounds) from the desktop
         slider."""
-        return await self._call("pet.scale", params, PetScaleResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.SCALE,
+            params=PetScaleParams.from_fields(profile=profile, scale=scale),
+            timeout=timeout,
+        )
+        return decode_result(PetScaleResult, rpc_reply)
 
     async def select(
-        self, params: PetSlugParams, *, timeout: float = 30
+        self, *, slug: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetSlugResult:
         """Adopt a pet: install (if needed) + activate; writes display.pet.* to
         config."""
-        return await self._call("pet.select", params, PetSlugResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.SELECT,
+            params=PetSlugParams.from_fields(slug=slug, profile=profile),
+            timeout=timeout,
+        )
+        return decode_result(PetSlugResult, rpc_reply)
 
     async def thumb(
-        self, params: PetThumbParams, *, timeout: float = 30
+        self,
+        *,
+        slug: str,
+        profile: str | None | MISSING = MISSING,
+        url: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> PetThumbResult:
         """Idle-frame PNG data URI for the picker (desktop CSP breaks CDN <img>)."""
-        return await self._call("pet.thumb", params, PetThumbResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=PetCommand.THUMB,
+            params=PetThumbParams.from_fields(slug=slug, profile=profile, url=url),
+            timeout=timeout,
+        )
+        return decode_result(PetThumbResult, rpc_reply)

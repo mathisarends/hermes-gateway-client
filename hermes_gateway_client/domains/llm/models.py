@@ -6,8 +6,10 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class LlmOneshotParams(BaseModel):
+
+class LlmOneshotParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     template: Annotated[str | None, Field(title="Template")] = None

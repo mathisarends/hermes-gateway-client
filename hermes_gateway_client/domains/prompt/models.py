@@ -11,6 +11,7 @@ from hermes_gateway_client.domains.shared.models import (
     CanonicalSessionRef,
     CanonicalVoiceStopped,
 )
+from hermes_gateway_client.rpc import RequestParams
 
 
 class CanonicalAttachment(BaseModel):
@@ -26,7 +27,7 @@ class CanonicalModelOverride(BaseModel):
     reasoning: Annotated[str | None, Field(title="Reasoning")] = None
 
 
-class CanonicalReplaceQueuedParams(BaseModel):
+class CanonicalReplaceQueuedParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
@@ -42,7 +43,7 @@ class CanonicalReplaceQueuedParams(BaseModel):
     title_preview: Annotated[str | None, Field(title="Title Preview")] = None
 
 
-class CanonicalSteerQueuedParams(BaseModel):
+class CanonicalSteerQueuedParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
@@ -57,13 +58,13 @@ class CanonicalTurnAuthor(BaseModel):
     origin: Annotated[str | None, Field(title="Origin")] = None
 
 
-class PromptCancelParams(BaseModel):
+class PromptCancelParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
 
 
-class PromptReceiptParams(BaseModel):
+class PromptReceiptParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
@@ -85,14 +86,14 @@ class PromptReceiptResult(BaseModel):
     usage: Annotated[dict[str, Any] | None, Field(title="Usage")] = None
 
 
-class PromptResolveUnknownParams(BaseModel):
+class PromptResolveUnknownParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
     execution_generation: Annotated[int, Field(title="Execution Generation")]
 
 
-class PromptSubmitParams(BaseModel):
+class PromptSubmitParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -150,14 +151,14 @@ class PromptSubmitStatus(
     ]
 
 
-class SideAgentParams(BaseModel):
+class SideAgentParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     text: Annotated[str, Field(title="Text")]
 
 
-class CanonicalSubmitParams(BaseModel):
+class CanonicalSubmitParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]

@@ -6,6 +6,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class FileAttachResult(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -24,7 +26,7 @@ class StagedFileUpload(BaseModel):
     profile_home: Annotated[str, Field(title="Profile Home")]
 
 
-class FileAttachParams(BaseModel):
+class FileAttachParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None

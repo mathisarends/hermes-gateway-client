@@ -625,11 +625,12 @@ from hermes_gateway_client.models import (
     WorkerRegisterParams,
     WorkerScopeParams,
 )
+from hermes_gateway_client.rpc import MethodModels
 
 HERMES_VERSION = "5db6268e3ecb67fc1ff5a0d9be905228612ec519"
 CONTRACT_SHA256 = "958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608"
 
-CLIENT_METHODS: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {
+CLIENT_METHODS: dict[str, MethodModels] = {
     "agents.list": (AgentsListParams, AgentsListResult),
     "approval.pending": (ApprovalPendingParams, ApprovalPendingResult),
     "approval.received": (ApprovalReceivedParams, ApprovalReceivedResult),
@@ -942,7 +943,7 @@ CLIENT_METHODS: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {
     "wake.stop": (WakeStopParams, WakeStopResult),
 }
 
-CANONICAL_METHODS: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {
+CANONICAL_METHODS: dict[str, MethodModels] = {
     "a2a.forward": (A2aForwardParams, A2aForwardResult),
     "approval.respond": (CanonicalApprovalParams, PromptResponseResult),
     "bot_relay.cancel": (CanonicalBotCancelParams, CanonicalBotCancelResult),

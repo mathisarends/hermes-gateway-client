@@ -23,7 +23,6 @@ class Operation:
     params: str
     result: str | None
     summary: str
-    optional_params: bool
 
 
 Table = dict[str, Operation]
@@ -95,11 +94,7 @@ def read_contract(raw: bytes) -> tuple[dict, dict[str, Table]]:
                 schemas[params] = schema
             result = method.get("result")
             result = result["schema"]["$ref"].removeprefix(PREFIX) if result else None
-            param_schema = schemas[params]
-            optional = param_schema.get("type") == "object" and not param_schema.get(
-                "required"
-            )
-            table[name] = Operation(params, result, method.get("summary", ""), optional)
+            table[name] = Operation(params, result, method.get("summary", ""))
             namespace = identifier(name.split(".")[0]) if name != "ping" else "gateway"
             roots[namespace].add(params)
             if result:

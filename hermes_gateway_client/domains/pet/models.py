@@ -7,9 +7,10 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
-class PetCancelParams(BaseModel):
+class PetCancelParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     token: Annotated[str | None, Field(title="Token")] = None
@@ -20,7 +21,7 @@ class PetCancelResult(BaseModel):
     ok: Annotated[bool, Field(title="Ok")]
 
 
-class PetCellsParams(BaseModel):
+class PetCellsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     state: Annotated[str | None, Field(title="State")] = None
@@ -84,7 +85,7 @@ class PetGalleryEntry(BaseModel):
     generated: Annotated[bool, Field(title="Generated")] = False
 
 
-class PetGalleryParams(BaseModel):
+class PetGalleryParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     localOnly: Annotated[bool, Field(title="Localonly")] = False
@@ -104,7 +105,7 @@ class PetGenProvider(BaseModel):
     default: Annotated[bool, Field(title="Default")]
 
 
-class PetGenerateParams(BaseModel):
+class PetGenerateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     prompt: Annotated[str | None, Field(title="Prompt")] = None
@@ -135,7 +136,7 @@ class PetGenerateStatusResult(BaseModel):
     providers: Annotated[list[PetGenProvider], Field(title="Providers")]
 
 
-class PetHatchParams(BaseModel):
+class PetHatchParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     token: Annotated[str, Field(title="Token")]
@@ -168,7 +169,7 @@ class PetInfoMetaResult(BaseModel):
     )
 
 
-class PetInfoParams(BaseModel):
+class PetInfoParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     knownRevision: Annotated[str | None, Field(title="Knownrevision")] = None
@@ -197,14 +198,14 @@ class PetInfoResult(BaseModel):
     stateRows: Annotated[list[str] | None, Field(title="Staterows")] = None
 
 
-class PetRenameParams(BaseModel):
+class PetRenameParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     slug: Annotated[str, Field(title="Slug")]
     name: Annotated[str, Field(title="Name")]
 
 
-class PetScaleParams(BaseModel):
+class PetScaleParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     scale: Annotated[Any, Field(title="Scale")] = None
@@ -216,7 +217,7 @@ class PetScaleResult(BaseModel):
     scale: Annotated[float, Field(title="Scale")]
 
 
-class PetSlugParams(BaseModel):
+class PetSlugParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     slug: Annotated[str, Field(title="Slug")]
@@ -248,7 +249,7 @@ class PetSpritePayload(BaseModel):
     stateRows: Annotated[list[str] | None, Field(title="Staterows")] = None
 
 
-class PetThumbParams(BaseModel):
+class PetThumbParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     slug: Annotated[str, Field(title="Slug")]

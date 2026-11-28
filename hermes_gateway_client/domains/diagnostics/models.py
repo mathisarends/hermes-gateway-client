@@ -6,8 +6,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class DiagnosticsShareNousParams(BaseModel):
+
+class DiagnosticsShareNousParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     error_context: Annotated[str | None, Field(title="Error Context")] = None
     extra_files: Annotated[dict[str, str] | None, Field(title="Extra Files")] = None

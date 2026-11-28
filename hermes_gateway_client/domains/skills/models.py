@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class SkillBrowseItem(BaseModel):
@@ -49,7 +50,7 @@ class SkillsAction(
     ]
 
 
-class SkillsManageParams(BaseModel):
+class SkillsManageParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     action: Annotated[
@@ -85,7 +86,7 @@ class SkillsReloadDiff(BaseModel):
     commands: Annotated[int, Field(title="Commands")] = 0
 
 
-class SkillsReloadParams(BaseModel):
+class SkillsReloadParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None

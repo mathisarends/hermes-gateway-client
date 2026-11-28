@@ -7,9 +7,10 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
-class CanonicalProfilesParams(BaseModel):
+class CanonicalProfilesParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     include_sessions: Annotated[bool, Field(title="Include Sessions")] = True
@@ -74,7 +75,7 @@ class ProfileModelPin(BaseModel):
     default: Annotated[str, Field(title="Default")] = ""
 
 
-class ProfileNameParams(BaseModel):
+class ProfileNameParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
@@ -99,7 +100,7 @@ class ProfileWorkerSession(BaseModel):
     last_active: Annotated[float | int, Field(title="Last Active")] = 0
 
 
-class ProfilesConfigureParams(BaseModel):
+class ProfilesConfigureParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
@@ -123,7 +124,7 @@ class ProfilesConfigureParams(BaseModel):
     ] = None
 
 
-class ProfilesCreateParams(BaseModel):
+class ProfilesCreateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
@@ -157,7 +158,7 @@ class ProfilesCreateResult(BaseModel):
     receipt: ProfileCreateReceipt | None = None
 
 
-class ProfilesGetAssetParams(BaseModel):
+class ProfilesGetAssetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
@@ -172,7 +173,7 @@ class ProfilesGetAssetResult(BaseModel):
     data: Annotated[str | None, Field(title="Data")] = None
 
 
-class ProfilesListParams(BaseModel):
+class ProfilesListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     include_sessions: Annotated[bool | str | None, Field(title="Include Sessions")] = (
@@ -180,7 +181,7 @@ class ProfilesListParams(BaseModel):
     )
 
 
-class ProfilesSetAssetParams(BaseModel):
+class ProfilesSetAssetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None

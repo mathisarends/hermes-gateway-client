@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class ArgumentMode(RootModel[Literal["options", "text", "mixed"]]):
@@ -28,7 +29,7 @@ class CommandCategory(BaseModel):
     pairs: Annotated[list[list[str]] | MISSING, Field(title="Pairs")] = MISSING
 
 
-class CommandsCatalogParams(BaseModel):
+class CommandsCatalogParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None

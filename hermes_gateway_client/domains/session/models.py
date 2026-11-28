@@ -22,6 +22,7 @@ from hermes_gateway_client.domains.shared.models import (
     UndoRollbackHint,
     Usage,
 )
+from hermes_gateway_client.rpc import RequestParams
 
 
 class WaitBarrierType(StrEnum):
@@ -43,7 +44,7 @@ class CanonicalClientLabel(BaseModel):
     kind: Annotated[str | None, Field(title="Kind")] = None
 
 
-class CanonicalControlParams(BaseModel):
+class CanonicalControlParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
@@ -61,7 +62,7 @@ class CanonicalCorrectionAck(BaseModel):
     delivered: Annotated[Literal[False] | None, Field(title="Delivered")] = None
 
 
-class CanonicalCorrectionParams(BaseModel):
+class CanonicalCorrectionParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
@@ -69,7 +70,7 @@ class CanonicalCorrectionParams(BaseModel):
     text: Annotated[str, Field(title="Text")]
 
 
-class CanonicalCreateParams(BaseModel):
+class CanonicalCreateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     request_id: Annotated[str | None, Field(title="Request Id")] = None
@@ -107,7 +108,7 @@ class CanonicalCreateParams(BaseModel):
     client: CanonicalClientIdentity | None = None
 
 
-class CanonicalEventsParams(BaseModel):
+class CanonicalEventsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
@@ -116,7 +117,7 @@ class CanonicalEventsParams(BaseModel):
     replay_epoch: Annotated[str | None, Field(title="Replay Epoch")] = None
 
 
-class CanonicalListParams(BaseModel):
+class CanonicalListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     scope: Annotated[Literal["live", "stored"], Field(title="Scope")] = "live"
@@ -157,7 +158,7 @@ class CanonicalReplayEvent(BaseModel):
     admission_id: Annotated[str | None, Field(title="Admission Id")] = None
 
 
-class CanonicalResumeParams(BaseModel):
+class CanonicalResumeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")] = ""
@@ -173,7 +174,7 @@ class CanonicalResumeParams(BaseModel):
     display_projection: Annotated[bool, Field(title="Display Projection")] = False
 
 
-class CanonicalSessionInfoParams(BaseModel):
+class CanonicalSessionInfoParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
 
@@ -416,12 +417,12 @@ class SessionAccountUsage(BaseModel):
     nous_usage: NousUsageDollars | None = None
 
 
-class SessionAccountUsageParams(BaseModel):
+class SessionAccountUsageParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
 
 
-class SessionActivateParams(BaseModel):
+class SessionActivateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -447,7 +448,7 @@ class SessionActiveItem(BaseModel):
     title: Annotated[str, Field(title="Title")]
 
 
-class SessionActiveListParams(BaseModel):
+class SessionActiveListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     current_session_id: Annotated[str | None, Field(title="Current Session Id")] = None
@@ -458,7 +459,7 @@ class SessionActiveListResult(BaseModel):
     sessions: Annotated[list[SessionActiveItem], Field(title="Sessions")]
 
 
-class SessionArchiveParams(BaseModel):
+class SessionArchiveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     session_key: Annotated[str | None, Field(title="Session Key")] = None
@@ -472,7 +473,7 @@ class SessionArchiveResult(BaseModel):
     session_key: Annotated[str, Field(title="Session Key")]
 
 
-class SessionAutomationParams(BaseModel):
+class SessionAutomationParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     kind: Annotated[Literal["goal", "loop", "heartbeat"], Field(title="Kind")]
@@ -488,7 +489,7 @@ class SessionAutomationResult(BaseModel):
     error: Annotated[dict[str, str] | None, Field(title="Error")] = None
 
 
-class SessionBranchParams(BaseModel):
+class SessionBranchParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -497,7 +498,7 @@ class SessionBranchParams(BaseModel):
     idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
 
 
-class SessionBranchStoredParams(BaseModel):
+class SessionBranchStoredParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     parent_session_id: Annotated[str, Field(min_length=1, title="Parent Session Id")]
@@ -507,7 +508,7 @@ class SessionBranchStoredParams(BaseModel):
     idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
 
 
-class SessionBranchWholeParams(BaseModel):
+class SessionBranchWholeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -515,7 +516,7 @@ class SessionBranchWholeParams(BaseModel):
     idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
 
 
-class SessionCloseParams(BaseModel):
+class SessionCloseParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -527,14 +528,14 @@ class SessionCloseResult(BaseModel):
     messages: Annotated[list[str] | MISSING, Field(title="Messages")] = MISSING
 
 
-class SessionCompressParams(BaseModel):
+class SessionCompressParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     focus_topic: Annotated[str | None, Field(title="Focus Topic")] = None
 
 
-class SessionContextBreakdownParams(BaseModel):
+class SessionContextBreakdownParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -571,7 +572,7 @@ class SessionControlDispatch(BaseModel):
     display: Annotated[str | None, Field(title="Display")]
 
 
-class SessionControlParams(BaseModel):
+class SessionControlParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
@@ -579,13 +580,13 @@ class SessionControlParams(BaseModel):
     args: SessionControlArgs | None = None
 
 
-class SessionControlReadParams(BaseModel):
+class SessionControlReadParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
 
 
-class SessionCorrectionParams(BaseModel):
+class SessionCorrectionParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -600,7 +601,7 @@ class SessionCorrectionResult(BaseModel):
     text: Annotated[str, Field(title="Text")]
 
 
-class SessionCreateParams(BaseModel):
+class SessionCreateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     cols: Annotated[int | None, Field(title="Cols")] = None
@@ -622,14 +623,14 @@ class SessionCreateParams(BaseModel):
     idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
 
 
-class SessionCwdSetParams(BaseModel):
+class SessionCwdSetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     cwd: Annotated[str, Field(title="Cwd")]
 
 
-class SessionDeleteParams(BaseModel):
+class SessionDeleteParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -640,7 +641,7 @@ class SessionDeleteResult(BaseModel):
     deleted: Annotated[str, Field(title="Deleted")]
 
 
-class SessionDetachParams(BaseModel):
+class SessionDetachParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     subscription_id: Annotated[str, Field(title="Subscription Id")]
@@ -654,7 +655,7 @@ class SessionDetachResult(BaseModel):
     detached: Annotated[bool, Field(title="Detached")]
 
 
-class SessionEventsSinceParams(BaseModel):
+class SessionEventsSinceParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -672,7 +673,7 @@ class SessionEventsSinceResult(BaseModel):
     open_requests: Annotated[list[OpenRequestEntry], Field(title="Open Requests")]
 
 
-class SessionEventsStatsParams(BaseModel):
+class SessionEventsStatsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
@@ -687,7 +688,7 @@ class SessionEventsStatsResult(BaseModel):
     max_bytes_process: Annotated[int, Field(title="Max Bytes Process")]
 
 
-class SessionExportParams(BaseModel):
+class SessionExportParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -702,7 +703,7 @@ class SessionExportResult(BaseModel):
     content: Annotated[str, Field(title="Content")]
 
 
-class SessionForeignIdParams(BaseModel):
+class SessionForeignIdParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str | None, Field(title="Id")] = None
@@ -714,7 +715,7 @@ class SessionForeignImportResult(BaseModel):
     already_imported: Annotated[bool, Field(title="Already Imported")] = False
 
 
-class SessionForeignListParams(BaseModel):
+class SessionForeignListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     source: Literal["claude", "codex"] | None = None
@@ -741,13 +742,13 @@ class SessionForeignPreviewResult(BaseModel):
     cwd: Annotated[str | None, Field(title="Cwd")] = None
 
 
-class SessionHistoryParams(BaseModel):
+class SessionHistoryParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
-class SessionInterruptParams(BaseModel):
+class SessionInterruptParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -766,7 +767,7 @@ class SessionInterruptResult(BaseModel):
     turn_isolation: Annotated[bool | None, Field(title="Turn Isolation")] = None
 
 
-class SessionListParams(BaseModel):
+class SessionListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     title: Annotated[str | None, Field(title="Title")] = None
@@ -789,7 +790,7 @@ class SessionListRow(BaseModel):
     ] = None
 
 
-class SessionMostRecentParams(BaseModel):
+class SessionMostRecentParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
@@ -802,7 +803,7 @@ class SessionMostRecentResult(BaseModel):
     source: Annotated[str | None, Field(title="Source")] = None
 
 
-class SessionMutateParams(BaseModel):
+class SessionMutateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     request_id: Annotated[str, Field(title="Request Id")]
@@ -821,7 +822,7 @@ class SessionMutateResult(BaseModel):
     revision: Annotated[int | None, Field(title="Revision")] = None
 
 
-class SessionPruneParams(BaseModel):
+class SessionPruneParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     filters: Annotated[dict[str, Any] | None, Field(title="Filters")] = None
     never_active_days: Annotated[float | None, Field(title="Never Active Days")] = None
@@ -841,7 +842,7 @@ class SessionReclaimedPayload(BaseModel):
     reason: Annotated[str, Field(title="Reason")]
 
 
-class SessionResumeParams(BaseModel):
+class SessionResumeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -865,7 +866,7 @@ class SessionResumeProgressPayload(BaseModel):
     message: Annotated[str | None, Field(title="Message")] = None
 
 
-class SessionSaveParams(BaseModel):
+class SessionSaveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -876,7 +877,7 @@ class SessionSaveResult(BaseModel):
     file: Annotated[str | None, Field(title="File")] = None
 
 
-class SessionSetHiddenParams(BaseModel):
+class SessionSetHiddenParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     hidden: Annotated[bool, Field(title="Hidden")]
@@ -919,12 +920,12 @@ class SessionStats(BaseModel):
     plan_gauge: PlanGauge | None = None
 
 
-class SessionStatsParams(BaseModel):
+class SessionStatsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
 
 
-class SessionStatusParams(BaseModel):
+class SessionStatusParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -935,7 +936,7 @@ class SessionStatusResult(BaseModel):
     output: Annotated[str, Field(title="Output")]
 
 
-class SessionTitleParams(BaseModel):
+class SessionTitleParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -955,14 +956,14 @@ class SessionTitleResult(BaseModel):
     pending: Annotated[bool | None, Field(title="Pending")] = None
 
 
-class SessionUndoParams(BaseModel):
+class SessionUndoParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     intent: Literal["retry", "undo"] | None = None
 
 
-class SessionUsageParams(BaseModel):
+class SessionUsageParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -1003,7 +1004,7 @@ class SessionUsageResult(BaseModel):
     nous_route: Annotated[bool | None, Field(title="Nous Route")] = None
 
 
-class SessionWorkspaceMoveParams(BaseModel):
+class SessionWorkspaceMoveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_key: Annotated[str, Field(title="Session Key")]
@@ -1017,7 +1018,7 @@ class SessionWorkspaceMoveResult(BaseModel):
     git_repo_root: Annotated[str | None, Field(title="Git Repo Root")] = None
 
 
-class StoredTranscriptParams(BaseModel):
+class StoredTranscriptParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]

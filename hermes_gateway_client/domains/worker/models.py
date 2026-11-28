@@ -6,6 +6,8 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class WorkerExecution(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -18,7 +20,7 @@ class WorkerExecution(BaseModel):
     last_sequence: Annotated[int, Field(title="Last Sequence")]
 
 
-class WorkerPersistParams(BaseModel):
+class WorkerPersistParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile_id: Annotated[str, Field(title="Profile Id")]
     session_id: Annotated[str, Field(title="Session Id")]
@@ -37,7 +39,7 @@ class WorkerPersistResult(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
-class WorkerRegisterParams(BaseModel):
+class WorkerRegisterParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile_id: Annotated[str, Field(title="Profile Id")]
     session_id: Annotated[str, Field(title="Session Id")]
@@ -49,7 +51,7 @@ class WorkerRegisterParams(BaseModel):
     kind: Annotated[str, Field(title="Kind")]
 
 
-class WorkerScopeParams(BaseModel):
+class WorkerScopeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile_id: Annotated[str, Field(title="Profile Id")]
     session_id: Annotated[str, Field(title="Session Id")]

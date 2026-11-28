@@ -1,48 +1,96 @@
-"""Typed invocation shared by the generated gateway namespaces."""
+"""Execute gateway methods using the negotiated dialect's contract."""
 
-from collections.abc import Awaitable, Callable
-from typing import TypeVar, overload
+from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass
+from typing import Any, Self, TypeVar, overload
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
-Invoke = Callable[[str, BaseModel | None, float], Awaitable[BaseModel]]
+from ._compat import MISSING
+from .errors import GatewayProtocolError, GatewayRPCError
+
 Result = TypeVar("Result", bound=BaseModel)
 Other = TypeVar("Other", bound=BaseModel)
+Frame = dict[str, Any]
 
 
-class RpcNamespace:
-    def __init__(self, invoke: Invoke) -> None:
-        self._invoke = invoke
+class RequestParams(BaseModel):
+    @classmethod
+    def from_fields(cls, **fields: Any) -> Self:
+        """Validate supplied keywords while preserving the model's field defaults."""
+        supplied = {
+            name: value for name, value in fields.items() if value is not MISSING
+        }
+        return cls.model_validate(supplied, extra="forbid", strict=True, by_name=True)
 
-    @overload
-    async def _call(
+
+MethodModels = tuple[type[RequestParams], type[BaseModel]]
+
+
+@dataclass(frozen=True)
+class RpcReply:
+    model: type[BaseModel]
+    frame: Frame
+
+
+class RpcExecutor:
+    def __init__(
         self,
-        method: str,
-        params: BaseModel | None,
-        expected: type[Result],
-        *,
-        timeout: float,
-    ) -> Result: ...
-    @overload
-    async def _call(
-        self,
-        method: str,
-        params: BaseModel | None,
-        expected: tuple[type[Result], type[Other]],
-        *,
-        timeout: float,
-    ) -> Result | Other: ...
-    async def _call(
-        self,
-        method: str,
-        params: BaseModel | None,
-        expected: type[Result] | tuple[type[Result], type[Other]],
-        *,
-        timeout: float,
-    ) -> Result | Other:
-        result = await self._invoke(method, params, timeout)
-        if not isinstance(result, expected):
-            raise TypeError(
-                f"{method} returned an unexpected model: {type(result).__name__}"
-            )
-        return result
+        request: Callable[[str, Any, float], Awaitable[Frame]],
+        methods: Mapping[str, MethodModels],
+    ):
+        self._request = request
+        self._methods = methods
+
+    def _models_for(self, method: str) -> MethodModels:
+        try:
+            return self._methods[method]
+        except KeyError:
+            raise GatewayRPCError(
+                -32601, f"{method} is unavailable in this dialect"
+            ) from None
+
+    def params_type(self, method: str) -> type[RequestParams]:
+        """Resolve the request model for a method with dialect-specific fields."""
+        params, _ = self._models_for(method)
+        return params
+
+    async def execute(
+        self, *, method: str, params: RequestParams, timeout: float
+    ) -> RpcReply:
+        params_model, result_model = self._models_for(method)
+        wire = encode_model(params_model, params)
+        return RpcReply(result_model, await self._request(method, wire, timeout))
+
+
+def encode_model(model: type[BaseModel], value: BaseModel) -> Any:
+    if not isinstance(value, model):
+        raise TypeError(f"Expected {model.__name__}, got {type(value).__name__}")
+    data = value.model_dump(mode="json", by_alias=True, exclude_unset=True)
+    # Nested model instances may have been constructed with permissive validation.
+    return model.model_validate(data, extra="forbid", strict=True).model_dump(
+        mode="json", by_alias=True, exclude_unset=True
+    )
+
+
+def incoming(model: type[Result], value: Any, frame: Frame) -> Result:
+    try:
+        return model.model_validate(value, extra="allow", strict=True)
+    except ValidationError as exc:
+        raise GatewayProtocolError(f"Invalid {model.__name__}", frame, exc) from exc
+
+
+@overload
+def decode_result(expected: type[Result], reply: RpcReply) -> Result: ...
+@overload
+def decode_result(
+    expected: tuple[type[Result], type[Other]], reply: RpcReply
+) -> Result | Other: ...
+def decode_result(
+    expected: type[Result] | tuple[type[Result], type[Other]], reply: RpcReply
+) -> Result | Other:
+    if not issubclass(reply.model, expected):
+        raise GatewayProtocolError(
+            f"Unexpected result model {reply.model.__name__}", reply.frame
+        )
+    return incoming(reply.model, reply.frame["result"], reply.frame)

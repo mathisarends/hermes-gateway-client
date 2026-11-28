@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
 from hermes_gateway_client.domains.shared.models import UndoRollbackHint
+from hermes_gateway_client.rpc import RequestParams
 
 
 class RollbackCheckpoint(BaseModel):
@@ -17,7 +18,7 @@ class RollbackCheckpoint(BaseModel):
     message: Annotated[str, Field(title="Message")] = ""
 
 
-class RollbackDiffParams(BaseModel):
+class RollbackDiffParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     hash: Annotated[str, Field(title="Hash")]
@@ -31,7 +32,7 @@ class RollbackDiffResult(BaseModel):
     rendered: Annotated[str | None, Field(title="Rendered")] = None
 
 
-class RollbackListParams(BaseModel):
+class RollbackListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -39,7 +40,7 @@ class RollbackListParams(BaseModel):
     undo_message_id: Annotated[int | None, Field(title="Undo Message Id")] = None
 
 
-class RollbackRestoreParams(BaseModel):
+class RollbackRestoreParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     hash: Annotated[str, Field(title="Hash")]
@@ -68,7 +69,7 @@ class RollbackRestoreResult(BaseModel):
     debug: Annotated[Any, Field(title="Debug")] = None
 
 
-class RollbackSessionDiffParams(BaseModel):
+class RollbackSessionDiffParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None

@@ -6,8 +6,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class InsightsGetParams(BaseModel):
+
+class InsightsGetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     days: Annotated[int | None, Field(title="Days")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None

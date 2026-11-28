@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class BatteryCategory(RootModel[Literal["good", "warn", "bad", "critical", "dim"]]):
     root: Annotated[
@@ -17,7 +19,7 @@ class BatteryCategory(RootModel[Literal["good", "warn", "bad", "critical", "dim"
     ]
 
 
-class SystemBatteryParams(BaseModel):
+class SystemBatteryParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 

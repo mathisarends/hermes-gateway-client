@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client.domains.shared.models import SessionLiveInfo
+from hermes_gateway_client.rpc import RequestParams
 
 
 class ToolShowRow(BaseModel):
@@ -25,7 +26,7 @@ class ToolsAction(RootModel[Literal["enable", "disable"]]):
     root: Annotated[Literal["enable", "disable"], Field(title="ToolsAction")]
 
 
-class ToolsConfigureParams(BaseModel):
+class ToolsConfigureParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     action: Annotated[Literal["enable", "disable"], Field(title="ToolsAction")]
     names: Annotated[list[str], Field(title="Names")]

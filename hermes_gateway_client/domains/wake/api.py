@@ -1,6 +1,11 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from hermes_gateway_client.rpc import RpcNamespace
+from __future__ import annotations
+
+from enum import StrEnum
+
+from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RpcExecutor, decode_result
 
 from .models import (
     WakeControlParams,
@@ -17,47 +22,117 @@ from .models import (
 )
 
 
-class WakeApi(RpcNamespace):
+class WakeCommand(StrEnum):
+    FEED = "wake.feed"
+    PAUSE = "wake.pause"
+    RESUME = "wake.resume"
+    START = "wake.start"
+    STATUS = "wake.status"
+    STOP = "wake.stop"
+
+
+class WakeApi:
+    def __init__(self, executor: RpcExecutor) -> None:
+        self._executor = executor
+
     async def feed(
-        self, params: WakeFeedParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        pcm: str | None | MISSING = MISSING,
+        pcm_b64: str | None | MISSING = MISSING,
+        sample_rate: int | None | MISSING = MISSING,
+        profile: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> WakeFeedResult:
         """Push client-captured PCM into the armed detector (mic-less remote
         backends)."""
-        return await self._call("wake.feed", params, WakeFeedResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=WakeCommand.FEED,
+            params=WakeFeedParams.from_fields(
+                pcm=pcm, pcm_b64=pcm_b64, sample_rate=sample_rate, profile=profile
+            ),
+            timeout=timeout,
+        )
+        return decode_result(WakeFeedResult, rpc_reply)
 
     async def pause(
-        self, params: WakeControlParams | None = None, *, timeout: float = 30
+        self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> WakePauseResult:
         """Release the mic (e.g. while the desktop's browser captures audio)."""
-        return await self._call("wake.pause", params, WakePauseResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=WakeCommand.PAUSE,
+            params=WakeControlParams.from_fields(profile=profile),
+            timeout=timeout,
+        )
+        return decode_result(WakePauseResult, rpc_reply)
 
     async def resume(
-        self, params: WakeControlParams | None = None, *, timeout: float = 30
+        self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> WakeResumeResult:
         """Reclaim the mic after a pause; no-op if the listener isn't armed."""
-        return await self._call(
-            "wake.resume", params, WakeResumeResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=WakeCommand.RESUME,
+            params=WakeControlParams.from_fields(profile=profile),
+            timeout=timeout,
         )
+        return decode_result(WakeResumeResult, rpc_reply)
 
     async def start(
-        self, params: WakeStartParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        surface: str | None | MISSING = MISSING,
+        persist: bool | None | MISSING = MISSING,
+        client_capture: bool | None | MISSING = MISSING,
+        session_id: str | None | MISSING = MISSING,
+        profile: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> WakeStartResult:
         """Arm the wake-word listener for the calling surface; refusals explain
         why."""
-        return await self._call("wake.start", params, WakeStartResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=WakeCommand.START,
+            params=WakeStartParams.from_fields(
+                surface=surface,
+                persist=persist,
+                client_capture=client_capture,
+                session_id=session_id,
+                profile=profile,
+            ),
+            timeout=timeout,
+        )
+        return decode_result(WakeStartResult, rpc_reply)
 
     async def status(
-        self, params: WakeStatusParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        surface: str | None | MISSING = MISSING,
+        client_capture: bool | None | MISSING = MISSING,
+        profile: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> WakeStatusResult:
         """Everything a client needs to draw the wake-word state and decide whether
         to (re)arm."""
-        return await self._call(
-            "wake.status", params, WakeStatusResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=WakeCommand.STATUS,
+            params=WakeStatusParams.from_fields(
+                surface=surface, client_capture=client_capture, profile=profile
+            ),
+            timeout=timeout,
         )
+        return decode_result(WakeStatusResult, rpc_reply)
 
     async def stop(
-        self, params: WakeStopParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        persist: bool | None | MISSING = MISSING,
+        profile: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> WakeStopResult:
         """Stop this surface's listener; persist also writes wake_word.enabled:
         false."""
-        return await self._call("wake.stop", params, WakeStopResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=WakeCommand.STOP,
+            params=WakeStopParams.from_fields(persist=persist, profile=profile),
+            timeout=timeout,
+        )
+        return decode_result(WakeStopResult, rpc_reply)

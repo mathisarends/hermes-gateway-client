@@ -7,6 +7,7 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class LearningAxis(BaseModel):
@@ -25,7 +26,7 @@ class LearningDetailResult(BaseModel):
     content: Annotated[str | None, Field(title="Content")] = None
 
 
-class LearningEditParams(BaseModel):
+class LearningEditParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     id: Annotated[str | None, Field(title="Id")] = None
     content: Annotated[str | None, Field(title="Content")] = None
@@ -40,7 +41,7 @@ class LearningFrame(BaseModel):
     labels: Annotated[list[dict[str, Any]] | MISSING, Field(title="Labels")] = MISSING
 
 
-class LearningFramesParams(BaseModel):
+class LearningFramesParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     cols: Annotated[int | None, Field(title="Cols")] = None
     rows: Annotated[int | None, Field(title="Rows")] = None
@@ -61,7 +62,7 @@ class LearningMutationResult(BaseModel):
     message: Annotated[str | None, Field(title="Message")] = None
 
 
-class LearningNodeParams(BaseModel):
+class LearningNodeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     id: Annotated[str | None, Field(title="Id")] = None
 

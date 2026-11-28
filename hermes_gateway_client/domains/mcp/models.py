@@ -6,6 +6,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class McpCatalogEntry(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -23,7 +25,7 @@ class McpCatalogResult(BaseModel):
     servers: Annotated[list[McpCatalogEntry], Field(title="Servers")]
 
 
-class McpOauthCallbackParams(BaseModel):
+class McpOauthCallbackParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
@@ -48,7 +50,7 @@ class McpOauthCancelResult(BaseModel):
     error_message: Annotated[str | None, Field(title="Error Message")] = None
 
 
-class McpOauthFlowParams(BaseModel):
+class McpOauthFlowParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
@@ -61,7 +63,7 @@ class McpOauthPollStatus(RootModel[Literal["pending", "approved", "error"]]):
     ]
 
 
-class McpOauthStartParams(BaseModel):
+class McpOauthStartParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
@@ -95,7 +97,7 @@ class McpRuntimeStatus(
     ]
 
 
-class McpServerNameParams(BaseModel):
+class McpServerNameParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
@@ -139,7 +141,7 @@ class McpServerSummary(BaseModel):
     plugin: Annotated[str | None, Field(title="Plugin")] = None
 
 
-class McpServersAddParams(BaseModel):
+class McpServersAddParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
@@ -166,7 +168,7 @@ class McpServersRemoveResult(BaseModel):
     removed: Annotated[bool, Field(title="Removed")]
 
 
-class McpServersSetApiKeyParams(BaseModel):
+class McpServersSetApiKeyParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]

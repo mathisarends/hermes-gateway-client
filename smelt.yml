@@ -15,6 +15,7 @@ architecture:
       modules: [hermes_gateway_client.channel]
       may_depend_on: [errors, transport]
     contract:
+      may_depend_on: [errors]
       modules:
         - hermes_gateway_client.api
         - hermes_gateway_client.domains

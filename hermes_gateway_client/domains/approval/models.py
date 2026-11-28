@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
 from hermes_gateway_client.domains.shared.models import PendingApproval
+from hermes_gateway_client.rpc import RequestParams
 
 
 class ApprovalAccessLevel(RootModel[Literal["read", "read_write"]]):
@@ -29,13 +30,13 @@ class ApprovalKind(RootModel[Literal["command", "access", "network"]]):
     ]
 
 
-class ApprovalPendingParams(BaseModel):
+class ApprovalPendingParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
-class ApprovalReceivedParams(BaseModel):
+class ApprovalReceivedParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -70,7 +71,7 @@ class ApprovalRequestParams(BaseModel):
     risk: Annotated[str | None, Field(title="Risk")] = None
 
 
-class ApprovalRespondParams(BaseModel):
+class ApprovalRespondParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -94,7 +95,7 @@ class ApprovalResult(BaseModel):
     reason: Annotated[str | None, Field(title="Reason")] = None
 
 
-class CanonicalApprovalParams(BaseModel):
+class CanonicalApprovalParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]

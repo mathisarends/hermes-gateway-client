@@ -7,6 +7,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class AgentProcessRow(BaseModel):
@@ -17,7 +18,7 @@ class AgentProcessRow(BaseModel):
     uptime: Annotated[int, Field(title="Uptime")]
 
 
-class AgentsListParams(BaseModel):
+class AgentsListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 

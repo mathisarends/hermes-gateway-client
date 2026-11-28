@@ -6,6 +6,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class CanonicalAttachedImageResult(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -23,7 +25,7 @@ class CanonicalAttachedImageResult(BaseModel):
     mime: Annotated[str, Field(title="Mime")]
 
 
-class ImageAttachBytesParams(BaseModel):
+class ImageAttachBytesParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -33,14 +35,14 @@ class ImageAttachBytesParams(BaseModel):
     ext: Annotated[str | None, Field(title="Ext")] = None
 
 
-class ImageAttachParams(BaseModel):
+class ImageAttachParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     path: Annotated[str, Field(title="Path")]
 
 
-class ImageDetachParams(BaseModel):
+class ImageDetachParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -53,7 +55,7 @@ class ImageDetachResult(BaseModel):
     count: Annotated[int, Field(title="Count")]
 
 
-class ImageGenerateParams(BaseModel):
+class ImageGenerateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     prompt: Annotated[str | None, Field(title="Prompt")] = None
     aspect_ratio: Annotated[str | None, Field(title="Aspect Ratio")] = None
@@ -70,7 +72,7 @@ class ImageGenerateResult(BaseModel):
     error: Annotated[str | None, Field(title="Error")] = None
 
 
-class ImageRenderParams(BaseModel):
+class ImageRenderParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     path: Annotated[str, Field(title="Path")]
     cols: Annotated[int, Field(title="Cols")]

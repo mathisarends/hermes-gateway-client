@@ -6,6 +6,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class ActiveSubagent(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -23,7 +25,7 @@ class ActiveSubagent(BaseModel):
     ] = None
 
 
-class DelegationPauseParams(BaseModel):
+class DelegationPauseParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     paused: Annotated[bool, Field(title="Paused")] = True

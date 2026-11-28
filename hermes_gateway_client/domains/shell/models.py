@@ -6,15 +6,17 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class CanonicalShellExecParams(BaseModel):
+
+class CanonicalShellExecParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     command: Annotated[str, Field(title="Command")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
-class ShellExecParams(BaseModel):
+class ShellExecParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     command: Annotated[str, Field(title="Command")]
     profile: Annotated[str | None, Field(title="Profile")] = None

@@ -21,7 +21,6 @@ from hermes_gateway_client.models import (
     ApprovalResult,
     CanonicalApprovalParams,
     MessageDeltaPayload,
-    PingParams,
     PingResult,
     PromptResponseResult,
 )
@@ -48,8 +47,12 @@ async def test_canonical_and_concurrent_calls():
         params = CanonicalApprovalParams(
             session_id="s", execution_generation=1, prompt_id="p", choice="deny"
         )
-        approval = asyncio.create_task(client.approval.respond(params))
-        ping = asyncio.create_task(client.ping(PingParams()))
+        approval = asyncio.create_task(
+            client.approval.respond(
+                session_id="s", execution_generation=1, prompt_id="p", choice="deny"
+            )
+        )
+        ping = asyncio.create_task(client.ping())
         first, second = await received(gateway), await received(gateway)
         assert first["params"] == params.model_dump(exclude_unset=True)
         gateway.respond(second["id"], {"pong": True, "future_field": 4})
@@ -135,7 +138,7 @@ async def test_invalid_result_rpc_error_timeout_and_disconnect():
     gateway = FakeGateway()
     async with connect(gateway, on_error=lambda exc: None) as client:
         await received(gateway)
-        ping = asyncio.create_task(client.ping(PingParams()))
+        ping = asyncio.create_task(client.ping())
         req = await received(gateway)
         gateway.respond(req["id"], {})
         with pytest.raises(GatewayProtocolError) as failure:
@@ -153,15 +156,15 @@ async def test_invalid_result_rpc_error_timeout_and_disconnect():
         assert rpc.value.method_not_found and rpc.value.data == 4
 
         with pytest.raises(GatewayTimeoutError):
-            await client.ping(PingParams(), timeout=0.01)
+            await client.ping(timeout=0.01)
         gateway.respond((await received(gateway))["id"], {"pong": True})
-        call = asyncio.create_task(client.ping(PingParams()))
+        call = asyncio.create_task(client.ping())
         await received(gateway)
         await gateway.disconnect()
         with pytest.raises(GatewayDisconnectedError):
             await call
         with pytest.raises(GatewayNotSentError):
-            await client.ping(PingParams())
+            await client.ping()
 
 
 @pytest.mark.parametrize("case", ["subprotocol", "wrong_event", "timeout", "bad_ready"])
@@ -241,5 +244,5 @@ async def test_real_websocket():
         )
         async with HermesGatewayClient.connect(conn) as client:
             assert client.dialect == "legacy"
-            assert (await client.ping(PingParams())).pong
+            assert (await client.ping()).pong
     assert offered == [", ".join(conn.protocols)]

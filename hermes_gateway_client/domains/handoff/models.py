@@ -6,8 +6,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class HandoffFailParams(BaseModel):
+
+class HandoffFailParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -20,7 +22,7 @@ class HandoffFailResult(BaseModel):
     state: Annotated[str, Field(title="State")]
 
 
-class HandoffRequestParams(BaseModel):
+class HandoffRequestParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None

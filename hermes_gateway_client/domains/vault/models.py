@@ -7,9 +7,10 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
-class VaultAddParams(BaseModel):
+class VaultAddParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     kind: Literal["login", "payment", "address"] | None = None
@@ -53,7 +54,7 @@ class VaultListResult(BaseModel):
     items: Annotated[list[VaultItem] | MISSING, Field(title="Items")] = MISSING
 
 
-class VaultLockParams(BaseModel):
+class VaultLockParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
@@ -64,7 +65,7 @@ class VaultLockResult(BaseModel):
     locked: Annotated[bool, Field(title="Locked")] = True
 
 
-class VaultPreviewFillParams(BaseModel):
+class VaultPreviewFillParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     handle: Annotated[str, Field(title="Handle")]
@@ -80,7 +81,7 @@ class VaultPreviewFillResult(BaseModel):
     error_type: Annotated[str | None, Field(title="Error Type")] = None
 
 
-class VaultRemoveParams(BaseModel):
+class VaultRemoveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str | None, Field(title="Id")] = None
@@ -108,7 +109,7 @@ class VaultSource(BaseModel):
     installed: Annotated[bool, Field(title="Installed")]
 
 
-class VaultSourceSetParams(BaseModel):
+class VaultSourceSetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
@@ -126,7 +127,7 @@ class VaultSourcesResult(BaseModel):
     sources: Annotated[list[VaultSource] | MISSING, Field(title="Sources")] = MISSING
 
 
-class VaultUnlockParams(BaseModel):
+class VaultUnlockParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None

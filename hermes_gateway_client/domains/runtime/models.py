@@ -7,9 +7,10 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client.domains.shared.models import SkinPayload
+from hermes_gateway_client.rpc import RequestParams
 
 
-class RuntimeDescribeParams(BaseModel):
+class RuntimeDescribeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
 
 

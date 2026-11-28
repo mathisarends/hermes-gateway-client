@@ -6,8 +6,10 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from hermes_gateway_client.rpc import RequestParams
 
-class ReloadEnvParams(BaseModel):
+
+class ReloadEnvParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -18,7 +20,7 @@ class ReloadEnvResult(BaseModel):
     updated: Annotated[int, Field(title="Updated")]
 
 
-class ReloadMcpParams(BaseModel):
+class ReloadMcpParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     confirm: Annotated[bool, Field(title="Confirm")] = False

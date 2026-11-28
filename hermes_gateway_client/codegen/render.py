@@ -1,27 +1,13 @@
 """Render Python modules from the contract and the SDK's Jinja templates."""
 
 from collections import defaultdict
-from dataclasses import dataclass
+from pathlib import Path
 from textwrap import fill
 
 from jinja2 import Environment, PackageLoader, StrictUndefined
 
-from .contract import Operation, Table, identifier, title
-
-
-@dataclass(frozen=True)
-class Method:
-    name: str
-    function: str
-    variants: list[Operation]
-    params: list[str]
-    results: list[str]
-    optional: bool
-    summary: str
-
-    @property
-    def overloaded(self) -> bool:
-        return len(self.params) > 1 and len(self.results) > 1
+from .contract import Table, identifier, title
+from .signatures import Method, method_signature, parameter_fields
 
 
 def _docstring(summary: str) -> str:
@@ -43,7 +29,11 @@ def _models(*tables: Table) -> list[str]:
 
 
 def render_sources(
-    tables: dict[str, Table], version: str, digest: str, locations: dict[str, str]
+    tables: dict[str, Table],
+    version: str,
+    digest: str,
+    locations: dict[str, str],
+    tree: Path,
 ) -> dict[str, str]:
     templates = Environment(
         loader=PackageLoader("hermes_gateway_client.codegen", "templates"),
@@ -60,33 +50,32 @@ def render_sources(
     )
     methods, canonical = tables["CLIENT_METHODS"], tables["CANONICAL_METHODS"]
     groups: dict[str, list[Method]] = defaultdict(list)
+    fields = parameter_fields(
+        tree, {op.params for table in (methods, canonical) for op in table.values()}
+    )
     for name in sorted(methods | canonical):
         namespace, dot, leaf = name.partition(".")
         variants = [table[name] for table in (methods, canonical) if name in table]
-        params = list(dict.fromkeys(op.params for op in variants))
-        results = list(dict.fromkeys(op.result for op in variants if op.result))
         groups[namespace if dot else ""].append(
-            Method(
-                name=name,
-                function=identifier(leaf or name),
-                variants=variants,
-                params=params,
-                results=results,
-                optional=len(params) == 1
-                and all(op.optional_params for op in variants),
-                summary=variants[0].summary,
-            )
+            method_signature(name, identifier(leaf or name), variants, fields)
         )
-
     root = groups.pop("", [])
     namespaces = {identifier(name): title(name) + "Api" for name in groups}
 
     def model_imports(group: list[Method]) -> list[str]:
-        return sorted(
-            {name for method in group for name in method.params + method.results}
-        )
+        deps = {name for rpc in group for name in rpc.results}
+        for rpc in group:
+            if len(rpc.params) == 1:
+                deps.add(rpc.params[0])
+            for field in rpc.fields:
+                deps.update(field.dependencies & locations.keys())
+        return sorted(deps)
 
-    files = {"domains/__init__.py": '"""Typed gateway method namespaces."""'}
+    files = {
+        "domains/__init__.py": templates.get_template("domains_init.py.jinja").render(
+            namespaces=namespaces
+        )
+    }
     for owner in sorted(set(locations.values()) - {"__init__"}):
         files[f"domains/{owner}/__init__.py"] = (
             f'"""Models for the {owner} namespace."""'
@@ -108,7 +97,10 @@ def render_sources(
             f'"""{name} gateway namespace."""\nfrom .api import {cls} as {cls}'
         )
         files[f"domains/{module}/api.py"] = domain.render(
-            methods=group, imports=imports, class_name=cls
+            methods=group,
+            imports=imports,
+            class_name=cls,
+            command=title(name) + "Command",
         )
     files["api.py"] = templates.get_template("api.py.jinja").render(
         methods=root, models=model_imports(root), namespaces=namespaces

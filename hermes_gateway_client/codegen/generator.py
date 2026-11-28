@@ -18,7 +18,9 @@ HEADER = "# DO NOT EDIT. Generated from Hermes "
 SENTINEL_IMPORT = "from pydantic.experimental.missing_sentinel import MISSING"
 
 
-def _models(schema: dict, workspace: Path, tree: Path) -> dict[str, str]:
+def _models(
+    schema: dict, workspace: Path, tree: Path, requests: set[str]
+) -> dict[str, str]:
     output = workspace / "schema_modules"
     bundle = workspace / "schema.json"
     # Preserve the published name of the inline connectors item schema.
@@ -78,6 +80,18 @@ def _models(schema: dict, workspace: Path, tree: Path) -> dict[str, str]:
         locations.update(dict.fromkeys(names, module.stem))
         # Keep a single provenance header, shared by all generated modules.
         source, tags = name_tags(source[source.index("from __future__") :])
+        request_models = requests.intersection(names)
+        if request_models:
+            source = source.replace(
+                "from __future__ import annotations",
+                "from __future__ import annotations\nfrom hermes_gateway_client.rpc import RequestParams",
+                1,
+            )
+            for name in request_models:
+                source = source.replace(
+                    f"class {name}(BaseModel):", f"class {name}(RequestParams):"
+                )
+        locations.update(dict.fromkeys(tags, module.stem))
         if tags:
             tag_exports[module.stem] = tags
         if module.stem == "__init__":
@@ -125,10 +139,7 @@ def _resolve(tables: dict[str, Table], emitted: set[str]) -> dict[str, Table]:
     return {
         key: {
             name: Operation(
-                model(op.params),
-                model(op.result) if op.result else None,
-                op.summary,
-                op.optional_params,
+                model(op.params), model(op.result) if op.result else None, op.summary
             )
             for name, op in table.items()
         }
@@ -142,11 +153,19 @@ def _render(raw: bytes, version: str, workspace: Path) -> Path:
     header = f"{HEADER}{version}\n# Contract SHA-256: {digest}\n"
     tree = workspace / "bindings"
     tree.mkdir()
-    locations = _models(schema, workspace, tree)
+    requests = {
+        op.params
+        for key in ("CLIENT_METHODS", "CANONICAL_METHODS")
+        for op in tables[key].values()
+    }
+    requests.update(
+        "Field" + name.lstrip("_") for name in tuple(requests) if name.startswith("_")
+    )
+    locations = _models(schema, workspace, tree, requests)
     tables = _resolve(tables, set(locations))
     from .render import render_sources
 
-    files = render_sources(tables, version, digest, locations)
+    files = render_sources(tables, version, digest, locations, tree)
     for filename, content in files.items():
         path = tree / filename
         path.parent.mkdir(parents=True, exist_ok=True)

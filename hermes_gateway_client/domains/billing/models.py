@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client.domains.shared.models import PlanUsage, UsageModel
+from hermes_gateway_client.rpc import RequestParams
 
 
 class AutoReloadCardKind(RootModel[Literal["canonical", "distinct", "none"]]):
@@ -25,7 +26,7 @@ class BillingAutoReloadCard(BaseModel):
     last4: Annotated[str | None, Field(title="Last4")] = None
 
 
-class BillingAutoReloadParams(BaseModel):
+class BillingAutoReloadParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     enabled: Annotated[bool, Field(title="Enabled")] = False
@@ -42,7 +43,7 @@ class BillingCardInfo(BaseModel):
     resolved_via: Annotated[str | None, Field(title="Resolved Via")] = None
 
 
-class BillingChargeParams(BaseModel):
+class BillingChargeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     amount_usd: Annotated[float | str | None, Field(title="Amount Usd")] = None
@@ -64,7 +65,7 @@ class BillingChargeResult(BaseModel):
     idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
 
 
-class BillingChargeStatusParams(BaseModel):
+class BillingChargeStatusParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     charge_id: Annotated[str | None, Field(title="Charge Id")] = None
@@ -87,7 +88,7 @@ class BillingChargeStatusResult(BaseModel):
     reason: Annotated[str | None, Field(title="Reason")] = None
 
 
-class BillingKeepGoingOnCreditsParams(BaseModel):
+class BillingKeepGoingOnCreditsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     enabled: Annotated[bool, Field(title="Enabled")] = False
@@ -130,7 +131,7 @@ class BillingPaymentMethod(BaseModel):
     resolved_via: Annotated[str | None, Field(title="Resolved Via")] = None
 
 
-class BillingStepUpParams(BaseModel):
+class BillingStepUpParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None

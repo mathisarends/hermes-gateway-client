@@ -6,8 +6,10 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class RequestAnswerParams(BaseModel):
+
+class RequestAnswerParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     id: Annotated[str, Field(title="Id")]
     result: Annotated[dict[str, Any], Field(title="Result")]

@@ -3,49 +3,27 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from typing import Any, Literal, TypeVar, cast
+from typing import Any, Literal, cast
 
-from pydantic import BaseModel, TypeAdapter, ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from .api import GatewayFacade
 from .channel import Channel, Frame, UnhandledRequest, decode, event_params
-from .errors import (
-    GatewayConnectError,
-    GatewayDisconnectedError,
-    GatewayProtocolError,
-    GatewayRPCError,
-)
+from .errors import GatewayConnectError, GatewayDisconnectedError, GatewayProtocolError
 from .events import GatewayEvent, ServerHandlers
 from .models import (
     ApprovalRequestParams,
     CanonicalClientIdentity,
     ClarifyRequestParams,
-    ClientCapabilitiesParams,
     ClientCapabilitiesResult,
     GatewayReadyPayload,
 )
 from .registry import CANONICAL_METHODS, CLIENT_METHODS, NOTIFICATIONS, SERVER_REQUESTS
+from .rpc import RpcExecutor, encode_model, incoming
 from .sessions import Sessions
 from .transport import Connection, Transport, WebSocketTransport
 
-Model = TypeVar("Model", bound=BaseModel)
 Handler = Callable[..., Awaitable[Any]]
-
-
-def incoming(model: type[Model], value: Any, frame: Frame) -> Model:
-    try:
-        return model.model_validate(value, extra="allow", strict=True)
-    except ValidationError as exc:
-        raise GatewayProtocolError(f"Invalid {model.__name__}", frame, exc) from exc
-
-
-def outgoing(model: type[BaseModel], value: BaseModel) -> Any:
-    if not isinstance(value, model):
-        raise TypeError(f"Expected {model.__name__}, got {type(value).__name__}")
-    data = value.model_dump(mode="json", by_alias=True, exclude_unset=True)
-    return model.model_validate(data, extra="forbid", strict=True).model_dump(
-        mode="json", by_alias=True, exclude_unset=True
-    )
 
 
 def report_error(exc: Exception) -> None:
@@ -69,8 +47,9 @@ class HermesGatewayClient(GatewayFacade):
         *,
         on_error: Callable[[Exception], None],
         queue_size: int,
+        dialect: Literal["legacy", "canonical"] = "legacy",
     ):
-        super().__init__(self._typed_call)
+        self.dialect = dialect
         self._handlers: dict[str, Handler] = {}
         self._raw: Callable[[Frame], Awaitable[None]] | None = None
         self._streams: set[asyncio.Queue[GatewayEvent]] = set()
@@ -78,6 +57,13 @@ class HermesGatewayClient(GatewayFacade):
         self._channel = Channel(
             transport, self._event, self._server_request, on_error, queue_size
         )
+
+        methods = (
+            CLIENT_METHODS | CANONICAL_METHODS
+            if dialect == "canonical"
+            else CLIENT_METHODS
+        )
+        super().__init__(RpcExecutor(self._channel.request, methods))
 
     @classmethod
     @asynccontextmanager
@@ -115,13 +101,14 @@ class HermesGatewayClient(GatewayFacade):
                         raise GatewayProtocolError(
                             "Expected gateway.ready as first frame", frame
                         )
-                    client = cls(transport, on_error=on_error, queue_size=queue_size)
-                    client.ready = incoming(
-                        GatewayReadyPayload, params.get("payload"), frame
+                    ready = incoming(GatewayReadyPayload, params.get("payload"), frame)
+                    client = cls(
+                        transport,
+                        on_error=on_error,
+                        queue_size=queue_size,
+                        dialect="canonical" if ready.session_authority else "legacy",
                     )
-                    client.dialect = (
-                        "canonical" if client.ready.session_authority else "legacy"
-                    )
+                    client.ready = ready
                     client.sessions = Sessions(
                         client, client.dialect, client._channel.closed, queue_size
                     )
@@ -129,12 +116,10 @@ class HermesGatewayClient(GatewayFacade):
                     client._raw = on_event
                     client._channel.start(frame, bool(client.ready.heartbeat))
                     client.capabilities = await client.client.capabilities(
-                        ClientCapabilitiesParams(server_requests=True)
+                        server_requests=True
                     )
                     if identity is not None:
-                        await client.client.capabilities(
-                            ClientCapabilitiesParams(client=identity)
-                        )
+                        await client.client.capabilities(client=identity)
             except GatewayConnectError:
                 raise
             except Exception as exc:
@@ -151,22 +136,6 @@ class HermesGatewayClient(GatewayFacade):
     async def call(self, method: str, params: Any, *, timeout: float = 30) -> Any:
         """Raw JSON escape hatch for plugin and out-of-contract methods."""
         return (await self._channel.request(method, params, timeout))["result"]
-
-    async def _typed_call(
-        self, method: str, params: BaseModel | None, timeout: float
-    ) -> BaseModel:
-        entry = CANONICAL_METHODS.get(method) if self.dialect == "canonical" else None
-        if entry is None:
-            entry = CLIENT_METHODS.get(method)
-        if entry is None:
-            raise GatewayRPCError(
-                -32601, f"{method} is unavailable in the {self.dialect} dialect"
-            )
-        p, r = entry
-        frame = await self._channel.request(
-            method, outgoing(p, p() if params is None else params), timeout
-        )
-        return incoming(r, frame["result"], frame)
 
     async def events(self) -> AsyncIterator[GatewayEvent]:
         """Yield discriminated envelopes of known events from the start of iteration."""
@@ -230,7 +199,7 @@ class HermesGatewayClient(GatewayFacade):
             isinstance(params, (ApprovalRequestParams, ClarifyRequestParams))
             and params.session_id in self.sessions._active
         ):
-            return outgoing(r, await self.sessions._request(params))
+            return encode_model(r, await self.sessions._request(params))
         if handler is None:
             raise UnhandledRequest(method)
-        return outgoing(r, await handler(params))
+        return encode_model(r, await handler(params))

@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class ProcessEntry(BaseModel):
@@ -32,7 +33,7 @@ class ProcessEntry(BaseModel):
     detached: Annotated[bool | None, Field(title="Detached")] = None
 
 
-class ProcessKillParams(BaseModel):
+class ProcessKillParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     process_id: Annotated[str, Field(title="Process Id")]
@@ -63,7 +64,7 @@ class ProcessKillStatus(
     ]
 
 
-class ProcessListParams(BaseModel):
+class ProcessListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -76,7 +77,7 @@ class ProcessListResult(BaseModel):
     )
 
 
-class ProcessStopParams(BaseModel):
+class ProcessStopParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None

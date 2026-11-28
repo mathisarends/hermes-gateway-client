@@ -7,13 +7,14 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client.domains.shared.models import CanonicalClientIdentity
+from hermes_gateway_client.rpc import RequestParams
 
 
 class Session(RootModel[str]):
     root: Annotated[str, Field(max_length=256, min_length=1)]
 
 
-class ClientActivityParams(BaseModel):
+class ClientActivityParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     sessions: Annotated[list[Session], Field(max_length=16, title="Sessions")]
     idle_seconds: Annotated[float, Field(ge=0.0, title="Idle Seconds")]
@@ -22,7 +23,7 @@ class ClientActivityParams(BaseModel):
     away: Annotated[bool, Field(title="Away")] = False
 
 
-class ClientCapabilitiesParams(BaseModel):
+class ClientCapabilitiesParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     server_requests: Annotated[bool, Field(title="Server Requests")] = False
     desktop_local: Annotated[bool, Field(title="Desktop Local")] = False

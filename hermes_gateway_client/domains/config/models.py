@@ -8,9 +8,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
 from hermes_gateway_client.domains.shared.models import SessionLiveInfo
+from hermes_gateway_client.rpc import RequestParams
 
 
-class CanonicalConfigSetParams(BaseModel):
+class CanonicalConfigSetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -22,7 +23,7 @@ class CanonicalConfigSetParams(BaseModel):
     scope: Annotated[Literal["session", "global"] | None, Field(title="Scope")] = None
 
 
-class ConfigGetParams(BaseModel):
+class ConfigGetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     key: Annotated[str, Field(title="Key")]
@@ -44,7 +45,7 @@ class ConfigSection(BaseModel):
     rows: Annotated[list[list[str]] | MISSING, Field(title="Rows")] = MISSING
 
 
-class ConfigSetParams(BaseModel):
+class ConfigSetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     key: Annotated[str, Field(title="Key")]
@@ -56,7 +57,7 @@ class ConfigSetParams(BaseModel):
     )
 
 
-class ConfigShowParams(BaseModel):
+class ConfigShowParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 

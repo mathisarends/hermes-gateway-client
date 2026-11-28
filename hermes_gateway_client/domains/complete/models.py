@@ -7,9 +7,10 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
-class CompletePathParams(BaseModel):
+class CompletePathParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     word: Annotated[str | None, Field(title="Word")] = None
@@ -17,7 +18,7 @@ class CompletePathParams(BaseModel):
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 
 
-class CompleteSlashParams(BaseModel):
+class CompleteSlashParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     text: Annotated[str | None, Field(title="Text")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None

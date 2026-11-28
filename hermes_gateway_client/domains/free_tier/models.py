@@ -7,6 +7,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class FreeTierChallengeType(StrEnum):
     BROWSER = "browser"
@@ -32,7 +34,7 @@ class FreeTierChallengeResult(BaseModel):
     accepted: Annotated[bool, Field(title="Accepted")]
 
 
-class FreeTierChallengeResultParams(BaseModel):
+class FreeTierChallengeResultParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     url: Annotated[str, Field(title="Url")]
@@ -45,7 +47,7 @@ class FreeTierChallengeResultParams(BaseModel):
     ]
 
 
-class FreeTierClaimNudgeParams(BaseModel):
+class FreeTierClaimNudgeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     kind: Annotated[Literal["trial", "connector"], Field(title="Kind")] = "trial"

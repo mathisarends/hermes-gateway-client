@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class VoicePartialPayload(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -16,7 +18,7 @@ class VoiceRecordAction(RootModel[Literal["start", "stop"]]):
     root: Annotated[Literal["start", "stop"], Field(title="VoiceRecordAction")]
 
 
-class VoiceRecordParams(BaseModel):
+class VoiceRecordParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     action: Annotated[Literal["start", "stop"], Field(title="VoiceRecordAction")] = (
         "start"
@@ -50,7 +52,7 @@ class VoiceToggleAction(RootModel[Literal["status", "on", "off", "tts"]]):
     ]
 
 
-class VoiceToggleParams(BaseModel):
+class VoiceToggleParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["status", "on", "off", "tts"], Field(title="VoiceToggleAction")
@@ -78,7 +80,7 @@ class VoiceTranscriptPayload(BaseModel):
     no_speech_limit: Annotated[bool | None, Field(title="No Speech Limit")] = None
 
 
-class VoiceTtsParams(BaseModel):
+class VoiceTtsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     text: Annotated[str, Field(title="Text")]
     profile: Annotated[str | None, Field(title="Profile")] = None

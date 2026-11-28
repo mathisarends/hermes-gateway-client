@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class PreviewClosePayload(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -18,7 +20,7 @@ class PreviewOpenPayload(BaseModel):
     label: Annotated[str, Field(title="Label")] = ""
 
 
-class PreviewRestartParams(BaseModel):
+class PreviewRestartParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None

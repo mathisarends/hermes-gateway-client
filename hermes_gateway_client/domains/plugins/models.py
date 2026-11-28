@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class CatalogPluginPresence(BaseModel):
@@ -64,7 +65,7 @@ class PluginCatalogLookupEntry(BaseModel):
     tier: Annotated[str, Field(title="Tier")] = "community"
 
 
-class PluginCatalogLookupParams(BaseModel):
+class PluginCatalogLookupParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
@@ -264,7 +265,7 @@ class PluginsAction(
     ]
 
 
-class PluginsListParams(BaseModel):
+class PluginsListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
 
 
@@ -277,7 +278,7 @@ class PluginsListResult(BaseModel):
     ] = None
 
 
-class PluginsManageParams(BaseModel):
+class PluginsManageParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     action: Annotated[

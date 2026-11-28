@@ -6,8 +6,10 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class ClarifyLockParams(BaseModel):
+
+class ClarifyLockParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     request_id: Annotated[str, Field(title="Request Id")]
     question_id: Annotated[str, Field(title="Question Id")]
@@ -36,7 +38,7 @@ class ClarifyRequestParams(BaseModel):
     answers: Annotated[dict[str, str | None] | None, Field(title="Answers")] = None
 
 
-class ClarifyRespondParams(BaseModel):
+class ClarifyRespondParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     execution_generation: Annotated[int, Field(title="Execution Generation")]

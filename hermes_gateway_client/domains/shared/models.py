@@ -8,6 +8,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class OwnerType(StrEnum):
@@ -274,7 +275,7 @@ class PluginRpcParams(BaseModel):
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 
 
-class ProfileParams(BaseModel):
+class ProfileParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
@@ -306,7 +307,7 @@ class SessionOwner(BaseModel):
     session_id: Annotated[str, Field(min_length=1, title="Session Id")]
 
 
-class SessionParams(BaseModel):
+class SessionParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -467,7 +468,7 @@ class ValueResult(BaseModel):
     value: Annotated[str, Field(title="Value")]
 
 
-class FieldSessionScoped(BaseModel):
+class FieldSessionScoped(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 

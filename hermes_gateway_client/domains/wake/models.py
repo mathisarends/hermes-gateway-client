@@ -6,8 +6,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class WakeControlParams(BaseModel):
+
+class WakeControlParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
@@ -19,7 +21,7 @@ class WakeDetectedPayload(BaseModel):
     start_new_session: Annotated[bool, Field(title="Start New Session")]
 
 
-class WakeFeedParams(BaseModel):
+class WakeFeedParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     pcm: Annotated[str | None, Field(title="Pcm")] = None
     pcm_b64: Annotated[str | None, Field(title="Pcm B64")] = None
@@ -58,7 +60,7 @@ class WakeResumeResult(BaseModel):
     resumed: Annotated[bool, Field(title="Resumed")]
 
 
-class WakeStartParams(BaseModel):
+class WakeStartParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     surface: Annotated[str | None, Field(title="Surface")] = None
     persist: Annotated[bool | None, Field(title="Persist")] = None
@@ -81,7 +83,7 @@ class WakeStartResult(BaseModel):
     frame_length: Annotated[int | None, Field(title="Frame Length")] = None
 
 
-class WakeStatusParams(BaseModel):
+class WakeStatusParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     surface: Annotated[str | None, Field(title="Surface")] = None
     client_capture: Annotated[bool | None, Field(title="Client Capture")] = None
@@ -107,7 +109,7 @@ class WakeStatusResult(BaseModel):
     frame_length: Annotated[int, Field(title="Frame Length")]
 
 
-class WakeStopParams(BaseModel):
+class WakeStopParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     persist: Annotated[bool | None, Field(title="Persist")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None

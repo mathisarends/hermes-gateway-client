@@ -12,6 +12,7 @@ from hermes_gateway_client.domains.shared.models import (
     ConnectionOperationTarget,
     SessionOwner,
 )
+from hermes_gateway_client.rpc import RequestParams
 
 
 class ConnectionActor(RootModel[Literal["user", "backend_watcher", "clock"]]):
@@ -65,7 +66,7 @@ class ConnectionAnswer(BaseModel):
     said: Annotated[str | None, Field(title="Said")] = None
 
 
-class ConnectionRespondParams(BaseModel):
+class ConnectionRespondParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     owner: Annotated[

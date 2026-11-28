@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class MachineInfo(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -20,7 +22,7 @@ class MachineInfo(BaseModel):
     container: Annotated[bool | None, Field(title="Container")] = None
 
 
-class Params(BaseModel):
+class Params(RequestParams):
     model_config = ConfigDict(extra="forbid")
 
 

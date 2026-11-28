@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
 from hermes_gateway_client.domains.shared.models import PlanUsage
+from hermes_gateway_client.rpc import RequestParams
 
 
 class ModelCapabilities(BaseModel):
@@ -21,7 +22,7 @@ class ModelCapabilities(BaseModel):
     ] = None
 
 
-class ModelDisconnectParams(BaseModel):
+class ModelDisconnectParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     slug: Annotated[str, Field(title="Slug")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -34,7 +35,7 @@ class ModelDisconnectResult(BaseModel):
     disconnected: Annotated[bool, Field(title="Disconnected")]
 
 
-class ModelOptionsParams(BaseModel):
+class ModelOptionsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -54,7 +55,7 @@ class ModelPricing(BaseModel):
     was_output: Annotated[str | None, Field(title="Was Output")] = None
 
 
-class ModelSaveKeyParams(BaseModel):
+class ModelSaveKeyParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     slug: Annotated[str, Field(title="Slug")]
     api_key: Annotated[str, Field(title="Api Key")]

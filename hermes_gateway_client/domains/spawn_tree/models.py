@@ -7,6 +7,7 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class SpawnTreeEntry(BaseModel):
@@ -19,7 +20,7 @@ class SpawnTreeEntry(BaseModel):
     count: Annotated[int, Field(title="Count")] = 0
 
 
-class SpawnTreeListParams(BaseModel):
+class SpawnTreeListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -32,7 +33,7 @@ class SpawnTreeListResult(BaseModel):
     entries: Annotated[list[SpawnTreeEntry], Field(title="Entries")]
 
 
-class SpawnTreeLoadParams(BaseModel):
+class SpawnTreeLoadParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     path: Annotated[str, Field(title="Path")]
@@ -49,7 +50,7 @@ class SpawnTreeLoadResult(BaseModel):
     )
 
 
-class SpawnTreeSaveParams(BaseModel):
+class SpawnTreeSaveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     subagents: Annotated[list[dict[str, Any]], Field(title="Subagents")]

@@ -12,6 +12,7 @@ from hermes_gateway_client.domains.shared.models import (
     ConnectionOperationTarget,
     SessionOwner,
 )
+from hermes_gateway_client.rpc import RequestParams
 
 
 class ConnectorChangeType(StrEnum):
@@ -61,13 +62,13 @@ class Connector(RootModel[str]):
     root: Annotated[str, Field(pattern="^[a-z0-9][a-z0-9_-]*$", title="Connector")]
 
 
-class ConnectorAccountsParams(BaseModel):
+class ConnectorAccountsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     connector: Annotated[Connector | None, Field(title="Connector")] = None
 
 
-class ConnectorAccountsRemoveParams(BaseModel):
+class ConnectorAccountsRemoveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     connection_id: Annotated[str, Field(min_length=1, title="Connection Id")]
@@ -80,7 +81,7 @@ class ConnectorAccountsRemoveResult(BaseModel):
     status: Annotated[Literal["removed"], Field(title="Status")]
 
 
-class ConnectorAccountsRenameParams(BaseModel):
+class ConnectorAccountsRenameParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     connection_id: Annotated[str, Field(min_length=1, title="Connection Id")]
@@ -183,7 +184,7 @@ class ConnectorToolRow(BaseModel):
     deprecated: Annotated[bool, Field(title="Deprecated")]
 
 
-class ConnectorToolsParams(BaseModel):
+class ConnectorToolsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     slug: Annotated[str, Field(title="Slug")]
@@ -239,7 +240,7 @@ class Connector1(RootModel[str]):
     root: Annotated[str, Field(pattern="^[a-z0-9][a-z0-9_-]*$")]
 
 
-class ConnectionOperationParams(BaseModel):
+class ConnectionOperationParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     owner: Annotated[
@@ -301,7 +302,7 @@ class ConnectorPolicyLayer(BaseModel):
     ]
 
 
-class ConnectorPolicySetParams(BaseModel):
+class ConnectorPolicySetParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     change: Annotated[
@@ -324,7 +325,7 @@ class ConnectorPolicySetResult(BaseModel):
     ]
 
 
-class ConnectorsConnectParams(BaseModel):
+class ConnectorsConnectParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     owner: Annotated[
@@ -353,7 +354,7 @@ class ConnectorsConnectResult(BaseModel):
     note: Annotated[str | None, Field(title="Note")] = None
 
 
-class ConnectorsListParams(BaseModel):
+class ConnectorsListParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     owner: Annotated[

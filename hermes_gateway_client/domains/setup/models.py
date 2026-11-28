@@ -6,6 +6,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class SetupReadyPayload(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -22,7 +24,7 @@ class SetupReadyPayload(BaseModel):
     finished_at: Annotated[float, Field(title="Finished At")]
 
 
-class SetupRuntimeCheckParams(BaseModel):
+class SetupRuntimeCheckParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     provider: Annotated[str | None, Field(title="Provider")] = None

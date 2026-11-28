@@ -6,8 +6,10 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class CommandDispatchParams(BaseModel):
+
+class CommandDispatchParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     name: Annotated[str, Field(title="Name")]
     arg: Annotated[str | None, Field(title="Arg")] = None
@@ -33,7 +35,7 @@ class CommandDispatchResult(BaseModel):
     status: Annotated[str | None, Field(title="Status")] = None
 
 
-class CommandObserveParams(BaseModel):
+class CommandObserveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     name: Annotated[str, Field(title="Name")]
@@ -46,7 +48,7 @@ class CommandObserveResult(BaseModel):
     queued: Annotated[bool, Field(title="Queued")]
 
 
-class CommandResolveParams(BaseModel):
+class CommandResolveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     name: Annotated[str | None, Field(title="Name")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None

@@ -1,7 +1,13 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Any, Literal
+
+from hermes_gateway_client._compat import MISSING
 from hermes_gateway_client.domains.shared.models import ProfileParams
-from hermes_gateway_client.rpc import RpcNamespace
+from hermes_gateway_client.rpc import RpcExecutor, decode_result
 
 from .models import (
     VaultAddParams,
@@ -21,64 +27,146 @@ from .models import (
 )
 
 
-class VaultApi(RpcNamespace):
+class VaultCommand(StrEnum):
+    ADD = "vault.add"
+    LIST = "vault.list"
+    LOCK = "vault.lock"
+    PREVIEW_FILL = "vault.preview.fill"
+    REMOVE = "vault.remove"
+    SOURCE_SET = "vault.source.set"
+    SOURCES = "vault.sources"
+    UNLOCK = "vault.unlock"
+
+
+class VaultApi:
+    def __init__(self, executor: RpcExecutor) -> None:
+        self._executor = executor
+
     async def add(
-        self, params: VaultAddParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        kind: Literal["login", "payment", "address"] | None | MISSING = MISSING,
+        label: str | None | MISSING = MISSING,
+        origin: str | None | MISSING = MISSING,
+        secret: dict[str, Any] | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> VaultAddResult:
         """Add a login / payment / address item to the local vault."""
-        return await self._call("vault.add", params, VaultAddResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=VaultCommand.ADD,
+            params=VaultAddParams.from_fields(
+                profile=profile, kind=kind, label=label, origin=origin, secret=secret
+            ),
+            timeout=timeout,
+        )
+        return decode_result(VaultAddResult, rpc_reply)
 
     async def list(
-        self, params: ProfileParams | None = None, *, timeout: float = 30
+        self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> VaultListResult:
         """Metadata-only listing across the local vault and every unlocked password
         manager."""
-        return await self._call("vault.list", params, VaultListResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=VaultCommand.LIST,
+            params=ProfileParams.from_fields(profile=profile),
+            timeout=timeout,
+        )
+        return decode_result(VaultListResult, rpc_reply)
 
     async def lock(
-        self, params: VaultLockParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        name: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> VaultLockResult:
         """Forget a manager's session token (every manager when no name is given)."""
-        return await self._call("vault.lock", params, VaultLockResult, timeout=timeout)
+        rpc_reply = await self._executor.execute(
+            method=VaultCommand.LOCK,
+            params=VaultLockParams.from_fields(profile=profile, name=name),
+            timeout=timeout,
+        )
+        return decode_result(VaultLockResult, rpc_reply)
 
     async def preview_fill(
-        self, params: VaultPreviewFillParams, *, timeout: float = 30
+        self,
+        *,
+        handle: str,
+        target: str,
+        profile: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> VaultPreviewFillResult:
         """Fill a saved login into the in-app browser tab the renderer pinned
         (never submits)."""
-        return await self._call(
-            "vault.preview.fill", params, VaultPreviewFillResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=VaultCommand.PREVIEW_FILL,
+            params=VaultPreviewFillParams.from_fields(
+                handle=handle, target=target, profile=profile
+            ),
+            timeout=timeout,
         )
+        return decode_result(VaultPreviewFillResult, rpc_reply)
 
     async def remove(
-        self, params: VaultRemoveParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        id: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> VaultRemoveResult:
         """Remove a local vault item by id."""
-        return await self._call(
-            "vault.remove", params, VaultRemoveResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=VaultCommand.REMOVE,
+            params=VaultRemoveParams.from_fields(profile=profile, id=id),
+            timeout=timeout,
         )
+        return decode_result(VaultRemoveResult, rpc_reply)
 
     async def source_set(
-        self, params: VaultSourceSetParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        name: str | None | MISSING = MISSING,
+        enabled: bool | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> VaultSourceSetResult:
         """Enable or disable an external password manager (disabling also locks
         it)."""
-        return await self._call(
-            "vault.source.set", params, VaultSourceSetResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=VaultCommand.SOURCE_SET,
+            params=VaultSourceSetParams.from_fields(
+                profile=profile, name=name, enabled=enabled
+            ),
+            timeout=timeout,
         )
+        return decode_result(VaultSourceSetResult, rpc_reply)
 
     async def sources(
-        self, params: ProfileParams | None = None, *, timeout: float = 30
+        self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> VaultSourcesResult:
         """Status of every login source (local vault + detected password managers)."""
-        return await self._call(
-            "vault.sources", params, VaultSourcesResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=VaultCommand.SOURCES,
+            params=ProfileParams.from_fields(profile=profile),
+            timeout=timeout,
         )
+        return decode_result(VaultSourcesResult, rpc_reply)
 
     async def unlock(
-        self, params: VaultUnlockParams | None = None, *, timeout: float = 30
+        self,
+        *,
+        profile: str | None | MISSING = MISSING,
+        name: str | None | MISSING = MISSING,
+        password: str | None | MISSING = MISSING,
+        timeout: float = 30,
     ) -> VaultUnlockResult:
         """Unlock a password manager for this session with its master password."""
-        return await self._call(
-            "vault.unlock", params, VaultUnlockResult, timeout=timeout
+        rpc_reply = await self._executor.execute(
+            method=VaultCommand.UNLOCK,
+            params=VaultUnlockParams.from_fields(
+                profile=profile, name=name, password=password
+            ),
+            timeout=timeout,
         )
+        return decode_result(VaultUnlockResult, rpc_reply)

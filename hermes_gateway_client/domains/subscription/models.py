@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client.domains.shared.models import PlanUsage, UsageModel
+from hermes_gateway_client.rpc import RequestParams
 
 
 class BillingPendingChangeResult(BaseModel):
@@ -56,7 +57,7 @@ class SubscriptionChangeEffect(
     ]
 
 
-class SubscriptionChangeParams(BaseModel):
+class SubscriptionChangeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (
@@ -69,7 +70,7 @@ class SubscriptionContext(RootModel[Literal["personal", "team"]]):
     root: Annotated[Literal["personal", "team"], Field(title="SubscriptionContext")]
 
 
-class SubscriptionPreviewParams(BaseModel):
+class SubscriptionPreviewParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (
@@ -114,7 +115,7 @@ class SubscriptionTierOption(BaseModel):
     is_enabled: Annotated[bool, Field(title="Is Enabled")]
 
 
-class SubscriptionUpgradeParams(BaseModel):
+class SubscriptionUpgradeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (

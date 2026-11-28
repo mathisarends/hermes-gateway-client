@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class CronAction(RootModel[Literal["list", "add", "remove", "pause", "resume"]]):
@@ -15,7 +16,7 @@ class CronAction(RootModel[Literal["list", "add", "remove", "pause", "resume"]])
     ]
 
 
-class CronAdmissionParams(BaseModel):
+class CronAdmissionParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
@@ -69,7 +70,7 @@ class CronJobRow(BaseModel):
     attach_to_session: Annotated[bool | None, Field(title="Attach To Session")] = None
 
 
-class CronManageParams(BaseModel):
+class CronManageParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["list", "add", "remove", "pause", "resume"], Field(title="CronAction")
@@ -93,7 +94,7 @@ class CronRemovedJob(BaseModel):
     schedule: Annotated[str | None, Field(title="Schedule")] = None
 
 
-class CronRunParams(BaseModel):
+class CronRunParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     job_id: Annotated[str, Field(title="Job Id")]
     request_id: Annotated[str, Field(title="Request Id")]

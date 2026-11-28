@@ -6,8 +6,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class PasteCollapseParams(BaseModel):
+
+class PasteCollapseParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     text: Annotated[str | None, Field(title="Text")] = None
 

@@ -6,8 +6,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class CliExecParams(BaseModel):
+
+class CliExecParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     argv: Annotated[list[str], Field(title="Argv")]
     timeout: Annotated[int | None, Field(title="Timeout")] = None

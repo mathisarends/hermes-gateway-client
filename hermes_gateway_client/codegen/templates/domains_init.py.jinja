@@ -1,0 +1,6 @@
+"""Typed gateway namespaces."""
+{% for module, cls in namespaces.items() %}
+from .{{ module }} import {{ cls }}
+{% endfor %}
+
+__all__ = {{ namespaces.values() | list | repr }}

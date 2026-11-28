@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from hermes_gateway_client._compat import MISSING
 from hermes_gateway_client.domains.shared.models import Usage
+from hermes_gateway_client.rpc import RequestParams
 
 
 class BillingBlock(BaseModel):
@@ -39,7 +40,7 @@ class MessageInterimPayload(BaseModel):
     segment: Annotated[int | None, Field(title="Segment")] = None
 
 
-class MessageReactParams(BaseModel):
+class MessageReactParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None

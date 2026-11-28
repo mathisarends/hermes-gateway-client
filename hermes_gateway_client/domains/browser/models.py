@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class BrowserAction(RootModel[Literal["status", "connect", "disconnect"]]):
     root: Annotated[
@@ -13,7 +15,7 @@ class BrowserAction(RootModel[Literal["status", "connect", "disconnect"]]):
     ]
 
 
-class BrowserManageParams(BaseModel):
+class BrowserManageParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["status", "connect", "disconnect"], Field(title="BrowserAction")

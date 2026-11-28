@@ -7,6 +7,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client.domains.shared.models import SkinPayload
+from hermes_gateway_client.rpc import RequestParams
 
 
 class GatewayCapabilitiesResult(BaseModel):
@@ -16,7 +17,7 @@ class GatewayCapabilitiesResult(BaseModel):
     ]
 
 
-class PingParams(BaseModel):
+class PingParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
 
 

@@ -28,16 +28,12 @@ from .models import (
     AdmissionStatus,
     ApprovalRequestParams,
     ApprovalResult,
-    CanonicalApprovalParams,
-    CanonicalCreateParams,
     CanonicalPendingPrompt,
-    CanonicalSubmitParams,
+    CanonicalSubmitResult,
     ClarifyQuestion,
     ClarifyRequestParams,
-    ClarifyRespondParams,
     ClarifyResult,
-    PromptSubmitParams,
-    SessionCreateParams,
+    PromptSubmitResult,
 )
 from .turns import Turn
 
@@ -60,17 +56,13 @@ class Sessions:
     async def create(self, *, cwd: str | None = None) -> Session:
         if self._canonical:
             snapshot = await self._api.session.create(
-                CanonicalCreateParams(
-                    request_id=uuid4().hex,
-                    source="cli",
-                    cwd=cwd,
-                    cwd_explicit=cwd is not None,
-                )
+                request_id=uuid4().hex,
+                source="cli",
+                cwd=cwd,
+                cwd_explicit=cwd is not None,
             )
             return Session(snapshot.session_id, self)
-        created = await self._api.session.create(
-            SessionCreateParams(cwd=cwd, cwd_explicit=cwd is not None)
-        )
+        created = await self._api.session.create(cwd=cwd, cwd_explicit=cwd is not None)
         return Session(created.session_id, self)
 
     async def _event(
@@ -130,12 +122,10 @@ class Sessions:
                     raise ValueError("Choice was not offered by this prompt")
                 claim()
                 await self._api.approval.respond(
-                    CanonicalApprovalParams(
-                        session_id=session_id,
-                        prompt_id=key,
-                        execution_generation=prompt.execution_generation,
-                        choice=choice,
-                    )
+                    session_id=session_id,
+                    prompt_id=key,
+                    execution_generation=prompt.execution_generation,
+                    choice=choice,
                 )
 
             payload = ApprovalRequestParams.model_validate(
@@ -156,12 +146,10 @@ class Sessions:
                 raise ValueError("Answer the question using its qid")
             claim()
             await self._api.clarify.respond(
-                ClarifyRespondParams(
-                    session_id=session_id,
-                    prompt_id=key,
-                    execution_generation=prompt.execution_generation,
-                    answer=answers[key] or "",
-                )
+                session_id=session_id,
+                prompt_id=key,
+                execution_generation=prompt.execution_generation,
+                answer=answers[key] or "",
             )
 
         question = ClarifyQuestion(
@@ -250,15 +238,12 @@ class Session:
             in_flight = True
             try:
                 if sessions._canonical:
-                    receipt = (
-                        await sessions._api.prompt.submit(
-                            CanonicalSubmitParams(
-                                session_id=self.session_id,
-                                text=text,
-                                input_id=uuid4().hex,
-                            )
-                        )
-                    ).root
+                    submission = await sessions._api.prompt.submit(
+                        session_id=self.session_id, text=text, input_id=uuid4().hex
+                    )
+                    if not isinstance(submission, CanonicalSubmitResult):
+                        raise GatewayError("Expected a canonical submission receipt")
+                    receipt = submission.root
                     if (
                         not isinstance(receipt, AdmissionStatus)
                         or receipt.status == "terminal"
@@ -276,8 +261,10 @@ class Session:
                     turn._admission_id = receipt.admission_id
                 else:
                     result = await sessions._api.prompt.submit(
-                        PromptSubmitParams(session_id=self.session_id, text=text)
+                        session_id=self.session_id, text=text
                     )
+                    if not isinstance(result, PromptSubmitResult):
+                        raise GatewayError("Expected a legacy submission receipt")
                     if result.voice_stopped or result.status in (
                         "steered",
                         "redirected",

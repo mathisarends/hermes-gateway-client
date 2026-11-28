@@ -7,6 +7,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client._compat import MISSING
+from hermes_gateway_client.rpc import RequestParams
 
 
 class ActiveIdResult(BaseModel):
@@ -30,14 +31,14 @@ class ProjectFolder(BaseModel):
     added_at: Annotated[int | None, Field(title="Added At")] = None
 
 
-class ProjectFolderParams(BaseModel):
+class ProjectFolderParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
     path: Annotated[str, Field(title="Path")]
 
 
-class ProjectIdParams(BaseModel):
+class ProjectIdParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
@@ -101,7 +102,7 @@ class ProjectTreeSession(BaseModel):
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
-class ProjectsAddFolderParams(BaseModel):
+class ProjectsAddFolderParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
@@ -110,14 +111,14 @@ class ProjectsAddFolderParams(BaseModel):
     is_primary: Annotated[bool, Field(title="Is Primary")] = False
 
 
-class ProjectsArchiveParams(BaseModel):
+class ProjectsArchiveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
     restore: Annotated[bool, Field(title="Restore")] = False
 
 
-class ProjectsCreateParams(BaseModel):
+class ProjectsCreateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
@@ -131,13 +132,13 @@ class ProjectsCreateParams(BaseModel):
     use: Annotated[bool, Field(title="Use")] = False
 
 
-class ProjectsDiscoverReposParams(BaseModel):
+class ProjectsDiscoverReposParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     scan: Annotated[bool, Field(title="Scan")] = False
 
 
-class ProjectsForCwdParams(BaseModel):
+class ProjectsForCwdParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     cwd: Annotated[str | None, Field(title="Cwd")] = None
@@ -156,27 +157,27 @@ class ProjectsPayload(BaseModel):
     active_id: Annotated[str | None, Field(title="Active Id")] = None
 
 
-class ProjectsProjectSessionsParams(BaseModel):
+class ProjectsProjectSessionsParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     project_id: Annotated[str, Field(title="Project Id")]
     session_limit: Annotated[int | None, Field(title="Session Limit")] = None
 
 
-class ProjectsSetActiveParams(BaseModel):
+class ProjectsSetActiveParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str | None, Field(title="Id")] = None
 
 
-class ProjectsTreeParams(BaseModel):
+class ProjectsTreeParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     preview_limit: Annotated[int | None, Field(title="Preview Limit")] = None
     session_limit: Annotated[int | None, Field(title="Session Limit")] = None
 
 
-class ProjectsUpdateParams(BaseModel):
+class ProjectsUpdateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
@@ -245,7 +246,7 @@ class ProjectsDiscoverReposResult(BaseModel):
     discovery_policy: RepoDiscoveryPolicy | None = None
 
 
-class ProjectsRecordReposParams(BaseModel):
+class ProjectsRecordReposParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     repos: Annotated[list[RecordRepoItem | str] | None, Field(title="Repos")] = None

@@ -6,8 +6,10 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from hermes_gateway_client.rpc import RequestParams
 
-class BotRelayDeliverParams(BaseModel):
+
+class BotRelayDeliverParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     id: Annotated[str, Field(title="Id")]
     profile: Annotated[str, Field(title="Profile")]
@@ -37,12 +39,12 @@ class BotRelayDeliverResult(BaseModel):
     ] = None
 
 
-class BotRelayOutboxDrainParams(BaseModel):
+class BotRelayOutboxDrainParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
-class BotRelayReplyParams(BaseModel):
+class BotRelayReplyParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
@@ -56,7 +58,7 @@ class BotRelayRosterSyncResult(BaseModel):
     count: Annotated[int, Field(title="Count")]
 
 
-class CanonicalBotCancelParams(BaseModel):
+class CanonicalBotCancelParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
@@ -72,7 +74,7 @@ class CanonicalBotCancelResult(BaseModel):
     receipt_status: Annotated[str, Field(title="Receipt Status")]
 
 
-class CanonicalBotDeliverParams(BaseModel):
+class CanonicalBotDeliverParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     message: Annotated[str, Field(title="Message")]
@@ -112,7 +114,7 @@ class BotRelayOutboxDrainResult(BaseModel):
     envelopes: Annotated[list[RelayEnvelope], Field(title="Envelopes")]
 
 
-class BotRelayRosterSyncParams(BaseModel):
+class BotRelayRosterSyncParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     agents: Annotated[list[RelayAgentRow] | None, Field(title="Agents")] = None

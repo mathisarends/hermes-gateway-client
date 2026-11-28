@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from hermes_gateway_client.rpc import RequestParams
+
 
 class OnboardingEndedPayload(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -36,13 +38,13 @@ class OnboardingRunStateResult(BaseModel):
     run_id: Annotated[str | None, Field(title="Run Id")] = None
 
 
-class OnboardingSetRunParams(BaseModel):
+class OnboardingSetRunParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     run: Annotated[bool, Field(title="Run")]
     mark_profile_offered: Annotated[bool, Field(title="Mark Profile Offered")] = False
 
 
-class OnboardingSkipParams(BaseModel):
+class OnboardingSkipParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -53,7 +55,7 @@ class OnboardingSkipResult(BaseModel):
     skipped: Annotated[bool, Field(title="Skipped")]
 
 
-class OnboardingStartParams(BaseModel):
+class OnboardingStartParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     rerun: Annotated[bool, Field(title="Rerun")] = False
     fresh_launch: Annotated[bool, Field(title="Fresh Launch")] = False
@@ -72,6 +74,6 @@ class OnboardingStartResult(BaseModel):
     run_id: Annotated[str, Field(title="Run Id")]
 
 
-class OnboardingStateParams(BaseModel):
+class OnboardingStateParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     assume_fresh: Annotated[bool, Field(title="Assume Fresh")] = False

@@ -7,9 +7,10 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from hermes_gateway_client.domains.shared.models import CanonicalSessionRef
+from hermes_gateway_client.rpc import RequestParams
 
 
-class A2aForwardParams(BaseModel):
+class A2aForwardParams(RequestParams):
     model_config = ConfigDict(extra="forbid")
     agent: Annotated[str, Field(title="Agent")]
     tenant: Annotated[str, Field(title="Tenant")]
