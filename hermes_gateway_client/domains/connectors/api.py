@@ -69,12 +69,11 @@ class ConnectorsApi:
     ) -> ConnectorAccountsResult:
         """The scoped member's hosted connector accounts, optionally filtered by
         connector slug."""
+        params = ConnectorAccountsParams.from_fields(
+            profile=profile, connector=connector
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.ACCOUNTS,
-            params=ConnectorAccountsParams.from_fields(
-                profile=profile, connector=connector
-            ),
-            timeout=timeout,
+            method=ConnectorsCommand.ACCOUNTS, params=params, timeout=timeout
         )
         return decode_result(ConnectorAccountsResult, rpc_reply)
 
@@ -86,12 +85,11 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectorAccountsRemoveResult:
         """Remove one hosted connector account owned by the scoped member."""
+        params = ConnectorAccountsRemoveParams.from_fields(
+            connection_id=connection_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.ACCOUNTS_REMOVE,
-            params=ConnectorAccountsRemoveParams.from_fields(
-                connection_id=connection_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ConnectorsCommand.ACCOUNTS_REMOVE, params=params, timeout=timeout
         )
         return decode_result(ConnectorAccountsRemoveResult, rpc_reply)
 
@@ -104,12 +102,11 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectorAccountRow:
         """Name or rename one hosted connector account owned by the scoped member."""
+        params = ConnectorAccountsRenameParams.from_fields(
+            connection_id=connection_id, alias=alias, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.ACCOUNTS_RENAME,
-            params=ConnectorAccountsRenameParams.from_fields(
-                connection_id=connection_id, alias=alias, profile=profile
-            ),
-            timeout=timeout,
+            method=ConnectorsCommand.ACCOUNTS_RENAME, params=params, timeout=timeout
         )
         return decode_result(ConnectorAccountRow, rpc_reply)
 
@@ -117,10 +114,9 @@ class ConnectorsApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ConnectorsCatalogResult:
         """The hosted connector catalog available to the scoped member."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.CATALOG,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=ConnectorsCommand.CATALOG, params=params, timeout=timeout
         )
         return decode_result(ConnectorsCatalogResult, rpc_reply)
 
@@ -137,17 +133,16 @@ class ConnectorsApi:
     ) -> ConnectorsConnectResult:
         """Start or re-initiate authorization for named connectors on a session or
         account operation."""
+        params = ConnectorsConnectParams.from_fields(
+            owner=owner,
+            connectors=connectors,
+            profile=profile,
+            reconnect=reconnect,
+            alias=alias,
+            connection_id=connection_id,
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.CONNECT,
-            params=ConnectorsConnectParams.from_fields(
-                owner=owner,
-                connectors=connectors,
-                profile=profile,
-                reconnect=reconnect,
-                alias=alias,
-                connection_id=connection_id,
-            ),
-            timeout=timeout,
+            method=ConnectorsCommand.CONNECT, params=params, timeout=timeout
         )
         return decode_result(ConnectorsConnectResult, rpc_reply)
 
@@ -160,10 +155,9 @@ class ConnectorsApi:
     ) -> ConnectorsListResult:
         """Connector catalog + connection state for one session or profile account
         owner."""
+        params = ConnectorsListParams.from_fields(owner=owner, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.LIST,
-            params=ConnectorsListParams.from_fields(owner=owner, profile=profile),
-            timeout=timeout,
+            method=ConnectorsCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(ConnectorsListResult, rpc_reply)
 
@@ -176,12 +170,11 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectionOperationStatus:
         """The current snapshot of one open session or account operation."""
+        params = ConnectionOperationParams.from_fields(
+            owner=owner, op_id=op_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.OPERATION_STATUS,
-            params=ConnectionOperationParams.from_fields(
-                owner=owner, op_id=op_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ConnectorsCommand.OPERATION_STATUS, params=params, timeout=timeout
         )
         return decode_result(ConnectionOperationStatus, rpc_reply)
 
@@ -195,12 +188,11 @@ class ConnectorsApi:
     ) -> ConnectionWakeResult:
         """The browser leg came back (hermes://connections/done): read the accounts
         now, not at the next tick."""
+        params = ConnectionOperationParams.from_fields(
+            owner=owner, op_id=op_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.OPERATION_WAKE,
-            params=ConnectionOperationParams.from_fields(
-                owner=owner, op_id=op_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ConnectorsCommand.OPERATION_WAKE, params=params, timeout=timeout
         )
         return decode_result(ConnectionWakeResult, rpc_reply)
 
@@ -208,10 +200,9 @@ class ConnectorsApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ConnectorPolicyGetResult:
         """Policy layers for the scoped member, from organization to member scope."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.POLICY_GET,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=ConnectorsCommand.POLICY_GET, params=params, timeout=timeout
         )
         return decode_result(ConnectorPolicyGetResult, rpc_reply)
 
@@ -224,12 +215,11 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectorPolicySetResult:
         """Apply one scoped member connector or tool-list policy change."""
+        params = ConnectorPolicySetParams.from_fields(
+            change=change, expected_revision=expected_revision, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.POLICY_SET,
-            params=ConnectorPolicySetParams.from_fields(
-                change=change, expected_revision=expected_revision, profile=profile
-            ),
-            timeout=timeout,
+            method=ConnectorsCommand.POLICY_SET, params=params, timeout=timeout
         )
         return decode_result(ConnectorPolicySetResult, rpc_reply)
 
@@ -242,11 +232,10 @@ class ConnectorsApi:
         timeout: float = 30,
     ) -> ConnectorToolsResult:
         """The scoped profile's cached or current tool list for one connector."""
+        params = ConnectorToolsParams.from_fields(
+            slug=slug, profile=profile, refresh=refresh
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectorsCommand.TOOLS,
-            params=ConnectorToolsParams.from_fields(
-                slug=slug, profile=profile, refresh=refresh
-            ),
-            timeout=timeout,
+            method=ConnectorsCommand.TOOLS, params=params, timeout=timeout
         )
         return decode_result(ConnectorToolsResult, rpc_reply)

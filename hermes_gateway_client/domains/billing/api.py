@@ -46,15 +46,14 @@ class BillingApi:
     ) -> BillingMutationResult:
         """Enable/disable auto top-up with its threshold and reload amount
         (billing:manage)."""
+        params = BillingAutoReloadParams.from_fields(
+            profile=profile,
+            enabled=enabled,
+            threshold=threshold,
+            top_up_amount=top_up_amount,
+        )
         rpc_reply = await self._executor.execute(
-            method=BillingCommand.AUTO_RELOAD,
-            params=BillingAutoReloadParams.from_fields(
-                profile=profile,
-                enabled=enabled,
-                threshold=threshold,
-                top_up_amount=top_up_amount,
-            ),
-            timeout=timeout,
+            method=BillingCommand.AUTO_RELOAD, params=params, timeout=timeout
         )
         return decode_result(BillingMutationResult, rpc_reply)
 
@@ -67,12 +66,11 @@ class BillingApi:
         timeout: float = 30,
     ) -> BillingChargeResult:
         """Start a one-off top-up charge (billing:manage, idempotent)."""
+        params = BillingChargeParams.from_fields(
+            profile=profile, amount_usd=amount_usd, idempotency_key=idempotency_key
+        )
         rpc_reply = await self._executor.execute(
-            method=BillingCommand.CHARGE,
-            params=BillingChargeParams.from_fields(
-                profile=profile, amount_usd=amount_usd, idempotency_key=idempotency_key
-            ),
-            timeout=timeout,
+            method=BillingCommand.CHARGE, params=params, timeout=timeout
         )
         return decode_result(BillingChargeResult, rpc_reply)
 
@@ -84,12 +82,11 @@ class BillingApi:
         timeout: float = 30,
     ) -> BillingChargeStatusResult:
         """Poll one charge by id."""
+        params = BillingChargeStatusParams.from_fields(
+            profile=profile, charge_id=charge_id
+        )
         rpc_reply = await self._executor.execute(
-            method=BillingCommand.CHARGE_STATUS,
-            params=BillingChargeStatusParams.from_fields(
-                profile=profile, charge_id=charge_id
-            ),
-            timeout=timeout,
+            method=BillingCommand.CHARGE_STATUS, params=params, timeout=timeout
         )
         return decode_result(BillingChargeStatusResult, rpc_reply)
 
@@ -101,12 +98,11 @@ class BillingApi:
         timeout: float = 30,
     ) -> BillingMutationResult:
         """Window plans: turn 'Keep going on credits' on/off (billing:manage)."""
+        params = BillingKeepGoingOnCreditsParams.from_fields(
+            profile=profile, enabled=enabled
+        )
         rpc_reply = await self._executor.execute(
-            method=BillingCommand.KEEP_GOING_ON_CREDITS,
-            params=BillingKeepGoingOnCreditsParams.from_fields(
-                profile=profile, enabled=enabled
-            ),
-            timeout=timeout,
+            method=BillingCommand.KEEP_GOING_ON_CREDITS, params=params, timeout=timeout
         )
         return decode_result(BillingMutationResult, rpc_reply)
 
@@ -115,10 +111,9 @@ class BillingApi:
     ) -> BillingStateResult:
         """Read-only billing view (no scope); the Nous free tier is answered
         locally without a portal call."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=BillingCommand.STATE,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=BillingCommand.STATE, params=params, timeout=timeout
         )
         return decode_result(BillingStateResult, rpc_reply)
 
@@ -131,11 +126,8 @@ class BillingApi:
     ) -> BillingStepUpResult:
         """Run the billing:manage device flow; the URL/code arrive via
         billing.step_up.verification."""
+        params = BillingStepUpParams.from_fields(profile=profile, session_id=session_id)
         rpc_reply = await self._executor.execute(
-            method=BillingCommand.STEP_UP,
-            params=BillingStepUpParams.from_fields(
-                profile=profile, session_id=session_id
-            ),
-            timeout=timeout,
+            method=BillingCommand.STEP_UP, params=params, timeout=timeout
         )
         return decode_result(BillingStepUpResult, rpc_reply)

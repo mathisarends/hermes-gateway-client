@@ -22,9 +22,8 @@ class AgentsApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> AgentsListResult:
         """Registry-wide background process summary for ``/agents``."""
+        params = AgentsListParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=AgentsCommand.LIST,
-            params=AgentsListParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=AgentsCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(AgentsListResult, rpc_reply)

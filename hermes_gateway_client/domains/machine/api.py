@@ -20,7 +20,8 @@ class MachineApi:
     async def facts(self, *, timeout: float = 30) -> MachineFactsResult:
         """Facts about the machine running this backend and its OS account, for the
         desktop first run."""
+        params = Params()
         rpc_reply = await self._executor.execute(
-            method=MachineCommand.FACTS, params=Params(), timeout=timeout
+            method=MachineCommand.FACTS, params=params, timeout=timeout
         )
         return decode_result(MachineFactsResult, rpc_reply)

@@ -32,15 +32,14 @@ class ClarifyApi:
     ) -> ClarifyLockResult:
         """Lock one answer of a batch clarify request (editable until every
         question is locked)."""
+        params = ClarifyLockParams.from_fields(
+            request_id=request_id,
+            question_id=question_id,
+            answer=answer,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=ClarifyCommand.LOCK,
-            params=ClarifyLockParams.from_fields(
-                request_id=request_id,
-                question_id=question_id,
-                answer=answer,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=ClarifyCommand.LOCK, params=params, timeout=timeout
         )
         return decode_result(ClarifyLockResult, rpc_reply)
 
@@ -55,14 +54,13 @@ class ClarifyApi:
     ) -> PromptResponseResult:
         """Generation-fenced answer to a pending clarify prompt (empty answer =
         skipped)."""
+        params = ClarifyRespondParams.from_fields(
+            session_id=session_id,
+            execution_generation=execution_generation,
+            prompt_id=prompt_id,
+            answer=answer,
+        )
         rpc_reply = await self._executor.execute(
-            method=ClarifyCommand.RESPOND,
-            params=ClarifyRespondParams.from_fields(
-                session_id=session_id,
-                execution_generation=execution_generation,
-                prompt_id=prompt_id,
-                answer=answer,
-            ),
-            timeout=timeout,
+            method=ClarifyCommand.RESPOND, params=params, timeout=timeout
         )
         return decode_result(PromptResponseResult, rpc_reply)

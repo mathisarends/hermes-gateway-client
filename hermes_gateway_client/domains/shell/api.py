@@ -47,11 +47,10 @@ class ShellApi:
         """Run a safe (non-dangerous) shell command captured for ``!cmd`` / inline
         substitution."""
         params_type = self._executor.params_type(ShellCommand.EXEC)
+        params = params_type.from_fields(
+            command=command, profile=profile, session_id=session_id
+        )
         rpc_reply = await self._executor.execute(
-            method=ShellCommand.EXEC,
-            params=params_type.from_fields(
-                command=command, profile=profile, session_id=session_id
-            ),
-            timeout=timeout,
+            method=ShellCommand.EXEC, params=params, timeout=timeout
         )
         return decode_result(ShellExecResult, rpc_reply)

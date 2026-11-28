@@ -27,9 +27,8 @@ class InsightsApi:
     ) -> InsightsGetResult:
         """Session/message counts over the last ``days`` for the (optionally
         scoped) profile store."""
+        params = InsightsGetParams.from_fields(days=days, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=InsightsCommand.GET,
-            params=InsightsGetParams.from_fields(days=days, profile=profile),
-            timeout=timeout,
+            method=InsightsCommand.GET, params=params, timeout=timeout
         )
         return decode_result(InsightsGetResult, rpc_reply)

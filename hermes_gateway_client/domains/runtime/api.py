@@ -19,9 +19,8 @@ class RuntimeApi:
 
     async def describe(self, *, timeout: float = 30) -> RuntimeDescribeResult:
         """Owner identity and the canonical capabilities a client may rely on."""
+        params = RuntimeDescribeParams()
         rpc_reply = await self._executor.execute(
-            method=RuntimeCommand.DESCRIBE,
-            params=RuntimeDescribeParams(),
-            timeout=timeout,
+            method=RuntimeCommand.DESCRIBE, params=params, timeout=timeout
         )
         return decode_result(RuntimeDescribeResult, rpc_reply)

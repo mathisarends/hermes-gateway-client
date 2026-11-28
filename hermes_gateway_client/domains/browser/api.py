@@ -30,11 +30,10 @@ class BrowserApi:
     ) -> BrowserManageResult:
         """Inspect, attach to, or drop the CDP browser the tools use; ``messages``
         narrate a connect."""
+        params = BrowserManageParams.from_fields(
+            action=action, url=url, session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=BrowserCommand.MANAGE,
-            params=BrowserManageParams.from_fields(
-                action=action, url=url, session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=BrowserCommand.MANAGE, params=params, timeout=timeout
         )
         return decode_result(BrowserManageResult, rpc_reply)

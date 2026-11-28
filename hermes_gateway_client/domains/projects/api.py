@@ -69,12 +69,11 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ProjectResult:
         """Attach a folder to a project (optionally as its primary path)."""
+        params = ProjectsAddFolderParams.from_fields(
+            id=id, path=path, profile=profile, label=label, is_primary=is_primary
+        )
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.ADD_FOLDER,
-            params=ProjectsAddFolderParams.from_fields(
-                id=id, path=path, profile=profile, label=label, is_primary=is_primary
-            ),
-            timeout=timeout,
+            method=ProjectsCommand.ADD_FOLDER, params=params, timeout=timeout
         )
         return decode_result(ProjectResult, rpc_reply)
 
@@ -88,12 +87,11 @@ class ProjectsApi:
     ) -> ProjectsPayload:
         """Archive (or with ``restore`` un-archive) a project; answers the full
         listing."""
+        params = ProjectsArchiveParams.from_fields(
+            id=id, profile=profile, restore=restore
+        )
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.ARCHIVE,
-            params=ProjectsArchiveParams.from_fields(
-                id=id, profile=profile, restore=restore
-            ),
-            timeout=timeout,
+            method=ProjectsCommand.ARCHIVE, params=params, timeout=timeout
         )
         return decode_result(ProjectsPayload, rpc_reply)
 
@@ -114,21 +112,20 @@ class ProjectsApi:
     ) -> OptionalProjectResult:
         """Create a project from a name + folders; duplicate primary paths are
         refused (5063)."""
+        params = ProjectsCreateParams.from_fields(
+            name=name,
+            profile=profile,
+            folders=folders,
+            slug=slug,
+            primary_path=primary_path,
+            description=description,
+            icon=icon,
+            color=color,
+            board_slug=board_slug,
+            use=use,
+        )
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.CREATE,
-            params=ProjectsCreateParams.from_fields(
-                name=name,
-                profile=profile,
-                folders=folders,
-                slug=slug,
-                primary_path=primary_path,
-                description=description,
-                icon=icon,
-                color=color,
-                board_slug=board_slug,
-                use=use,
-            ),
-            timeout=timeout,
+            method=ProjectsCommand.CREATE, params=params, timeout=timeout
         )
         return decode_result(OptionalProjectResult, rpc_reply)
 
@@ -136,10 +133,9 @@ class ProjectsApi:
         self, *, id: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ProjectsPayload:
         """Delete a project and its folders; answers the full listing."""
+        params = ProjectIdParams.from_fields(id=id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.DELETE,
-            params=ProjectIdParams.from_fields(id=id, profile=profile),
-            timeout=timeout,
+            method=ProjectsCommand.DELETE, params=params, timeout=timeout
         )
         return decode_result(ProjectsPayload, rpc_reply)
 
@@ -152,10 +148,9 @@ class ProjectsApi:
     ) -> ProjectsDiscoverReposResult:
         """Repos for the desktop overview: scanned-from-disk (cached) ∪ session-
         derived."""
+        params = ProjectsDiscoverReposParams.from_fields(profile=profile, scan=scan)
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.DISCOVER_REPOS,
-            params=ProjectsDiscoverReposParams.from_fields(profile=profile, scan=scan),
-            timeout=timeout,
+            method=ProjectsCommand.DISCOVER_REPOS, params=params, timeout=timeout
         )
         return decode_result(ProjectsDiscoverReposResult, rpc_reply)
 
@@ -168,10 +163,9 @@ class ProjectsApi:
     ) -> ProjectsForCwdResult:
         """Which project (if any) owns a directory, plus the resolved cwd and its
         git branch."""
+        params = ProjectsForCwdParams.from_fields(profile=profile, cwd=cwd)
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.FOR_CWD,
-            params=ProjectsForCwdParams.from_fields(profile=profile, cwd=cwd),
-            timeout=timeout,
+            method=ProjectsCommand.FOR_CWD, params=params, timeout=timeout
         )
         return decode_result(ProjectsForCwdResult, rpc_reply)
 
@@ -179,10 +173,9 @@ class ProjectsApi:
         self, *, id: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ProjectResult:
         """One stored project with its folders."""
+        params = ProjectIdParams.from_fields(id=id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.GET,
-            params=ProjectIdParams.from_fields(id=id, profile=profile),
-            timeout=timeout,
+            method=ProjectsCommand.GET, params=params, timeout=timeout
         )
         return decode_result(ProjectResult, rpc_reply)
 
@@ -191,10 +184,9 @@ class ProjectsApi:
     ) -> ProjectsPayload:
         """Every project of the profile (archived included) plus which one is
         active."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.LIST,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=ProjectsCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(ProjectsPayload, rpc_reply)
 
@@ -208,12 +200,11 @@ class ProjectsApi:
     ) -> ProjectsProjectSessionsResult:
         """Fully hydrated lanes for one project, from the same grouping as
         projects.tree."""
+        params = ProjectsProjectSessionsParams.from_fields(
+            project_id=project_id, profile=profile, session_limit=session_limit
+        )
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.PROJECT_SESSIONS,
-            params=ProjectsProjectSessionsParams.from_fields(
-                project_id=project_id, profile=profile, session_limit=session_limit
-            ),
-            timeout=timeout,
+            method=ProjectsCommand.PROJECT_SESSIONS, params=params, timeout=timeout
         )
         return decode_result(ProjectsProjectSessionsResult, rpc_reply)
 
@@ -227,12 +218,11 @@ class ProjectsApi:
     ) -> ProjectsRecordReposResult:
         """Persist repo roots found by the client's (desktop-side) scan; return the
         merged list."""
+        params = ProjectsRecordReposParams.from_fields(
+            profile=profile, repos=repos, discovery_policy=discovery_policy
+        )
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.RECORD_REPOS,
-            params=ProjectsRecordReposParams.from_fields(
-                profile=profile, repos=repos, discovery_policy=discovery_policy
-            ),
-            timeout=timeout,
+            method=ProjectsCommand.RECORD_REPOS, params=params, timeout=timeout
         )
         return decode_result(ProjectsRecordReposResult, rpc_reply)
 
@@ -245,10 +235,9 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ProjectResult:
         """Detach a folder from a project."""
+        params = ProjectFolderParams.from_fields(id=id, path=path, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.REMOVE_FOLDER,
-            params=ProjectFolderParams.from_fields(id=id, path=path, profile=profile),
-            timeout=timeout,
+            method=ProjectsCommand.REMOVE_FOLDER, params=params, timeout=timeout
         )
         return decode_result(ProjectResult, rpc_reply)
 
@@ -260,10 +249,9 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ActiveIdResult:
         """Switch (or clear) the active project for the profile."""
+        params = ProjectsSetActiveParams.from_fields(profile=profile, id=id)
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.SET_ACTIVE,
-            params=ProjectsSetActiveParams.from_fields(profile=profile, id=id),
-            timeout=timeout,
+            method=ProjectsCommand.SET_ACTIVE, params=params, timeout=timeout
         )
         return decode_result(ActiveIdResult, rpc_reply)
 
@@ -276,10 +264,9 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ProjectResult:
         """Make one attached folder the project's primary path."""
+        params = ProjectFolderParams.from_fields(id=id, path=path, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.SET_PRIMARY,
-            params=ProjectFolderParams.from_fields(id=id, path=path, profile=profile),
-            timeout=timeout,
+            method=ProjectsCommand.SET_PRIMARY, params=params, timeout=timeout
         )
         return decode_result(ProjectResult, rpc_reply)
 
@@ -293,14 +280,11 @@ class ProjectsApi:
     ) -> ProjectsTreeResult:
         """Project → repo → lane overview with counts and a few preview sessions
         per project."""
+        params = ProjectsTreeParams.from_fields(
+            profile=profile, preview_limit=preview_limit, session_limit=session_limit
+        )
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.TREE,
-            params=ProjectsTreeParams.from_fields(
-                profile=profile,
-                preview_limit=preview_limit,
-                session_limit=session_limit,
-            ),
-            timeout=timeout,
+            method=ProjectsCommand.TREE, params=params, timeout=timeout
         )
         return decode_result(ProjectsTreeResult, rpc_reply)
 
@@ -317,17 +301,16 @@ class ProjectsApi:
         timeout: float = 30,
     ) -> ProjectResult:
         """Patch a project's display fields; answers the refreshed project."""
+        params = ProjectsUpdateParams.from_fields(
+            id=id,
+            profile=profile,
+            name=name,
+            description=description,
+            icon=icon,
+            color=color,
+            board_slug=board_slug,
+        )
         rpc_reply = await self._executor.execute(
-            method=ProjectsCommand.UPDATE,
-            params=ProjectsUpdateParams.from_fields(
-                id=id,
-                profile=profile,
-                name=name,
-                description=description,
-                icon=icon,
-                color=color,
-                board_slug=board_slug,
-            ),
-            timeout=timeout,
+            method=ProjectsCommand.UPDATE, params=params, timeout=timeout
         )
         return decode_result(ProjectResult, rpc_reply)

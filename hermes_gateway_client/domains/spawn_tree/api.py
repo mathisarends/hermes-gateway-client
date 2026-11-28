@@ -39,15 +39,14 @@ class SpawnTreeApi:
         timeout: float = 30,
     ) -> SpawnTreeListResult:
         """Saved spawn-tree snapshots, newest first."""
+        params = SpawnTreeListParams.from_fields(
+            profile=profile,
+            session_id=session_id,
+            cross_session=cross_session,
+            limit=limit,
+        )
         rpc_reply = await self._executor.execute(
-            method=SpawnTreeCommand.LIST,
-            params=SpawnTreeListParams.from_fields(
-                profile=profile,
-                session_id=session_id,
-                cross_session=cross_session,
-                limit=limit,
-            ),
-            timeout=timeout,
+            method=SpawnTreeCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(SpawnTreeListResult, rpc_reply)
 
@@ -56,10 +55,9 @@ class SpawnTreeApi:
     ) -> SpawnTreeLoadResult:
         """Read one saved spawn-tree snapshot (path must be under the spawn-trees
         root)."""
+        params = SpawnTreeLoadParams.from_fields(path=path, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=SpawnTreeCommand.LOAD,
-            params=SpawnTreeLoadParams.from_fields(path=path, profile=profile),
-            timeout=timeout,
+            method=SpawnTreeCommand.LOAD, params=params, timeout=timeout
         )
         return decode_result(SpawnTreeLoadResult, rpc_reply)
 
@@ -76,16 +74,15 @@ class SpawnTreeApi:
     ) -> SpawnTreeSaveResult:
         """Persist a finished delegation tree snapshot under the session's spawn-
         trees dir."""
+        params = SpawnTreeSaveParams.from_fields(
+            subagents=subagents,
+            profile=profile,
+            session_id=session_id,
+            started_at=started_at,
+            finished_at=finished_at,
+            label=label,
+        )
         rpc_reply = await self._executor.execute(
-            method=SpawnTreeCommand.SAVE,
-            params=SpawnTreeSaveParams.from_fields(
-                subagents=subagents,
-                profile=profile,
-                session_id=session_id,
-                started_at=started_at,
-                finished_at=finished_at,
-                label=label,
-            ),
-            timeout=timeout,
+            method=SpawnTreeCommand.SAVE, params=params, timeout=timeout
         )
         return decode_result(SpawnTreeSaveResult, rpc_reply)

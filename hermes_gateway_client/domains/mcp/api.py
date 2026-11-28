@@ -53,10 +53,9 @@ class McpApi:
     ) -> McpCatalogResult:
         """Curated MCP presets with per-profile installed/enabled state and the env
         keys each needs."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=McpCommand.CATALOG,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=McpCommand.CATALOG, params=params, timeout=timeout
         )
         return decode_result(McpCatalogResult, rpc_reply)
 
@@ -72,16 +71,15 @@ class McpApi:
     ) -> McpServersAddResult:
         """Add a server to the profile's config from a catalog preset and/or an
         explicit config."""
+        params = McpServersAddParams.from_fields(
+            name=name,
+            profile=profile,
+            preset=preset,
+            config=config,
+            bearer_token=bearer_token,
+        )
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_ADD,
-            params=McpServersAddParams.from_fields(
-                name=name,
-                profile=profile,
-                preset=preset,
-                config=config,
-                bearer_token=bearer_token,
-            ),
-            timeout=timeout,
+            method=McpCommand.SERVERS_ADD, params=params, timeout=timeout
         )
         return decode_result(McpServersAddResult, rpc_reply)
 
@@ -90,10 +88,9 @@ class McpApi:
     ) -> McpServersListResult:
         """Configured MCP servers for the (scoped) profile, secrets redacted to
         env-key names."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_LIST,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=McpCommand.SERVERS_LIST, params=params, timeout=timeout
         )
         return decode_result(McpServersListResult, rpc_reply)
 
@@ -110,18 +107,17 @@ class McpApi:
         timeout: float = 30,
     ) -> McpOauthCallbackResult:
         """Relay a client-captured redirect into a client_redirect_uri flow."""
+        params = McpOauthCallbackParams.from_fields(
+            name=name,
+            session_id=session_id,
+            profile=profile,
+            code=code,
+            state=state,
+            error=error,
+            iss=iss,
+        )
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_OAUTH_CALLBACK,
-            params=McpOauthCallbackParams.from_fields(
-                name=name,
-                session_id=session_id,
-                profile=profile,
-                code=code,
-                state=state,
-                error=error,
-                iss=iss,
-            ),
-            timeout=timeout,
+            method=McpCommand.SERVERS_OAUTH_CALLBACK, params=params, timeout=timeout
         )
         return decode_result(McpOauthCallbackResult, rpc_reply)
 
@@ -134,12 +130,11 @@ class McpApi:
         timeout: float = 30,
     ) -> McpOauthCancelResult:
         """Cancel a flow owned by the resolved profile, waking its callback worker."""
+        params = McpOauthFlowParams.from_fields(
+            name=name, session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_OAUTH_CANCEL,
-            params=McpOauthFlowParams.from_fields(
-                name=name, session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=McpCommand.SERVERS_OAUTH_CANCEL, params=params, timeout=timeout
         )
         return decode_result(McpOauthCancelResult, rpc_reply)
 
@@ -153,12 +148,11 @@ class McpApi:
     ) -> McpOauthPollResult:
         """Poll a flow; approved persists tokens for the profile and returns the
         probed tools."""
+        params = McpOauthFlowParams.from_fields(
+            name=name, session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_OAUTH_POLL,
-            params=McpOauthFlowParams.from_fields(
-                name=name, session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=McpCommand.SERVERS_OAUTH_POLL, params=params, timeout=timeout
         )
         return decode_result(McpOauthPollResult, rpc_reply)
 
@@ -172,12 +166,11 @@ class McpApi:
     ) -> McpOauthStartResult:
         """Begin a PKCE OAuth flow; the client opens auth_url and polls
         mcp.servers.oauth.poll."""
+        params = McpOauthStartParams.from_fields(
+            name=name, profile=profile, client_redirect_uri=client_redirect_uri
+        )
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_OAUTH_START,
-            params=McpOauthStartParams.from_fields(
-                name=name, profile=profile, client_redirect_uri=client_redirect_uri
-            ),
-            timeout=timeout,
+            method=McpCommand.SERVERS_OAUTH_START, params=params, timeout=timeout
         )
         return decode_result(McpOauthStartResult, rpc_reply)
 
@@ -185,10 +178,9 @@ class McpApi:
         self, *, name: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> McpServersRemoveResult:
         """Drop a server from the profile's config.yaml."""
+        params = McpServerNameParams.from_fields(name=name, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_REMOVE,
-            params=McpServerNameParams.from_fields(name=name, profile=profile),
-            timeout=timeout,
+            method=McpCommand.SERVERS_REMOVE, params=params, timeout=timeout
         )
         return decode_result(McpServersRemoveResult, rpc_reply)
 
@@ -203,12 +195,11 @@ class McpApi:
     ) -> McpServersSetApiKeyResult:
         """Store a credential in the profile's .env and reference it from the
         server config (header or env)."""
+        params = McpServersSetApiKeyParams.from_fields(
+            name=name, value=value, profile=profile, env_var=env_var
+        )
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_SET_API_KEY,
-            params=McpServersSetApiKeyParams.from_fields(
-                name=name, value=value, profile=profile, env_var=env_var
-            ),
-            timeout=timeout,
+            method=McpCommand.SERVERS_SET_API_KEY, params=params, timeout=timeout
         )
         return decode_result(McpServersSetApiKeyResult, rpc_reply)
 
@@ -217,10 +208,9 @@ class McpApi:
     ) -> McpServersStatusResult:
         """Cached runtime state per configured server; never connects, probes, or
         starts auth."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_STATUS,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=McpCommand.SERVERS_STATUS, params=params, timeout=timeout
         )
         return decode_result(McpServersStatusResult, rpc_reply)
 
@@ -229,9 +219,8 @@ class McpApi:
     ) -> McpServersTestResult:
         """Connect, list tools, disconnect — an OAuth server with no token on disk
         is reported as not ok."""
+        params = McpServerNameParams.from_fields(name=name, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=McpCommand.SERVERS_TEST,
-            params=McpServerNameParams.from_fields(name=name, profile=profile),
-            timeout=timeout,
+            method=McpCommand.SERVERS_TEST, params=params, timeout=timeout
         )
         return decode_result(McpServersTestResult, rpc_reply)

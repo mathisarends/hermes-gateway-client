@@ -20,7 +20,8 @@ class GatewayApi:
     async def capabilities(self, *, timeout: float = 30) -> GatewayCapabilitiesResult:
         """What THIS build enforces (a client withholds a feature unless
         advertised)."""
+        params = PingParams()
         rpc_reply = await self._executor.execute(
-            method=GatewayCommand.CAPABILITIES, params=PingParams(), timeout=timeout
+            method=GatewayCommand.CAPABILITIES, params=params, timeout=timeout
         )
         return decode_result(GatewayCapabilitiesResult, rpc_reply)

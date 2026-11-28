@@ -45,10 +45,9 @@ class DisplayApi:
     ) -> DisplayInstallResult:
         """Run the distro package install on the gateway host; progress streams as
         display.install.log/.done."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.INSTALL,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=DisplayCommand.INSTALL, params=params, timeout=timeout
         )
         return decode_result(DisplayInstallResult, rpc_reply)
 
@@ -62,12 +61,11 @@ class DisplayApi:
     ) -> DisplayLeaseResult:
         """Take over: the human named by a viewer id this connection minted
         controls the screen."""
+        params = DisplayLeaseAcquireParams.from_fields(
+            viewer_id=viewer_id, profile=profile, reason=reason
+        )
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.LEASE_ACQUIRE,
-            params=DisplayLeaseAcquireParams.from_fields(
-                viewer_id=viewer_id, profile=profile, reason=reason
-            ),
-            timeout=timeout,
+            method=DisplayCommand.LEASE_ACQUIRE, params=params, timeout=timeout
         )
         return decode_result(DisplayLeaseResult, rpc_reply)
 
@@ -81,12 +79,11 @@ class DisplayApi:
     ) -> DisplayLeaseResult:
         """Hand back. Without a viewer id the release is refused while a human
         holds unless force."""
+        params = DisplayLeaseReleaseParams.from_fields(
+            profile=profile, viewer_id=viewer_id, force=force
+        )
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.LEASE_RELEASE,
-            params=DisplayLeaseReleaseParams.from_fields(
-                profile=profile, viewer_id=viewer_id, force=force
-            ),
-            timeout=timeout,
+            method=DisplayCommand.LEASE_RELEASE, params=params, timeout=timeout
         )
         return decode_result(DisplayLeaseResult, rpc_reply)
 
@@ -99,12 +96,9 @@ class DisplayApi:
     ) -> DisplayObserveResult:
         """Mint a single-use ticket for /api/display/ws and the server-minted
         viewer id for this connection."""
+        params = DisplayObserveParams.from_fields(profile=profile, viewer_id=viewer_id)
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.OBSERVE,
-            params=DisplayObserveParams.from_fields(
-                profile=profile, viewer_id=viewer_id
-            ),
-            timeout=timeout,
+            method=DisplayCommand.OBSERVE, params=params, timeout=timeout
         )
         return decode_result(DisplayObserveResult, rpc_reply)
 
@@ -113,10 +107,9 @@ class DisplayApi:
     ) -> DisplayStatus:
         """Start this profile's Xvnc + Xfce (idempotent); blocks until the display
         is published."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.START,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=DisplayCommand.START, params=params, timeout=timeout
         )
         return decode_result(DisplayStatus, rpc_reply)
 
@@ -124,10 +117,9 @@ class DisplayApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> DisplayStatus:
         """Runtime + lease snapshot for this profile's screen."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.STATUS,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=DisplayCommand.STATUS, params=params, timeout=timeout
         )
         return decode_result(DisplayStatus, rpc_reply)
 
@@ -140,10 +132,9 @@ class DisplayApi:
     ) -> DisplayStopResult:
         """Stop the screen. Refused (5300, code viewer_mismatch) while a human
         holds unless force."""
+        params = DisplayStopParams.from_fields(profile=profile, force=force)
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.STOP,
-            params=DisplayStopParams.from_fields(profile=profile, force=force),
-            timeout=timeout,
+            method=DisplayCommand.STOP, params=params, timeout=timeout
         )
         return decode_result(DisplayStopResult, rpc_reply)
 
@@ -156,12 +147,11 @@ class DisplayApi:
     ) -> DisplaySwitchSandboxImageResult:
         """Decide the pending default sandbox image switch for this profile;
         refused when none is pending."""
+        params = DisplaySwitchSandboxImageParams.from_fields(
+            profile=profile, approve=approve
+        )
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.SWITCHSANDBOXIMAGE,
-            params=DisplaySwitchSandboxImageParams.from_fields(
-                profile=profile, approve=approve
-            ),
-            timeout=timeout,
+            method=DisplayCommand.SWITCHSANDBOXIMAGE, params=params, timeout=timeout
         )
         return decode_result(DisplaySwitchSandboxImageResult, rpc_reply)
 
@@ -169,9 +159,8 @@ class DisplayApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> DisplayThumbnailResult:
         """One JPEG grab of the bot's screen; read-only, never changes the lease."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=DisplayCommand.THUMBNAIL,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=DisplayCommand.THUMBNAIL, params=params, timeout=timeout
         )
         return decode_result(DisplayThumbnailResult, rpc_reply)

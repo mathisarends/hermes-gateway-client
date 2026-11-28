@@ -37,10 +37,9 @@ class FreeTierApi:
     ) -> FreeTierAckNoticeResult:
         """Mark the one-time availability notice as shown on the free-tier
         identity."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=FreeTierCommand.ACK_NOTICE,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=FreeTierCommand.ACK_NOTICE, params=params, timeout=timeout
         )
         return decode_result(FreeTierAckNoticeResult, rpc_reply)
 
@@ -57,12 +56,11 @@ class FreeTierApi:
     ) -> FreeTierChallengeResult:
         """Report a browser window outcome for the matching pending attempt; mint
         remains authoritative."""
+        params = FreeTierChallengeResultParams.from_fields(
+            url=url, outcome=outcome, profile=profile, attempt=attempt
+        )
         rpc_reply = await self._executor.execute(
-            method=FreeTierCommand.CHALLENGE_RESULT,
-            params=FreeTierChallengeResultParams.from_fields(
-                url=url, outcome=outcome, profile=profile, attempt=attempt
-            ),
-            timeout=timeout,
+            method=FreeTierCommand.CHALLENGE_RESULT, params=params, timeout=timeout
         )
         return decode_result(FreeTierChallengeResult, rpc_reply)
 
@@ -75,10 +73,9 @@ class FreeTierApi:
     ) -> FreeTierClaimNudgeResult:
         """Claim the due sign-in offer; true for exactly one caller each time an
         offer comes due."""
+        params = FreeTierClaimNudgeParams.from_fields(profile=profile, kind=kind)
         rpc_reply = await self._executor.execute(
-            method=FreeTierCommand.CLAIM_NUDGE,
-            params=FreeTierClaimNudgeParams.from_fields(profile=profile, kind=kind),
-            timeout=timeout,
+            method=FreeTierCommand.CLAIM_NUDGE, params=params, timeout=timeout
         )
         return decode_result(FreeTierClaimNudgeResult, rpc_reply)
 
@@ -87,10 +84,9 @@ class FreeTierApi:
     ) -> FreeTierProvisionResult:
         """Explicit retry of the free-tier identity mint when the boot bootstrap
         could not create it."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=FreeTierCommand.PROVISION,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=FreeTierCommand.PROVISION, params=params, timeout=timeout
         )
         return decode_result(FreeTierProvisionResult, rpc_reply)
 
@@ -99,9 +95,8 @@ class FreeTierApi:
     ) -> FreeTierStatusResult:
         """Pure read of the focused profile's free-tier identity state (no network,
         no side effects)."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=FreeTierCommand.STATUS,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=FreeTierCommand.STATUS, params=params, timeout=timeout
         )
         return decode_result(FreeTierStatusResult, rpc_reply)

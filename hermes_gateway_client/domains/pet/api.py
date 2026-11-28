@@ -65,10 +65,9 @@ class PetApi:
         timeout: float = 30,
     ) -> PetCancelResult:
         """Stop an in-flight pet generate/hatch by token (idempotent)."""
+        params = PetCancelParams.from_fields(profile=profile, token=token)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.CANCEL,
-            params=PetCancelParams.from_fields(profile=profile, token=token),
-            timeout=timeout,
+            method=PetCommand.CANCEL, params=params, timeout=timeout
         )
         return decode_result(PetCancelResult, rpc_reply)
 
@@ -83,16 +82,15 @@ class PetApi:
         timeout: float = 30,
     ) -> PetCellsResult:
         """Half-block cell frames (or a kitty placement) for one pet state."""
+        params = PetCellsParams.from_fields(
+            profile=profile,
+            state=state,
+            cols=cols,
+            graphics=graphics,
+            terminal=terminal,
+        )
         rpc_reply = await self._executor.execute(
-            method=PetCommand.CELLS,
-            params=PetCellsParams.from_fields(
-                profile=profile,
-                state=state,
-                cols=cols,
-                graphics=graphics,
-                terminal=terminal,
-            ),
-            timeout=timeout,
+            method=PetCommand.CELLS, params=params, timeout=timeout
         )
         return decode_result(PetCellsResult, rpc_reply)
 
@@ -100,10 +98,9 @@ class PetApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> OkResult:
         """Turn the pet display off from the desktop picker."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.DISABLE,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=PetCommand.DISABLE, params=params, timeout=timeout
         )
         return decode_result(OkResult, rpc_reply)
 
@@ -111,10 +108,9 @@ class PetApi:
         self, *, slug: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetExportResult:
         """Export an installed pet as a re-importable .zip."""
+        params = PetSlugParams.from_fields(slug=slug, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.EXPORT,
-            params=PetSlugParams.from_fields(slug=slug, profile=profile),
-            timeout=timeout,
+            method=PetCommand.EXPORT, params=params, timeout=timeout
         )
         return decode_result(PetExportResult, rpc_reply)
 
@@ -127,10 +123,9 @@ class PetApi:
     ) -> PetGalleryResult:
         """Petdex gallery + local install state (installed-only offline); localOnly
         skips the remote manifest."""
+        params = PetGalleryParams.from_fields(profile=profile, localOnly=localOnly)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.GALLERY,
-            params=PetGalleryParams.from_fields(profile=profile, localOnly=localOnly),
-            timeout=timeout,
+            method=PetCommand.GALLERY, params=params, timeout=timeout
         )
         return decode_result(PetGalleryResult, rpc_reply)
 
@@ -147,17 +142,16 @@ class PetApi:
     ) -> PetGenerateResult:
         """Candidate base looks for a new pet (draft step); drafts also stream via
         pet.generate.progress."""
+        params = PetGenerateParams.from_fields(
+            profile=profile,
+            prompt=prompt,
+            referenceImage=referenceImage,
+            count=count,
+            style=style,
+            provider=provider,
+        )
         rpc_reply = await self._executor.execute(
-            method=PetCommand.GENERATE,
-            params=PetGenerateParams.from_fields(
-                profile=profile,
-                prompt=prompt,
-                referenceImage=referenceImage,
-                count=count,
-                style=style,
-                provider=provider,
-            ),
-            timeout=timeout,
+            method=PetCommand.GENERATE, params=params, timeout=timeout
         )
         return decode_result(PetGenerateResult, rpc_reply)
 
@@ -166,10 +160,9 @@ class PetApi:
     ) -> PetGenerateStatusResult:
         """Whether pet generation is possible (a reference-capable image backend)
         and which providers."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.GENERATE_STATUS,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=PetCommand.GENERATE_STATUS, params=params, timeout=timeout
         )
         return decode_result(PetGenerateStatusResult, rpc_reply)
 
@@ -189,20 +182,19 @@ class PetApi:
     ) -> PetHatchResult:
         """Turn a base draft into a full spritesheet pet; progress streams via
         pet.hatch.progress."""
+        params = PetHatchParams.from_fields(
+            token=token,
+            name=name,
+            profile=profile,
+            cancelToken=cancelToken,
+            index=index,
+            description=description,
+            prompt=prompt,
+            style=style,
+            provider=provider,
+        )
         rpc_reply = await self._executor.execute(
-            method=PetCommand.HATCH,
-            params=PetHatchParams.from_fields(
-                token=token,
-                name=name,
-                profile=profile,
-                cancelToken=cancelToken,
-                index=index,
-                description=description,
-                prompt=prompt,
-                style=style,
-                provider=provider,
-            ),
-            timeout=timeout,
+            method=PetCommand.HATCH, params=params, timeout=timeout
         )
         return decode_result(PetHatchResult, rpc_reply)
 
@@ -215,12 +207,9 @@ class PetApi:
     ) -> PetInfoResult:
         """Active pet for sprite renderers: spritesheet (base64) + frame geometry +
         state-row taxonomy."""
+        params = PetInfoParams.from_fields(profile=profile, knownRevision=knownRevision)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.INFO,
-            params=PetInfoParams.from_fields(
-                profile=profile, knownRevision=knownRevision
-            ),
-            timeout=timeout,
+            method=PetCommand.INFO, params=params, timeout=timeout
         )
         return decode_result(PetInfoResult, rpc_reply)
 
@@ -228,10 +217,9 @@ class PetApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetInfoMetaResult:
         """Cheap active-pet metadata used to avoid full payload refreshes."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.INFO_META,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=PetCommand.INFO_META, params=params, timeout=timeout
         )
         return decode_result(PetInfoMetaResult, rpc_reply)
 
@@ -240,10 +228,9 @@ class PetApi:
     ) -> PetSlugResult:
         """Uninstall a pet (delete its directory); if it was active, turn the
         display off."""
+        params = PetSlugParams.from_fields(slug=slug, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.REMOVE,
-            params=PetSlugParams.from_fields(slug=slug, profile=profile),
-            timeout=timeout,
+            method=PetCommand.REMOVE, params=params, timeout=timeout
         )
         return decode_result(PetSlugResult, rpc_reply)
 
@@ -257,10 +244,9 @@ class PetApi:
     ) -> PetSlugResult:
         """Rename a pet's display name + realign its slug/dir; follows the active
         slug in config."""
+        params = PetRenameParams.from_fields(slug=slug, name=name, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.RENAME,
-            params=PetRenameParams.from_fields(slug=slug, name=name, profile=profile),
-            timeout=timeout,
+            method=PetCommand.RENAME, params=params, timeout=timeout
         )
         return decode_result(PetSlugResult, rpc_reply)
 
@@ -273,10 +259,9 @@ class PetApi:
     ) -> PetScaleResult:
         """Persist display.pet.scale (clamped to engine bounds) from the desktop
         slider."""
+        params = PetScaleParams.from_fields(profile=profile, scale=scale)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.SCALE,
-            params=PetScaleParams.from_fields(profile=profile, scale=scale),
-            timeout=timeout,
+            method=PetCommand.SCALE, params=params, timeout=timeout
         )
         return decode_result(PetScaleResult, rpc_reply)
 
@@ -285,10 +270,9 @@ class PetApi:
     ) -> PetSlugResult:
         """Adopt a pet: install (if needed) + activate; writes display.pet.* to
         config."""
+        params = PetSlugParams.from_fields(slug=slug, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.SELECT,
-            params=PetSlugParams.from_fields(slug=slug, profile=profile),
-            timeout=timeout,
+            method=PetCommand.SELECT, params=params, timeout=timeout
         )
         return decode_result(PetSlugResult, rpc_reply)
 
@@ -301,9 +285,8 @@ class PetApi:
         timeout: float = 30,
     ) -> PetThumbResult:
         """Idle-frame PNG data URI for the picker (desktop CSP breaks CDN <img>)."""
+        params = PetThumbParams.from_fields(slug=slug, profile=profile, url=url)
         rpc_reply = await self._executor.execute(
-            method=PetCommand.THUMB,
-            params=PetThumbParams.from_fields(slug=slug, profile=profile, url=url),
-            timeout=timeout,
+            method=PetCommand.THUMB, params=params, timeout=timeout
         )
         return decode_result(PetThumbResult, rpc_reply)

@@ -27,11 +27,10 @@ class CommandsApi:
     ) -> CommandsCatalogResult:
         """Categorized slash metadata (registry, quick, plugin, skill) for
         completion menus."""
+        params = CommandsCatalogParams.from_fields(
+            session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=CommandsCommand.CATALOG,
-            params=CommandsCatalogParams.from_fields(
-                session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=CommandsCommand.CATALOG, params=params, timeout=timeout
         )
         return decode_result(CommandsCatalogResult, rpc_reply)

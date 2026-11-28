@@ -29,11 +29,10 @@ class ConnectionApi:
         timeout: float = 30,
     ) -> ConnectionRespondResult:
         """Per-target outcomes from the card, and an optional Continue."""
+        params = ConnectionRespondParams.from_fields(
+            owner=owner, op_id=op_id, result=result, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ConnectionCommand.RESPOND,
-            params=ConnectionRespondParams.from_fields(
-                owner=owner, op_id=op_id, result=result, profile=profile
-            ),
-            timeout=timeout,
+            method=ConnectionCommand.RESPOND, params=params, timeout=timeout
         )
         return decode_result(ConnectionRespondResult, rpc_reply)

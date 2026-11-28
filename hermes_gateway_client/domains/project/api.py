@@ -26,9 +26,8 @@ class ProjectApi:
         timeout: float = 30,
     ) -> ProjectFactsResult:
         """Structured project facts for a cwd so UIs don't re-sniff the workspace."""
+        params = ProjectFactsParams.from_fields(profile=profile, cwd=cwd)
         rpc_reply = await self._executor.execute(
-            method=ProjectCommand.FACTS,
-            params=ProjectFactsParams.from_fields(profile=profile, cwd=cwd),
-            timeout=timeout,
+            method=ProjectCommand.FACTS, params=params, timeout=timeout
         )
         return decode_result(ProjectFactsResult, rpc_reply)

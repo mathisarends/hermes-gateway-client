@@ -31,16 +31,15 @@ class FileApi:
     ) -> FileAttachResult:
         """Stage a non-image file into the session workspace and hand back its
         @file: ref."""
+        params = FileAttachParams.from_fields(
+            session_id=session_id,
+            profile=profile,
+            path=path,
+            data_url=data_url,
+            name=name,
+            staged_upload=staged_upload,
+        )
         rpc_reply = await self._executor.execute(
-            method=FileCommand.ATTACH,
-            params=FileAttachParams.from_fields(
-                session_id=session_id,
-                profile=profile,
-                path=path,
-                data_url=data_url,
-                name=name,
-                staged_upload=staged_upload,
-            ),
-            timeout=timeout,
+            method=FileCommand.ATTACH, params=params, timeout=timeout
         )
         return decode_result(FileAttachResult, rpc_reply)

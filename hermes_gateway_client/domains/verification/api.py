@@ -29,11 +29,10 @@ class VerificationApi:
     ) -> VerificationStatusResult:
         """Best known verification evidence for a cwd/session; read-only, never
         runs checks."""
+        params = VerificationStatusParams.from_fields(
+            profile=profile, session_id=session_id, session_key=session_key, cwd=cwd
+        )
         rpc_reply = await self._executor.execute(
-            method=VerificationCommand.STATUS,
-            params=VerificationStatusParams.from_fields(
-                profile=profile, session_id=session_id, session_key=session_key, cwd=cwd
-            ),
-            timeout=timeout,
+            method=VerificationCommand.STATUS, params=params, timeout=timeout
         )
         return decode_result(VerificationStatusResult, rpc_reply)

@@ -35,12 +35,11 @@ class CompleteApi:
     ) -> CompletionItemsResult:
         """Path / @-reference completions for the composer (files, folders,
         profiles, plugin providers)."""
+        params = CompletePathParams.from_fields(
+            profile=profile, word=word, cwd=cwd, session_id=session_id
+        )
         rpc_reply = await self._executor.execute(
-            method=CompleteCommand.PATH,
-            params=CompletePathParams.from_fields(
-                profile=profile, word=word, cwd=cwd, session_id=session_id
-            ),
-            timeout=timeout,
+            method=CompleteCommand.PATH, params=params, timeout=timeout
         )
         return decode_result(CompletionItemsResult, rpc_reply)
 
@@ -53,11 +52,10 @@ class CompleteApi:
         timeout: float = 30,
     ) -> CompleteSlashResult:
         """Ranked slash-command / skill completions for a ``/`` token."""
+        params = CompleteSlashParams.from_fields(
+            text=text, session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=CompleteCommand.SLASH,
-            params=CompleteSlashParams.from_fields(
-                text=text, session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=CompleteCommand.SLASH, params=params, timeout=timeout
         )
         return decode_result(CompleteSlashResult, rpc_reply)

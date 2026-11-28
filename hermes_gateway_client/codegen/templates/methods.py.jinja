@@ -22,13 +22,14 @@ async def {{ rpc.function }}(
         params_type = self._executor.params_type({{ command }}.{{ rpc.function.upper() }})
 {% set model = "params_type" %}
 {% endif %}
+        params = {{ model }}{% if rpc.fields %}.from_fields{% endif %}(
+{% for field in rpc.fields %}
+            {{ field.name }}={{ field.name }},
+{% endfor %}
+        )
         rpc_reply = await self._executor.execute(
             method={{ command }}.{{ rpc.function.upper() }},
-            params={{ model }}{% if rpc.fields %}.from_fields{% endif %}(
-{% for field in rpc.fields %}
-                {{ field.name }}={{ field.name }},
-{% endfor %}
-            ),
+            params=params,
             timeout={{ rpc.timeout_name }},
         )
         return decode_result({% if rpc.results | length == 1 %}{{ rpc.results[0] }}{% else %}({{ rpc.results | join(", ") }}){% endif %}, rpc_reply)

@@ -44,12 +44,11 @@ class BotRelayApi:
         author_id: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> CanonicalBotCancelResult:
+        params = CanonicalBotCancelParams.from_fields(
+            id=id, profile=profile, author_id=author_id
+        )
         rpc_reply = await self._executor.execute(
-            method=BotRelayCommand.CANCEL,
-            params=CanonicalBotCancelParams.from_fields(
-                id=id, profile=profile, author_id=author_id
-            ),
-            timeout=timeout,
+            method=BotRelayCommand.CANCEL, params=params, timeout=timeout
         )
         return decode_result(CanonicalBotCancelResult, rpc_reply)
 
@@ -70,20 +69,19 @@ class BotRelayApi:
         """Forward an identified DM to the target profile's authority and return
         its delivery receipt."""
         params_type = self._executor.params_type(BotRelayCommand.DELIVER)
+        params = params_type.from_fields(
+            id=id,
+            message=message,
+            profile=profile,
+            from_profile=from_profile,
+            from_handle=from_handle,
+            from_connection=from_connection,
+            session_id=session_id,
+            author=author,
+            notification_category=notification_category,
+        )
         rpc_reply = await self._executor.execute(
-            method=BotRelayCommand.DELIVER,
-            params=params_type.from_fields(
-                id=id,
-                message=message,
-                profile=profile,
-                from_profile=from_profile,
-                from_handle=from_handle,
-                from_connection=from_connection,
-                session_id=session_id,
-                author=author,
-                notification_category=notification_category,
-            ),
-            timeout=timeout,
+            method=BotRelayCommand.DELIVER, params=params, timeout=timeout
         )
         return decode_result(BotRelayDeliverResult, rpc_reply)
 
@@ -92,10 +90,9 @@ class BotRelayApi:
     ) -> BotRelayOutboxDrainResult:
         """Atomically claim every pending cross-connection envelope queued on this
         gateway."""
+        params = BotRelayOutboxDrainParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=BotRelayCommand.OUTBOX_DRAIN,
-            params=BotRelayOutboxDrainParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=BotRelayCommand.OUTBOX_DRAIN, params=params, timeout=timeout
         )
         return decode_result(BotRelayOutboxDrainResult, rpc_reply)
 
@@ -111,12 +108,11 @@ class BotRelayApi:
     ) -> OkResult:
         """Write a relayed reply and/or typed error for an envelope so the sender-
         side waiter resolves."""
+        params = BotRelayReplyParams.from_fields(
+            id=id, profile=profile, reply=reply, error=error, reason=reason
+        )
         rpc_reply = await self._executor.execute(
-            method=BotRelayCommand.REPLY,
-            params=BotRelayReplyParams.from_fields(
-                id=id, profile=profile, reply=reply, error=error, reason=reason
-            ),
-            timeout=timeout,
+            method=BotRelayCommand.REPLY, params=params, timeout=timeout
         )
         return decode_result(OkResult, rpc_reply)
 
@@ -129,10 +125,9 @@ class BotRelayApi:
     ) -> BotRelayRosterSyncResult:
         """Replace this gateway's view of agents on other connections; answers the
         accepted row count."""
+        params = BotRelayRosterSyncParams.from_fields(profile=profile, agents=agents)
         rpc_reply = await self._executor.execute(
-            method=BotRelayCommand.ROSTER_SYNC,
-            params=BotRelayRosterSyncParams.from_fields(profile=profile, agents=agents),
-            timeout=timeout,
+            method=BotRelayCommand.ROSTER_SYNC, params=params, timeout=timeout
         )
         return decode_result(BotRelayRosterSyncResult, rpc_reply)
 
@@ -147,16 +142,15 @@ class BotRelayApi:
         notification_category: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> BotRelayDeliverResult:
+        params = CanonicalBotDeliverParams.from_fields(
+            message=message,
+            id=id,
+            profile=profile,
+            session_id=session_id,
+            author=author,
+            notification_category=notification_category,
+        )
         rpc_reply = await self._executor.execute(
-            method=BotRelayCommand.SETTLE,
-            params=CanonicalBotDeliverParams.from_fields(
-                message=message,
-                id=id,
-                profile=profile,
-                session_id=session_id,
-                author=author,
-                notification_category=notification_category,
-            ),
-            timeout=timeout,
+            method=BotRelayCommand.SETTLE, params=params, timeout=timeout
         )
         return decode_result(BotRelayDeliverResult, rpc_reply)

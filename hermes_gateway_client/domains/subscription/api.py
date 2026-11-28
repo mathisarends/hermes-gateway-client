@@ -40,14 +40,11 @@ class SubscriptionApi:
         timeout: float = 30,
     ) -> BillingPendingChangeResult:
         """Schedule a downgrade / same-price change or a period-end cancellation."""
+        params = SubscriptionChangeParams.from_fields(
+            profile=profile, subscription_type_id=subscription_type_id, cancel=cancel
+        )
         rpc_reply = await self._executor.execute(
-            method=SubscriptionCommand.CHANGE,
-            params=SubscriptionChangeParams.from_fields(
-                profile=profile,
-                subscription_type_id=subscription_type_id,
-                cancel=cancel,
-            ),
-            timeout=timeout,
+            method=SubscriptionCommand.CHANGE, params=params, timeout=timeout
         )
         return decode_result(BillingPendingChangeResult, rpc_reply)
 
@@ -59,12 +56,11 @@ class SubscriptionApi:
         timeout: float = 30,
     ) -> SubscriptionPreviewResult:
         """Chargeless quote of what a plan change would do (billing:manage)."""
+        params = SubscriptionPreviewParams.from_fields(
+            profile=profile, subscription_type_id=subscription_type_id
+        )
         rpc_reply = await self._executor.execute(
-            method=SubscriptionCommand.PREVIEW,
-            params=SubscriptionPreviewParams.from_fields(
-                profile=profile, subscription_type_id=subscription_type_id
-            ),
-            timeout=timeout,
+            method=SubscriptionCommand.PREVIEW, params=params, timeout=timeout
         )
         return decode_result(SubscriptionPreviewResult, rpc_reply)
 
@@ -72,10 +68,9 @@ class SubscriptionApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> BillingPendingChangeResult:
         """Clear a scheduled downgrade / cancellation (re-enables recurring spend)."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=SubscriptionCommand.RESUME,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=SubscriptionCommand.RESUME, params=params, timeout=timeout
         )
         return decode_result(BillingPendingChangeResult, rpc_reply)
 
@@ -84,10 +79,9 @@ class SubscriptionApi:
     ) -> SubscriptionStateResult:
         """Current plan, tier catalog and usage for the picker; fail-open when
         logged out."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=SubscriptionCommand.STATE,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=SubscriptionCommand.STATE, params=params, timeout=timeout
         )
         return decode_result(SubscriptionStateResult, rpc_reply)
 
@@ -100,13 +94,12 @@ class SubscriptionApi:
         timeout: float = 30,
     ) -> SubscriptionUpgradeResult:
         """Prorate, charge and flip the plan (billing:manage, idempotent)."""
+        params = SubscriptionUpgradeParams.from_fields(
+            profile=profile,
+            subscription_type_id=subscription_type_id,
+            idempotency_key=idempotency_key,
+        )
         rpc_reply = await self._executor.execute(
-            method=SubscriptionCommand.UPGRADE,
-            params=SubscriptionUpgradeParams.from_fields(
-                profile=profile,
-                subscription_type_id=subscription_type_id,
-                idempotency_key=idempotency_key,
-            ),
-            timeout=timeout,
+            method=SubscriptionCommand.UPGRADE, params=params, timeout=timeout
         )
         return decode_result(SubscriptionUpgradeResult, rpc_reply)

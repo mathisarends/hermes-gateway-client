@@ -30,15 +30,10 @@ class KanbanApi:
     ) -> KanbanRunResult:
         """Native-owner only: admit the dispatcher's current claim on a kanban
         task."""
+        params = KanbanRunParams.from_fields(
+            board=board, task_id=task_id, run_id=run_id, claim_lock=claim_lock, db=db
+        )
         rpc_reply = await self._executor.execute(
-            method=KanbanCommand.RUN,
-            params=KanbanRunParams.from_fields(
-                board=board,
-                task_id=task_id,
-                run_id=run_id,
-                claim_lock=claim_lock,
-                db=db,
-            ),
-            timeout=timeout,
+            method=KanbanCommand.RUN, params=params, timeout=timeout
         )
         return decode_result(KanbanRunResult, rpc_reply)

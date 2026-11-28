@@ -37,12 +37,11 @@ class HandoffApi:
     ) -> HandoffFailResult:
         """Fail a not-yet-claimed handoff (client poll timeout); CAS against the
         watcher."""
+        params = HandoffFailParams.from_fields(
+            session_id=session_id, profile=profile, error=error
+        )
         rpc_reply = await self._executor.execute(
-            method=HandoffCommand.FAIL,
-            params=HandoffFailParams.from_fields(
-                session_id=session_id, profile=profile, error=error
-            ),
-            timeout=timeout,
+            method=HandoffCommand.FAIL, params=params, timeout=timeout
         )
         return decode_result(HandoffFailResult, rpc_reply)
 
@@ -56,12 +55,11 @@ class HandoffApi:
     ) -> HandoffRequestResult:
         """Queue a handoff to a messaging platform's home channel; the gateway
         watcher claims it."""
+        params = HandoffRequestParams.from_fields(
+            session_id=session_id, platform=platform, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=HandoffCommand.REQUEST,
-            params=HandoffRequestParams.from_fields(
-                session_id=session_id, platform=platform, profile=profile
-            ),
-            timeout=timeout,
+            method=HandoffCommand.REQUEST, params=params, timeout=timeout
         )
         return decode_result(HandoffRequestResult, rpc_reply)
 
@@ -73,9 +71,8 @@ class HandoffApi:
         timeout: float = 30,
     ) -> HandoffStateResult:
         """Poll the handoff row for this session."""
+        params = SessionParams.from_fields(session_id=session_id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=HandoffCommand.STATE,
-            params=SessionParams.from_fields(session_id=session_id, profile=profile),
-            timeout=timeout,
+            method=HandoffCommand.STATE, params=params, timeout=timeout
         )
         return decode_result(HandoffStateResult, rpc_reply)

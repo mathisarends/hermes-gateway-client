@@ -23,9 +23,8 @@ class BotDeliveryApi:
     ) -> BotDeliveryListResult:
         """Read-only: this bot's unsettled message_agent deliveries to local
         teammates, newest first."""
+        params = BotDeliveryListParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=BotDeliveryCommand.LIST,
-            params=BotDeliveryListParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=BotDeliveryCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(BotDeliveryListResult, rpc_reply)

@@ -22,9 +22,8 @@ class UsageApi:
     ) -> UsageModel:
         """Two-bar dollar usage view shared by /usage, /topup and /subscription;
         fail-open to unavailable."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=UsageCommand.BARS,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=UsageCommand.BARS, params=params, timeout=timeout
         )
         return decode_result(UsageModel, rpc_reply)

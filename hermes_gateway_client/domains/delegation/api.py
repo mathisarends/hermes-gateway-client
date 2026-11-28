@@ -29,10 +29,9 @@ class DelegationApi:
     ) -> DelegationPauseResult:
         """Block/unblock NEW spawns globally (active children keep running);
         returns the new state."""
+        params = DelegationPauseParams.from_fields(profile=profile, paused=paused)
         rpc_reply = await self._executor.execute(
-            method=DelegationCommand.PAUSE,
-            params=DelegationPauseParams.from_fields(profile=profile, paused=paused),
-            timeout=timeout,
+            method=DelegationCommand.PAUSE, params=params, timeout=timeout
         )
         return decode_result(DelegationPauseResult, rpc_reply)
 
@@ -40,9 +39,8 @@ class DelegationApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> DelegationStatusResult:
         """Running subagent tree plus the spawn pause flag and limits."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=DelegationCommand.STATUS,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=DelegationCommand.STATUS, params=params, timeout=timeout
         )
         return decode_result(DelegationStatusResult, rpc_reply)

@@ -50,12 +50,11 @@ class PromptApi:
     ) -> TaskIdResult:
         """Run a task on a fresh agent in the background; the answer arrives as
         background.complete."""
+        params = SideAgentParams.from_fields(
+            session_id=session_id, text=text, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=PromptCommand.BACKGROUND,
-            params=SideAgentParams.from_fields(
-                session_id=session_id, text=text, profile=profile
-            ),
-            timeout=timeout,
+            method=PromptCommand.BACKGROUND, params=params, timeout=timeout
         )
         return decode_result(TaskIdResult, rpc_reply)
 
@@ -69,12 +68,11 @@ class PromptApi:
     ) -> TaskIdResult:
         """Side question over a snapshot of the live conversation; the answer
         arrives as btw.complete."""
+        params = SideAgentParams.from_fields(
+            session_id=session_id, text=text, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=PromptCommand.BTW,
-            params=SideAgentParams.from_fields(
-                session_id=session_id, text=text, profile=profile
-            ),
-            timeout=timeout,
+            method=PromptCommand.BTW, params=params, timeout=timeout
         )
         return decode_result(TaskIdResult, rpc_reply)
 
@@ -83,12 +81,11 @@ class PromptApi:
     ) -> AdmissionStatus:
         """Retire a queued admission; a started one is interrupted in the same
         call."""
+        params = PromptCancelParams.from_fields(
+            session_id=session_id, admission_id=admission_id
+        )
         rpc_reply = await self._executor.execute(
-            method=PromptCommand.CANCEL,
-            params=PromptCancelParams.from_fields(
-                session_id=session_id, admission_id=admission_id
-            ),
-            timeout=timeout,
+            method=PromptCommand.CANCEL, params=params, timeout=timeout
         )
         return decode_result(AdmissionStatus, rpc_reply)
 
@@ -101,14 +98,13 @@ class PromptApi:
         timeout: float = 30,
     ) -> PromptReceiptResult:
         """Current receipt of one admission the caller submitted (or controls)."""
+        params = PromptReceiptParams.from_fields(
+            session_id=session_id,
+            admission_id=admission_id,
+            include_result=include_result,
+        )
         rpc_reply = await self._executor.execute(
-            method=PromptCommand.RECEIPT,
-            params=PromptReceiptParams.from_fields(
-                session_id=session_id,
-                admission_id=admission_id,
-                include_result=include_result,
-            ),
-            timeout=timeout,
+            method=PromptCommand.RECEIPT, params=params, timeout=timeout
         )
         return decode_result(PromptReceiptResult, rpc_reply)
 
@@ -130,19 +126,18 @@ class PromptApi:
         admission. Refusals: admission_started, admission_conflict (the
         submission_id replaced another admission), queue_full,
         unsupported_control, not_found."""
+        params = CanonicalReplaceQueuedParams.from_fields(
+            session_id=session_id,
+            admission_id=admission_id,
+            submission_id=submission_id,
+            text=text,
+            profile=profile,
+            attachments=attachments,
+            display_kind=display_kind,
+            title_preview=title_preview,
+        )
         rpc_reply = await self._executor.execute(
-            method=PromptCommand.REPLACE_QUEUED,
-            params=CanonicalReplaceQueuedParams.from_fields(
-                session_id=session_id,
-                admission_id=admission_id,
-                submission_id=submission_id,
-                text=text,
-                profile=profile,
-                attachments=attachments,
-                display_kind=display_kind,
-                title_preview=title_preview,
-            ),
-            timeout=timeout,
+            method=PromptCommand.REPLACE_QUEUED, params=params, timeout=timeout
         )
         return decode_result(AdmissionStatus, rpc_reply)
 
@@ -156,14 +151,13 @@ class PromptApi:
     ) -> AdmissionStatus:
         """Acknowledge a turn lost across an owner restart; the FIFO behind it
         resumes. Never requeues the lost input."""
+        params = PromptResolveUnknownParams.from_fields(
+            session_id=session_id,
+            admission_id=admission_id,
+            execution_generation=execution_generation,
+        )
         rpc_reply = await self._executor.execute(
-            method=PromptCommand.RESOLVE_UNKNOWN,
-            params=PromptResolveUnknownParams.from_fields(
-                session_id=session_id,
-                admission_id=admission_id,
-                execution_generation=execution_generation,
-            ),
-            timeout=timeout,
+            method=PromptCommand.RESOLVE_UNKNOWN, params=params, timeout=timeout
         )
         return decode_result(AdmissionStatus, rpc_reply)
 
@@ -183,12 +177,11 @@ class PromptApi:
         text the turn never consumed goes back to its queue place. Refusals:
         admission_started, session_idle, steer_unavailable (no agent to take it:
         the admission stays queued), unsupported_control, not_found."""
+        params = CanonicalSteerQueuedParams.from_fields(
+            session_id=session_id, admission_id=admission_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=PromptCommand.STEER_QUEUED,
-            params=CanonicalSteerQueuedParams.from_fields(
-                session_id=session_id, admission_id=admission_id, profile=profile
-            ),
-            timeout=timeout,
+            method=PromptCommand.STEER_QUEUED, params=params, timeout=timeout
         )
         return decode_result(AdmissionStatus, rpc_reply)
 
@@ -226,36 +219,35 @@ class PromptApi:
         """Send a user turn to a live session; busy sessions queue / steer /
         redirect instead of refusing."""
         params_type = self._executor.params_type(PromptCommand.SUBMIT)
+        params = params_type.from_fields(
+            session_id=session_id,
+            profile=profile,
+            text=text,
+            display_kind=display_kind,
+            interrupted=interrupted,
+            queued=queued,
+            surface=surface,
+            voice_context=voice_context,
+            voice_turn=voice_turn,
+            title_preview=title_preview,
+            truncate_before_user_ordinal=truncate_before_user_ordinal,
+            truncate_before_row_id=truncate_before_row_id,
+            truncate_before_message_id=truncate_before_message_id,
+            confirm_truncate=confirm_truncate,
+            confirm_empty_truncate=confirm_empty_truncate,
+            confirm_deep_truncate=confirm_deep_truncate,
+            rebind_survivor_row_ids=rebind_survivor_row_ids,
+            submission_id=submission_id,
+            input_id=input_id,
+            attachments=attachments,
+            finite=finite,
+            unattended=unattended,
+            turn_author=turn_author,
+            api_text=api_text,
+            model_override=model_override,
+            clarify_batch=clarify_batch,
+        )
         rpc_reply = await self._executor.execute(
-            method=PromptCommand.SUBMIT,
-            params=params_type.from_fields(
-                session_id=session_id,
-                profile=profile,
-                text=text,
-                display_kind=display_kind,
-                interrupted=interrupted,
-                queued=queued,
-                surface=surface,
-                voice_context=voice_context,
-                voice_turn=voice_turn,
-                title_preview=title_preview,
-                truncate_before_user_ordinal=truncate_before_user_ordinal,
-                truncate_before_row_id=truncate_before_row_id,
-                truncate_before_message_id=truncate_before_message_id,
-                confirm_truncate=confirm_truncate,
-                confirm_empty_truncate=confirm_empty_truncate,
-                confirm_deep_truncate=confirm_deep_truncate,
-                rebind_survivor_row_ids=rebind_survivor_row_ids,
-                submission_id=submission_id,
-                input_id=input_id,
-                attachments=attachments,
-                finite=finite,
-                unattended=unattended,
-                turn_author=turn_author,
-                api_text=api_text,
-                model_override=model_override,
-                clarify_batch=clarify_batch,
-            ),
-            timeout=timeout,
+            method=PromptCommand.SUBMIT, params=params, timeout=timeout
         )
         return decode_result((PromptSubmitResult, CanonicalSubmitResult), rpc_reply)

@@ -99,18 +99,17 @@ class GroupsApi:
         """Resolve one exact pending approval raised by a local or peer room
         member."""
         params_type = self._executor.params_type(GroupsCommand.APPROVE)
+        params = params_type.from_fields(
+            room_id=room_id,
+            member_id=member_id,
+            task_id=task_id,
+            execution_generation=execution_generation,
+            choice=choice,
+            request_id=request_id,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.APPROVE,
-            params=params_type.from_fields(
-                room_id=room_id,
-                member_id=member_id,
-                task_id=task_id,
-                execution_generation=execution_generation,
-                choice=choice,
-                request_id=request_id,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.APPROVE, params=params, timeout=timeout
         )
         return decode_result(GroupsApproveResult, rpc_reply)
 
@@ -124,15 +123,14 @@ class GroupsApi:
         timeout: float = 30,
     ) -> RoomAttachmentBytes:
         """Read one committed attachment for a live room viewer."""
+        params = GroupsAttachmentDownloadParams.from_fields(
+            room_id=room_id,
+            event_id=event_id,
+            attachment_id=attachment_id,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.ATTACHMENT_DOWNLOAD,
-            params=GroupsAttachmentDownloadParams.from_fields(
-                room_id=room_id,
-                event_id=event_id,
-                attachment_id=attachment_id,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.ATTACHMENT_DOWNLOAD, params=params, timeout=timeout
         )
         return decode_result(RoomAttachmentBytes, rpc_reply)
 
@@ -150,18 +148,17 @@ class GroupsApi:
     ) -> RoomAttachment:
         """Store one attachment for a later groups.send manifest (idempotent per
         upload_id)."""
+        params = GroupsAttachmentUploadParams.from_fields(
+            room_id=room_id,
+            upload_id=upload_id,
+            kind=kind,
+            name=name,
+            mime=mime,
+            data_base64=data_base64,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.ATTACHMENT_UPLOAD,
-            params=GroupsAttachmentUploadParams.from_fields(
-                room_id=room_id,
-                upload_id=upload_id,
-                kind=kind,
-                name=name,
-                mime=mime,
-                data_base64=data_base64,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.ATTACHMENT_UPLOAD, params=params, timeout=timeout
         )
         return decode_result(RoomAttachment, rpc_reply)
 
@@ -169,10 +166,9 @@ class GroupsApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> GroupsCapabilitiesResult:
         """Describe the hosted-room protocol implemented by this gateway."""
+        params = GroupsCapabilitiesParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.CAPABILITIES,
-            params=GroupsCapabilitiesParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=GroupsCommand.CAPABILITIES, params=params, timeout=timeout
         )
         return decode_result(GroupsCapabilitiesResult, rpc_reply)
 
@@ -190,18 +186,17 @@ class GroupsApi:
     ) -> GroupsContextResult:
         """Set one hosted room's purpose and shared notes; members see them from
         the next message."""
+        params = GroupsContextParams.from_fields(
+            room_id=room_id,
+            event_id=event_id,
+            purpose=purpose,
+            notes=notes,
+            profile=profile,
+            routing=routing,
+            lead_member_id=lead_member_id,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.CONTEXT,
-            params=GroupsContextParams.from_fields(
-                room_id=room_id,
-                event_id=event_id,
-                purpose=purpose,
-                notes=notes,
-                profile=profile,
-                routing=routing,
-                lead_member_id=lead_member_id,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.CONTEXT, params=params, timeout=timeout
         )
         return decode_result(GroupsContextResult, rpc_reply)
 
@@ -215,14 +210,11 @@ class GroupsApi:
     ) -> GroupsContinueResult:
         """Grant a discussion paused at its cap (room.activity bounded) one more
         budget; writes room.continued."""
+        params = GroupsContinueParams.from_fields(
+            room_id=room_id, discussion_event_id=discussion_event_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.CONTINUE_,
-            params=GroupsContinueParams.from_fields(
-                room_id=room_id,
-                discussion_event_id=discussion_event_id,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.CONTINUE_, params=params, timeout=timeout
         )
         return decode_result(GroupsContinueResult, rpc_reply)
 
@@ -239,16 +231,15 @@ class GroupsApi:
         """Create a hosted room idempotently; authority is this gateway's stable
         install identity."""
         params_type = self._executor.params_type(GroupsCommand.CREATE)
+        params = params_type.from_fields(
+            room_id=room_id,
+            name=name,
+            members=members,
+            profile=profile,
+            authority_gateway_id=authority_gateway_id,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.CREATE,
-            params=params_type.from_fields(
-                room_id=room_id,
-                name=name,
-                members=members,
-                profile=profile,
-                authority_gateway_id=authority_gateway_id,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.CREATE, params=params, timeout=timeout
         )
         return decode_result(GroupsCreateResult, rpc_reply)
 
@@ -262,15 +253,14 @@ class GroupsApi:
         timeout: float = 30,
     ) -> GroupsDemoteResult:
         """Fence this gateway's stale room authority against a proven newer epoch."""
+        params = GroupsDemoteParams.from_fields(
+            room_id=room_id,
+            observed_gateway_id=observed_gateway_id,
+            observed_epoch=observed_epoch,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.DEMOTE,
-            params=GroupsDemoteParams.from_fields(
-                room_id=room_id,
-                observed_gateway_id=observed_gateway_id,
-                observed_epoch=observed_epoch,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.DEMOTE, params=params, timeout=timeout
         )
         return decode_result(GroupsDemoteResult, rpc_reply)
 
@@ -284,12 +274,11 @@ class GroupsApi:
     ) -> GroupsDisbandResult:
         """Permanently tombstone a hosted room id after stopping its work and
         revoking peer routes."""
+        params = GroupsDisbandParams.from_fields(
+            room_id=room_id, profile=profile, cancel_id=cancel_id
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.DISBAND,
-            params=GroupsDisbandParams.from_fields(
-                room_id=room_id, profile=profile, cancel_id=cancel_id
-            ),
-            timeout=timeout,
+            method=GroupsCommand.DISBAND, params=params, timeout=timeout
         )
         return decode_result(GroupsDisbandResult, rpc_reply)
 
@@ -304,16 +293,15 @@ class GroupsApi:
         timeout: float = 30,
     ) -> GroupsDiscardResult:
         """Discard one indeterminate room task after explicit user confirmation."""
+        params = GroupsDiscardParams.from_fields(
+            room_id=room_id,
+            member_id=member_id,
+            task_id=task_id,
+            execution_generation=execution_generation,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.DISCARD,
-            params=GroupsDiscardParams.from_fields(
-                room_id=room_id,
-                member_id=member_id,
-                task_id=task_id,
-                execution_generation=execution_generation,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.DISCARD, params=params, timeout=timeout
         )
         return decode_result(GroupsDiscardResult, rpc_reply)
 
@@ -327,15 +315,14 @@ class GroupsApi:
         timeout: float = 30,
     ) -> GroupsListResult:
         """List rooms hosted by this gateway, most recently changed first."""
+        params = GroupsListParams.from_fields(
+            profile=profile,
+            include_disbanded=include_disbanded,
+            limit=limit,
+            offset=offset,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.LIST,
-            params=GroupsListParams.from_fields(
-                profile=profile,
-                include_disbanded=include_disbanded,
-                limit=limit,
-                offset=offset,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(GroupsListResult, rpc_reply)
 
@@ -351,16 +338,15 @@ class GroupsApi:
     ) -> GroupsLogResult:
         """A monotonic room-log delta after since_seq, bounded by count and page
         bytes."""
+        params = GroupsLogParams.from_fields(
+            room_id=room_id,
+            profile=profile,
+            since_seq=since_seq,
+            limit=limit,
+            include_disbanded=include_disbanded,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.LOG,
-            params=GroupsLogParams.from_fields(
-                room_id=room_id,
-                profile=profile,
-                since_seq=since_seq,
-                limit=limit,
-                include_disbanded=include_disbanded,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.LOG, params=params, timeout=timeout
         )
         return decode_result(GroupsLogResult, rpc_reply)
 
@@ -380,20 +366,19 @@ class GroupsApi:
     ) -> GroupsPeerInviteResult:
         """Mint one target-issued room/profile grant for a prospective room home."""
         params_type = self._executor.params_type(GroupsCommand.PEER_INVITE)
+        params = params_type.from_fields(
+            profile=profile,
+            room_id=room_id,
+            home_install_id=home_install_id,
+            authority_gateway_id=authority_gateway_id,
+            authority_epoch=authority_epoch,
+            member_id=member_id,
+            grant_id=grant_id,
+            ttl_seconds=ttl_seconds,
+            status_ttl_seconds=status_ttl_seconds,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.PEER_INVITE,
-            params=params_type.from_fields(
-                profile=profile,
-                room_id=room_id,
-                home_install_id=home_install_id,
-                authority_gateway_id=authority_gateway_id,
-                authority_epoch=authority_epoch,
-                member_id=member_id,
-                grant_id=grant_id,
-                ttl_seconds=ttl_seconds,
-                status_ttl_seconds=status_ttl_seconds,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.PEER_INVITE, params=params, timeout=timeout
         )
         return decode_result(GroupsPeerInviteResult, rpc_reply)
 
@@ -413,20 +398,19 @@ class GroupsApi:
     ) -> GroupsPeerRegisterResult:
         """Register and probe one scoped peer route on the room home."""
         params_type = self._executor.params_type(GroupsCommand.PEER_REGISTER)
+        params = params_type.from_fields(
+            room_id=room_id,
+            member_id=member_id,
+            target_url=target_url,
+            target_profile=target_profile,
+            grant=grant,
+            catalog=catalog,
+            profile=profile,
+            cancellation_scope_id=cancellation_scope_id,
+            trace_id=trace_id,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.PEER_REGISTER,
-            params=params_type.from_fields(
-                room_id=room_id,
-                member_id=member_id,
-                target_url=target_url,
-                target_profile=target_profile,
-                grant=grant,
-                catalog=catalog,
-                profile=profile,
-                cancellation_scope_id=cancellation_scope_id,
-                trace_id=trace_id,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.PEER_REGISTER, params=params, timeout=timeout
         )
         return decode_result(GroupsPeerRegisterResult, rpc_reply)
 
@@ -439,10 +423,9 @@ class GroupsApi:
     ) -> GroupsPeerRevokeResult:
         """Revoke one target-issued grant using its exact profile scope."""
         params_type = self._executor.params_type(GroupsCommand.PEER_REVOKE)
+        params = params_type.from_fields(grant=grant, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.PEER_REVOKE,
-            params=params_type.from_fields(grant=grant, profile=profile),
-            timeout=timeout,
+            method=GroupsCommand.PEER_REVOKE, params=params, timeout=timeout
         )
         return decode_result(GroupsPeerRevokeResult, rpc_reply)
 
@@ -457,12 +440,11 @@ class GroupsApi:
     ) -> GroupsPromoteResult:
         """Continue a replicated room on this gateway at epoch + 1; requires
         confirm=true."""
+        params = GroupsPromoteParams.from_fields(
+            room_id=room_id, profile=profile, confirm=confirm, reason=reason
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.PROMOTE,
-            params=GroupsPromoteParams.from_fields(
-                room_id=room_id, profile=profile, confirm=confirm, reason=reason
-            ),
-            timeout=timeout,
+            method=GroupsCommand.PROMOTE, params=params, timeout=timeout
         )
         return decode_result(GroupsPromoteResult, rpc_reply)
 
@@ -476,12 +458,11 @@ class GroupsApi:
         timeout: float = 30,
     ) -> GroupsRenameResult:
         """Rename one hosted room atomically with its replay event."""
+        params = GroupsRenameParams.from_fields(
+            room_id=room_id, event_id=event_id, name=name, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.RENAME,
-            params=GroupsRenameParams.from_fields(
-                room_id=room_id, event_id=event_id, name=name, profile=profile
-            ),
-            timeout=timeout,
+            method=GroupsCommand.RENAME, params=params, timeout=timeout
         )
         return decode_result(GroupsRenameResult, rpc_reply)
 
@@ -493,12 +474,9 @@ class GroupsApi:
         timeout: float = 30,
     ) -> GroupsReplicaStateResult:
         """The local replica's coverage and authority lineage for one room."""
+        params = GroupsReplicaStateParams.from_fields(room_id=room_id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.REPLICA_STATE,
-            params=GroupsReplicaStateParams.from_fields(
-                room_id=room_id, profile=profile
-            ),
-            timeout=timeout,
+            method=GroupsCommand.REPLICA_STATE, params=params, timeout=timeout
         )
         return decode_result(GroupsReplicaStateResult, rpc_reply)
 
@@ -514,16 +492,15 @@ class GroupsApi:
     ) -> GroupsReplicateResult:
         """Persist one authority-stamped replay page into the local replica store;
         idempotent."""
+        params = GroupsReplicateParams.from_fields(
+            room_id=room_id,
+            room_name=room_name,
+            members=members,
+            page=page,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.REPLICATE,
-            params=GroupsReplicateParams.from_fields(
-                room_id=room_id,
-                room_name=room_name,
-                members=members,
-                page=page,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.REPLICATE, params=params, timeout=timeout
         )
         return decode_result(GroupsReplicateResult, rpc_reply)
 
@@ -539,16 +516,15 @@ class GroupsApi:
     ) -> GroupsRetryResult:
         """Retry one indeterminate room task after explicit user confirmation."""
         params_type = self._executor.params_type(GroupsCommand.RETRY)
+        params = params_type.from_fields(
+            room_id=room_id,
+            task_id=task_id,
+            profile=profile,
+            member_id=member_id,
+            execution_generation=execution_generation,
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.RETRY,
-            params=params_type.from_fields(
-                room_id=room_id,
-                task_id=task_id,
-                profile=profile,
-                member_id=member_id,
-                execution_generation=execution_generation,
-            ),
-            timeout=timeout,
+            method=GroupsCommand.RETRY, params=params, timeout=timeout
         )
         return decode_result(GroupsRetryResult, rpc_reply)
 
@@ -563,12 +539,11 @@ class GroupsApi:
     ) -> GroupsSendResult:
         """Append one inert message.user event idempotently; the actor is server-
         owned."""
+        params = GroupsSendParams.from_fields(
+            room_id=room_id, payload=payload, profile=profile, event_id=event_id
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.SEND,
-            params=GroupsSendParams.from_fields(
-                room_id=room_id, payload=payload, profile=profile, event_id=event_id
-            ),
-            timeout=timeout,
+            method=GroupsCommand.SEND, params=params, timeout=timeout
         )
         return decode_result(GroupsSendResult, rpc_reply)
 
@@ -582,12 +557,11 @@ class GroupsApi:
     ) -> GroupsStateResult:
         """One hosted room's replay cursor and fenced authority state, plus live
         driver status."""
+        params = GroupsStateParams.from_fields(
+            room_id=room_id, profile=profile, include_disbanded=include_disbanded
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.STATE,
-            params=GroupsStateParams.from_fields(
-                room_id=room_id, profile=profile, include_disbanded=include_disbanded
-            ),
-            timeout=timeout,
+            method=GroupsCommand.STATE, params=params, timeout=timeout
         )
         return decode_result(GroupsStateResult, rpc_reply)
 
@@ -600,11 +574,10 @@ class GroupsApi:
         timeout: float = 30,
     ) -> GroupsStopResult:
         """Durably cancel queued or running work for one hosted room."""
+        params = GroupsStopParams.from_fields(
+            room_id=room_id, profile=profile, cancel_id=cancel_id
+        )
         rpc_reply = await self._executor.execute(
-            method=GroupsCommand.STOP,
-            params=GroupsStopParams.from_fields(
-                room_id=room_id, profile=profile, cancel_id=cancel_id
-            ),
-            timeout=timeout,
+            method=GroupsCommand.STOP, params=params, timeout=timeout
         )
         return decode_result(GroupsStopResult, rpc_reply)

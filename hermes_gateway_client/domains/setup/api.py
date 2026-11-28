@@ -29,12 +29,9 @@ class SetupApi:
     ) -> SetupRuntimeCheckResult:
         """Strict provider check through the same runtime resolution the agent uses
         on session creation."""
+        params = SetupRuntimeCheckParams.from_fields(profile=profile, provider=provider)
         rpc_reply = await self._executor.execute(
-            method=SetupCommand.RUNTIME_CHECK,
-            params=SetupRuntimeCheckParams.from_fields(
-                profile=profile, provider=provider
-            ),
-            timeout=timeout,
+            method=SetupCommand.RUNTIME_CHECK, params=params, timeout=timeout
         )
         return decode_result(SetupRuntimeCheckResult, rpc_reply)
 
@@ -43,9 +40,8 @@ class SetupApi:
     ) -> SetupStatusResult:
         """Loose provider check: is ANY provider auth state discoverable for the
         (launch or named) profile."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=SetupCommand.STATUS,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=SetupCommand.STATUS, params=params, timeout=timeout
         )
         return decode_result(SetupStatusResult, rpc_reply)

@@ -38,12 +38,11 @@ class VoiceApi:
     ) -> VoiceRecordResult:
         """VAD-bounded push-to-talk; the transcript arrives as a voice.transcript
         event."""
+        params = VoiceRecordParams.from_fields(
+            action=action, session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=VoiceCommand.RECORD,
-            params=VoiceRecordParams.from_fields(
-                action=action, session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=VoiceCommand.RECORD, params=params, timeout=timeout
         )
         return decode_result(VoiceRecordResult, rpc_reply)
 
@@ -55,10 +54,9 @@ class VoiceApi:
         timeout: float = 30,
     ) -> VoiceToggleResult:
         """/voice parity: report, flip voice mode on/off, or toggle speech output."""
+        params = VoiceToggleParams.from_fields(action=action, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=VoiceCommand.TOGGLE,
-            params=VoiceToggleParams.from_fields(action=action, profile=profile),
-            timeout=timeout,
+            method=VoiceCommand.TOGGLE, params=params, timeout=timeout
         )
         return decode_result(VoiceToggleResult, rpc_reply)
 
@@ -66,9 +64,8 @@ class VoiceApi:
         self, *, text: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> VoiceTtsResult:
         """Speak text through the backend TTS engine (barge-in aware)."""
+        params = VoiceTtsParams.from_fields(text=text, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=VoiceCommand.TTS,
-            params=VoiceTtsParams.from_fields(text=text, profile=profile),
-            timeout=timeout,
+            method=VoiceCommand.TTS, params=params, timeout=timeout
         )
         return decode_result(VoiceTtsResult, rpc_reply)

@@ -46,12 +46,11 @@ class WakeApi:
     ) -> WakeFeedResult:
         """Push client-captured PCM into the armed detector (mic-less remote
         backends)."""
+        params = WakeFeedParams.from_fields(
+            pcm=pcm, pcm_b64=pcm_b64, sample_rate=sample_rate, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=WakeCommand.FEED,
-            params=WakeFeedParams.from_fields(
-                pcm=pcm, pcm_b64=pcm_b64, sample_rate=sample_rate, profile=profile
-            ),
-            timeout=timeout,
+            method=WakeCommand.FEED, params=params, timeout=timeout
         )
         return decode_result(WakeFeedResult, rpc_reply)
 
@@ -59,10 +58,9 @@ class WakeApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> WakePauseResult:
         """Release the mic (e.g. while the desktop's browser captures audio)."""
+        params = WakeControlParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=WakeCommand.PAUSE,
-            params=WakeControlParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=WakeCommand.PAUSE, params=params, timeout=timeout
         )
         return decode_result(WakePauseResult, rpc_reply)
 
@@ -70,10 +68,9 @@ class WakeApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> WakeResumeResult:
         """Reclaim the mic after a pause; no-op if the listener isn't armed."""
+        params = WakeControlParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=WakeCommand.RESUME,
-            params=WakeControlParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=WakeCommand.RESUME, params=params, timeout=timeout
         )
         return decode_result(WakeResumeResult, rpc_reply)
 
@@ -89,16 +86,15 @@ class WakeApi:
     ) -> WakeStartResult:
         """Arm the wake-word listener for the calling surface; refusals explain
         why."""
+        params = WakeStartParams.from_fields(
+            surface=surface,
+            persist=persist,
+            client_capture=client_capture,
+            session_id=session_id,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=WakeCommand.START,
-            params=WakeStartParams.from_fields(
-                surface=surface,
-                persist=persist,
-                client_capture=client_capture,
-                session_id=session_id,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=WakeCommand.START, params=params, timeout=timeout
         )
         return decode_result(WakeStartResult, rpc_reply)
 
@@ -112,12 +108,11 @@ class WakeApi:
     ) -> WakeStatusResult:
         """Everything a client needs to draw the wake-word state and decide whether
         to (re)arm."""
+        params = WakeStatusParams.from_fields(
+            surface=surface, client_capture=client_capture, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=WakeCommand.STATUS,
-            params=WakeStatusParams.from_fields(
-                surface=surface, client_capture=client_capture, profile=profile
-            ),
-            timeout=timeout,
+            method=WakeCommand.STATUS, params=params, timeout=timeout
         )
         return decode_result(WakeStatusResult, rpc_reply)
 
@@ -130,9 +125,8 @@ class WakeApi:
     ) -> WakeStopResult:
         """Stop this surface's listener; persist also writes wake_word.enabled:
         false."""
+        params = WakeStopParams.from_fields(persist=persist, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=WakeCommand.STOP,
-            params=WakeStopParams.from_fields(persist=persist, profile=profile),
-            timeout=timeout,
+            method=WakeCommand.STOP, params=params, timeout=timeout
         )
         return decode_result(WakeStopResult, rpc_reply)

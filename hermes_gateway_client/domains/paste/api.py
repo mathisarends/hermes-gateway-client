@@ -22,9 +22,8 @@ class PasteApi:
         self, *, text: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PasteCollapseResult:
         """Spill a large paste to a file and hand back the inline placeholder."""
+        params = PasteCollapseParams.from_fields(text=text)
         rpc_reply = await self._executor.execute(
-            method=PasteCommand.COLLAPSE,
-            params=PasteCollapseParams.from_fields(text=text),
-            timeout=timeout,
+            method=PasteCommand.COLLAPSE, params=params, timeout=timeout
         )
         return decode_result(PasteCollapseResult, rpc_reply)

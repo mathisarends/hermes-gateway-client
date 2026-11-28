@@ -28,11 +28,10 @@ class ClipboardApi:
     ) -> AttachedImageResult:
         """Save the host clipboard image into the session and queue it for the next
         turn."""
+        params = ClipboardPasteParams.from_fields(
+            session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ClipboardCommand.PASTE,
-            params=ClipboardPasteParams.from_fields(
-                session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ClipboardCommand.PASTE, params=params, timeout=timeout
         )
         return decode_result(AttachedImageResult, rpc_reply)

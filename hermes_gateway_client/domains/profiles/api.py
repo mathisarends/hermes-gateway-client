@@ -57,23 +57,22 @@ class ProfilesApi:
     ) -> ProfilesConfigureResult:
         """Editor Save: apply any subset of a profile's sections and report each
         one."""
+        params = ProfilesConfigureParams.from_fields(
+            profile=profile,
+            name=name,
+            ui_meta=ui_meta,
+            ui_meta_expected_revisions=ui_meta_expected_revisions,
+            soul=soul,
+            description=description,
+            model=model,
+            provider=provider,
+            confirm_expensive_model=confirm_expensive_model,
+            disabled_skills=disabled_skills,
+            enabled_toolsets=enabled_toolsets,
+            enabled_mcp_servers=enabled_mcp_servers,
+        )
         rpc_reply = await self._executor.execute(
-            method=ProfilesCommand.CONFIGURE,
-            params=ProfilesConfigureParams.from_fields(
-                profile=profile,
-                name=name,
-                ui_meta=ui_meta,
-                ui_meta_expected_revisions=ui_meta_expected_revisions,
-                soul=soul,
-                description=description,
-                model=model,
-                provider=provider,
-                confirm_expensive_model=confirm_expensive_model,
-                disabled_skills=disabled_skills,
-                enabled_toolsets=enabled_toolsets,
-                enabled_mcp_servers=enabled_mcp_servers,
-            ),
-            timeout=timeout,
+            method=ProfilesCommand.CONFIGURE, params=params, timeout=timeout
         )
         return decode_result(ProfilesConfigureResult, rpc_reply)
 
@@ -100,27 +99,26 @@ class ProfilesApi:
     ) -> ProfilesCreateResult:
         """Create a profile (ws twin of POST /api/profiles), mirroring launch
         credentials by default."""
+        params = ProfilesCreateParams.from_fields(
+            name=name,
+            profile=profile,
+            description=description,
+            clone_from=clone_from,
+            clone_all=clone_all,
+            clone_channels=clone_channels,
+            no_skills=no_skills,
+            no_alias=no_alias,
+            soul=soul,
+            model=model,
+            provider=provider,
+            share_auth=share_auth,
+            mirror_credentials=mirror_credentials,
+            clone_config=clone_config,
+            sync_imports=sync_imports,
+            report=report,
+        )
         rpc_reply = await self._executor.execute(
-            method=ProfilesCommand.CREATE,
-            params=ProfilesCreateParams.from_fields(
-                name=name,
-                profile=profile,
-                description=description,
-                clone_from=clone_from,
-                clone_all=clone_all,
-                clone_channels=clone_channels,
-                no_skills=no_skills,
-                no_alias=no_alias,
-                soul=soul,
-                model=model,
-                provider=provider,
-                share_auth=share_auth,
-                mirror_credentials=mirror_credentials,
-                clone_config=clone_config,
-                sync_imports=sync_imports,
-                report=report,
-            ),
-            timeout=timeout,
+            method=ProfilesCommand.CREATE, params=params, timeout=timeout
         )
         return decode_result(ProfilesCreateResult, rpc_reply)
 
@@ -133,10 +131,9 @@ class ProfilesApi:
     ) -> ProfilesDescribeResult:
         """Everything the profile editor shows: soul, model pin, skills, toolsets,
         MCP servers."""
+        params = ProfileNameParams.from_fields(profile=profile, name=name)
         rpc_reply = await self._executor.execute(
-            method=ProfilesCommand.DESCRIBE,
-            params=ProfileNameParams.from_fields(profile=profile, name=name),
-            timeout=timeout,
+            method=ProfilesCommand.DESCRIBE, params=params, timeout=timeout
         )
         return decode_result(ProfilesDescribeResult, rpc_reply)
 
@@ -149,12 +146,11 @@ class ProfilesApi:
         timeout: float = 30,
     ) -> ProfilesGetAssetResult:
         """A profile asset as a data URL."""
+        params = ProfilesGetAssetParams.from_fields(
+            profile=profile, name=name, asset=asset
+        )
         rpc_reply = await self._executor.execute(
-            method=ProfilesCommand.GET_ASSET,
-            params=ProfilesGetAssetParams.from_fields(
-                profile=profile, name=name, asset=asset
-            ),
-            timeout=timeout,
+            method=ProfilesCommand.GET_ASSET, params=params, timeout=timeout
         )
         return decode_result(ProfilesGetAssetResult, rpc_reply)
 
@@ -168,12 +164,11 @@ class ProfilesApi:
         """Roster of profiles with previews so a client paints without N follow-up
         calls."""
         params_type = self._executor.params_type(ProfilesCommand.LIST)
+        params = params_type.from_fields(
+            profile=profile, include_sessions=include_sessions
+        )
         rpc_reply = await self._executor.execute(
-            method=ProfilesCommand.LIST,
-            params=params_type.from_fields(
-                profile=profile, include_sessions=include_sessions
-            ),
-            timeout=timeout,
+            method=ProfilesCommand.LIST, params=params, timeout=timeout
         )
         return decode_result((ProfilesListResult, CanonicalProfilesResult), rpc_reply)
 
@@ -188,11 +183,10 @@ class ProfilesApi:
         timeout: float = 30,
     ) -> ProfilesSetAssetResult:
         """Store or clear a profile asset (avatar) atomically."""
+        params = ProfilesSetAssetParams.from_fields(
+            profile=profile, name=name, asset=asset, data=data, clear=clear
+        )
         rpc_reply = await self._executor.execute(
-            method=ProfilesCommand.SET_ASSET,
-            params=ProfilesSetAssetParams.from_fields(
-                profile=profile, name=name, asset=asset, data=data, clear=clear
-            ),
-            timeout=timeout,
+            method=ProfilesCommand.SET_ASSET, params=params, timeout=timeout
         )
         return decode_result(ProfilesSetAssetResult, rpc_reply)

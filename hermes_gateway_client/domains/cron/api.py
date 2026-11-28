@@ -35,12 +35,11 @@ class CronApi:
         self, *, session_id: str, admission_id: str, timeout: float = 30
     ) -> CronCancelResult:
         """Cancel a queued cron admission or latch cancellation on a started one."""
+        params = CronAdmissionParams.from_fields(
+            session_id=session_id, admission_id=admission_id
+        )
         rpc_reply = await self._executor.execute(
-            method=CronCommand.CANCEL,
-            params=CronAdmissionParams.from_fields(
-                session_id=session_id, admission_id=admission_id
-            ),
-            timeout=timeout,
+            method=CronCommand.CANCEL, params=params, timeout=timeout
         )
         return decode_result(CronCancelResult, rpc_reply)
 
@@ -60,20 +59,19 @@ class CronApi:
     ) -> CronManageResult:
         """List/add/remove/pause/resume cron jobs in the (optionally profile-
         scoped) cron store."""
+        params = CronManageParams.from_fields(
+            action=action,
+            name=name,
+            include_disabled=include_disabled,
+            schedule=schedule,
+            prompt=prompt,
+            repeat=repeat,
+            continuity=continuity,
+            deliver=deliver,
+            profile=profile,
+        )
         rpc_reply = await self._executor.execute(
-            method=CronCommand.MANAGE,
-            params=CronManageParams.from_fields(
-                action=action,
-                name=name,
-                include_disabled=include_disabled,
-                schedule=schedule,
-                prompt=prompt,
-                repeat=repeat,
-                continuity=continuity,
-                deliver=deliver,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=CronCommand.MANAGE, params=params, timeout=timeout
         )
         return decode_result(CronManageResult, rpc_reply)
 
@@ -86,12 +84,11 @@ class CronApi:
         timeout: float = 30,
     ) -> CronStatusResult:
         """Re-observe a firing after a scheduler restart (same request identity)."""
+        params = CronRunParams.from_fields(
+            job_id=job_id, request_id=request_id, extra_prompt=extra_prompt
+        )
         rpc_reply = await self._executor.execute(
-            method=CronCommand.RECOVER,
-            params=CronRunParams.from_fields(
-                job_id=job_id, request_id=request_id, extra_prompt=extra_prompt
-            ),
-            timeout=timeout,
+            method=CronCommand.RECOVER, params=params, timeout=timeout
         )
         return decode_result(CronStatusResult, rpc_reply)
 
@@ -99,12 +96,11 @@ class CronApi:
         self, *, session_id: str, admission_id: str, timeout: float = 30
     ) -> CronStatusResult:
         """Status and, once terminal, the result of one cron admission."""
+        params = CronAdmissionParams.from_fields(
+            session_id=session_id, admission_id=admission_id
+        )
         rpc_reply = await self._executor.execute(
-            method=CronCommand.STATUS,
-            params=CronAdmissionParams.from_fields(
-                session_id=session_id, admission_id=admission_id
-            ),
-            timeout=timeout,
+            method=CronCommand.STATUS, params=params, timeout=timeout
         )
         return decode_result(CronStatusResult, rpc_reply)
 
@@ -117,11 +113,10 @@ class CronApi:
         timeout: float = 30,
     ) -> CronSubmitResult:
         """Admit one cron firing into the owning profile's durable FIFO."""
+        params = CronRunParams.from_fields(
+            job_id=job_id, request_id=request_id, extra_prompt=extra_prompt
+        )
         rpc_reply = await self._executor.execute(
-            method=CronCommand.SUBMIT,
-            params=CronRunParams.from_fields(
-                job_id=job_id, request_id=request_id, extra_prompt=extra_prompt
-            ),
-            timeout=timeout,
+            method=CronCommand.SUBMIT, params=params, timeout=timeout
         )
         return decode_result(CronSubmitResult, rpc_reply)

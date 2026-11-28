@@ -31,15 +31,10 @@ class PreviewApi:
     ) -> TaskIdResult:
         """Spawn a hidden agent that brings the desktop preview's dev server back
         up."""
+        params = PreviewRestartParams.from_fields(
+            session_id=session_id, url=url, profile=profile, cwd=cwd, context=context
+        )
         rpc_reply = await self._executor.execute(
-            method=PreviewCommand.RESTART,
-            params=PreviewRestartParams.from_fields(
-                session_id=session_id,
-                url=url,
-                profile=profile,
-                cwd=cwd,
-                context=context,
-            ),
-            timeout=timeout,
+            method=PreviewCommand.RESTART, params=params, timeout=timeout
         )
         return decode_result(TaskIdResult, rpc_reply)

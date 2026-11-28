@@ -37,12 +37,11 @@ class ApprovalApi:
     ) -> ApprovalPendingResult:
         """Replay the approvals still waiting on this session (reconnect /
         polling)."""
+        params = ApprovalPendingParams.from_fields(
+            session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ApprovalCommand.PENDING,
-            params=ApprovalPendingParams.from_fields(
-                session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ApprovalCommand.PENDING, params=params, timeout=timeout
         )
         return decode_result(ApprovalPendingResult, rpc_reply)
 
@@ -55,12 +54,11 @@ class ApprovalApi:
         timeout: float = 30,
     ) -> ApprovalReceivedResult:
         """Tell the backend the card is on screen, so its timeout clock starts."""
+        params = ApprovalReceivedParams.from_fields(
+            session_id=session_id, request_id=request_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ApprovalCommand.RECEIVED,
-            params=ApprovalReceivedParams.from_fields(
-                session_id=session_id, request_id=request_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ApprovalCommand.RECEIVED, params=params, timeout=timeout
         )
         return decode_result(ApprovalReceivedResult, rpc_reply)
 
@@ -103,18 +101,17 @@ class ApprovalApi:
         """Deliver the user's decision on a dangerous command (falls back to
         durable identity on a stale sid)."""
         params_type = self._executor.params_type(ApprovalCommand.RESPOND)
+        params = params_type.from_fields(
+            session_id=session_id,
+            profile=profile,
+            choice=choice,
+            all=all,
+            request_id=request_id,
+            reason=reason,
+            execution_generation=execution_generation,
+            prompt_id=prompt_id,
+        )
         rpc_reply = await self._executor.execute(
-            method=ApprovalCommand.RESPOND,
-            params=params_type.from_fields(
-                session_id=session_id,
-                profile=profile,
-                choice=choice,
-                all=all,
-                request_id=request_id,
-                reason=reason,
-                execution_generation=execution_generation,
-                prompt_id=prompt_id,
-            ),
-            timeout=timeout,
+            method=ApprovalCommand.RESPOND, params=params, timeout=timeout
         )
         return decode_result((ApprovalRespondResult, PromptResponseResult), rpc_reply)

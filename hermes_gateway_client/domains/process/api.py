@@ -37,12 +37,11 @@ class ProcessApi:
     ) -> ProcessKillResult:
         """Kill one background process the caller's session owns and return its
         output snapshot."""
+        params = ProcessKillParams.from_fields(
+            session_id=session_id, process_id=process_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ProcessCommand.KILL,
-            params=ProcessKillParams.from_fields(
-                session_id=session_id, process_id=process_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ProcessCommand.KILL, params=params, timeout=timeout
         )
         return decode_result(ProcessKillResult, rpc_reply)
 
@@ -55,12 +54,9 @@ class ProcessApi:
     ) -> ProcessListResult:
         """Background processes owned by the caller's session (desktop status stack
         poll)."""
+        params = ProcessListParams.from_fields(session_id=session_id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ProcessCommand.LIST,
-            params=ProcessListParams.from_fields(
-                session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ProcessCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(ProcessListResult, rpc_reply)
 
@@ -74,11 +70,8 @@ class ProcessApi:
         """``/stop``: on the shared owner, kill the background processes
         ``session_id`` owns (required); a standalone sidecar kills every process
         it holds. Answers the count killed."""
+        params = ProcessStopParams.from_fields(session_id=session_id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ProcessCommand.STOP,
-            params=ProcessStopParams.from_fields(
-                session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ProcessCommand.STOP, params=params, timeout=timeout
         )
         return decode_result(ProcessStopResult, rpc_reply)

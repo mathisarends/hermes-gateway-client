@@ -43,12 +43,11 @@ class ImageApi:
         timeout: float = 30,
     ) -> AttachedImageResult:
         """Queue a gateway-visible image file for the next turn."""
+        params = ImageAttachParams.from_fields(
+            session_id=session_id, path=path, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ImageCommand.ATTACH,
-            params=ImageAttachParams.from_fields(
-                session_id=session_id, path=path, profile=profile
-            ),
-            timeout=timeout,
+            method=ImageCommand.ATTACH, params=params, timeout=timeout
         )
         return decode_result(AttachedImageResult, rpc_reply)
 
@@ -65,17 +64,16 @@ class ImageApi:
     ) -> AttachedImageResult | CanonicalAttachedImageResult:
         """Queue an image uploaded as base64 (remote client); reply mirrors
         image.attach."""
+        params = ImageAttachBytesParams.from_fields(
+            session_id=session_id,
+            profile=profile,
+            content_base64=content_base64,
+            data=data,
+            filename=filename,
+            ext=ext,
+        )
         rpc_reply = await self._executor.execute(
-            method=ImageCommand.ATTACH_BYTES,
-            params=ImageAttachBytesParams.from_fields(
-                session_id=session_id,
-                profile=profile,
-                content_base64=content_base64,
-                data=data,
-                filename=filename,
-                ext=ext,
-            ),
-            timeout=timeout,
+            method=ImageCommand.ATTACH_BYTES, params=params, timeout=timeout
         )
         return decode_result(
             (AttachedImageResult, CanonicalAttachedImageResult), rpc_reply
@@ -90,12 +88,11 @@ class ImageApi:
         timeout: float = 30,
     ) -> ImageDetachResult:
         """Drop a queued image before the turn is sent."""
+        params = ImageDetachParams.from_fields(
+            session_id=session_id, path=path, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ImageCommand.DETACH,
-            params=ImageDetachParams.from_fields(
-                session_id=session_id, path=path, profile=profile
-            ),
-            timeout=timeout,
+            method=ImageCommand.DETACH, params=params, timeout=timeout
         )
         return decode_result(ImageDetachResult, rpc_reply)
 
@@ -110,15 +107,11 @@ class ImageApi:
     ) -> ImageGenerateResult:
         """Generate an image through the tool's provider dispatcher and hand the
         renderer a data URL."""
+        params = ImageGenerateParams.from_fields(
+            prompt=prompt, aspect_ratio=aspect_ratio, probe=probe, max_bytes=max_bytes
+        )
         rpc_reply = await self._executor.execute(
-            method=ImageCommand.GENERATE,
-            params=ImageGenerateParams.from_fields(
-                prompt=prompt,
-                aspect_ratio=aspect_ratio,
-                probe=probe,
-                max_bytes=max_bytes,
-            ),
-            timeout=timeout,
+            method=ImageCommand.GENERATE, params=params, timeout=timeout
         )
         return decode_result(ImageGenerateResult, rpc_reply)
 
@@ -134,11 +127,10 @@ class ImageApi:
     ) -> ImageRenderResult:
         """Lay out a local image for an inline terminal preview (kitty placeholders
         or half-blocks)."""
+        params = ImageRenderParams.from_fields(
+            path=path, cols=cols, rows=rows, graphics=graphics, terminal=terminal
+        )
         rpc_reply = await self._executor.execute(
-            method=ImageCommand.RENDER,
-            params=ImageRenderParams.from_fields(
-                path=path, cols=cols, rows=rows, graphics=graphics, terminal=terminal
-            ),
-            timeout=timeout,
+            method=ImageCommand.RENDER, params=params, timeout=timeout
         )
         return decode_result(ImageRenderResult, rpc_reply)

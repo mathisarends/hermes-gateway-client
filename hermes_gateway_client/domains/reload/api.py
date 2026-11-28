@@ -28,10 +28,9 @@ class ReloadApi:
     ) -> ReloadEnvResult:
         """Re-read ~/.hermes/.env (CLI /reload parity); built agents keep their
         pool until /new."""
+        params = ReloadEnvParams.from_fields(session_id=session_id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ReloadCommand.ENV,
-            params=ReloadEnvParams.from_fields(session_id=session_id, profile=profile),
-            timeout=timeout,
+            method=ReloadCommand.ENV, params=params, timeout=timeout
         )
         return decode_result(ReloadEnvResult, rpc_reply)
 
@@ -46,11 +45,10 @@ class ReloadApi:
     ) -> ReloadMcpResult:
         """Tear down and rediscover MCP servers for every live session (prompt
         cache is invalidated)."""
+        params = ReloadMcpParams.from_fields(
+            session_id=session_id, confirm=confirm, always=always, rev=rev
+        )
         rpc_reply = await self._executor.execute(
-            method=ReloadCommand.MCP,
-            params=ReloadMcpParams.from_fields(
-                session_id=session_id, confirm=confirm, always=always, rev=rev
-            ),
-            timeout=timeout,
+            method=ReloadCommand.MCP, params=params, timeout=timeout
         )
         return decode_result(ReloadMcpResult, rpc_reply)

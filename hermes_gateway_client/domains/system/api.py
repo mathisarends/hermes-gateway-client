@@ -23,9 +23,8 @@ class SystemApi:
     ) -> SystemBatteryResult:
         """Host battery for the status bar; always resolves, ``available: false``
         when unreadable."""
+        params = SystemBatteryParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=SystemCommand.BATTERY,
-            params=SystemBatteryParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=SystemCommand.BATTERY, params=params, timeout=timeout
         )
         return decode_result(SystemBatteryResult, rpc_reply)

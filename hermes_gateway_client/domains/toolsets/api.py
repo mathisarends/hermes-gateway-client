@@ -21,9 +21,8 @@ class ToolsetsApi:
         self, *, session_id: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ToolsetsListResult:
         """Toolset summaries (no tool names) for the desktop Toolsets tab."""
+        params = FieldSessionScoped.from_fields(session_id=session_id)
         rpc_reply = await self._executor.execute(
-            method=ToolsetsCommand.LIST,
-            params=FieldSessionScoped.from_fields(session_id=session_id),
-            timeout=timeout,
+            method=ToolsetsCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(ToolsetsListResult, rpc_reply)

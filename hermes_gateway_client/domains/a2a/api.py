@@ -29,16 +29,15 @@ class A2aApi:
         timeout: float = 30,
     ) -> A2aForwardResult:
         """Forward one A2A input into the conversation its identity tuple names."""
+        params = A2aForwardParams.from_fields(
+            agent=agent,
+            tenant=tenant,
+            peer=peer,
+            context_id=context_id,
+            input_id=input_id,
+            text=text,
+        )
         rpc_reply = await self._executor.execute(
-            method=A2aCommand.FORWARD,
-            params=A2aForwardParams.from_fields(
-                agent=agent,
-                tenant=tenant,
-                peer=peer,
-                context_id=context_id,
-                input_id=input_id,
-                text=text,
-            ),
-            timeout=timeout,
+            method=A2aCommand.FORWARD, params=params, timeout=timeout
         )
         return decode_result(A2aForwardResult, rpc_reply)

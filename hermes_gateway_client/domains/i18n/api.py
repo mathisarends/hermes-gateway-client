@@ -31,12 +31,11 @@ class I18nApi:
     ) -> I18nCatalogResult:
         """Pack + overlay messages for one language and surface; the renderer
         merges them over its bundled catalog."""
+        params = I18nCatalogParams.from_fields(
+            lang=lang, profile=profile, surface=surface
+        )
         rpc_reply = await self._executor.execute(
-            method=I18nCommand.CATALOG,
-            params=I18nCatalogParams.from_fields(
-                lang=lang, profile=profile, surface=surface
-            ),
-            timeout=timeout,
+            method=I18nCommand.CATALOG, params=params, timeout=timeout
         )
         return decode_result(I18nCatalogResult, rpc_reply)
 
@@ -45,9 +44,8 @@ class I18nApi:
     ) -> I18nLanguagesResult:
         """Every language some layer supplies (bundled ∪ user overlay ∪ plugin
         packs), en first."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=I18nCommand.LANGUAGES,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=I18nCommand.LANGUAGES, params=params, timeout=timeout
         )
         return decode_result(I18nLanguagesResult, rpc_reply)

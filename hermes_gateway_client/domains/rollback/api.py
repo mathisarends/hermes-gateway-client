@@ -40,12 +40,11 @@ class RollbackApi:
     ) -> RollbackDiffResult:
         """Diff between a checkpoint and the working tree, with an ANSI rendering
         sized to the TUI."""
+        params = RollbackDiffParams.from_fields(
+            session_id=session_id, hash=hash, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=RollbackCommand.DIFF,
-            params=RollbackDiffParams.from_fields(
-                session_id=session_id, hash=hash, profile=profile
-            ),
-            timeout=timeout,
+            method=RollbackCommand.DIFF, params=params, timeout=timeout
         )
         return decode_result(RollbackDiffResult, rpc_reply)
 
@@ -60,15 +59,14 @@ class RollbackApi:
     ) -> RollbackListResult:
         """Checkpoints for the session's cwd; ``enabled: false`` when checkpointing
         is off."""
+        params = RollbackListParams.from_fields(
+            session_id=session_id,
+            profile=profile,
+            undo_since=undo_since,
+            undo_message_id=undo_message_id,
+        )
         rpc_reply = await self._executor.execute(
-            method=RollbackCommand.LIST,
-            params=RollbackListParams.from_fields(
-                session_id=session_id,
-                profile=profile,
-                undo_since=undo_since,
-                undo_message_id=undo_message_id,
-            ),
-            timeout=timeout,
+            method=RollbackCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(RollbackListResult, rpc_reply)
 
@@ -84,16 +82,15 @@ class RollbackApi:
     ) -> RollbackRestoreResult:
         """Restore the working tree (or one file) to a checkpoint by hash or
         1-based index."""
+        params = RollbackRestoreParams.from_fields(
+            session_id=session_id,
+            hash=hash,
+            file_path=file_path,
+            profile=profile,
+            all=all,
+        )
         rpc_reply = await self._executor.execute(
-            method=RollbackCommand.RESTORE,
-            params=RollbackRestoreParams.from_fields(
-                session_id=session_id,
-                hash=hash,
-                file_path=file_path,
-                profile=profile,
-                all=all,
-            ),
-            timeout=timeout,
+            method=RollbackCommand.RESTORE, params=params, timeout=timeout
         )
         return decode_result(RollbackRestoreResult, rpc_reply)
 
@@ -106,11 +103,10 @@ class RollbackApi:
     ) -> RollbackSessionDiffResult:
         """The classic CLI's /diff session: everything changed since the session's
         earliest retained checkpoint, as data for its terminal renderer."""
+        params = RollbackSessionDiffParams.from_fields(
+            session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=RollbackCommand.SESSION_DIFF,
-            params=RollbackSessionDiffParams.from_fields(
-                session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=RollbackCommand.SESSION_DIFF, params=params, timeout=timeout
         )
         return decode_result(RollbackSessionDiffResult, rpc_reply)

@@ -35,10 +35,9 @@ class ModelApi:
         timeout: float = 30,
     ) -> ModelDisconnectResult:
         """Remove every credential (env keys and OAuth state) for a provider."""
+        params = ModelDisconnectParams.from_fields(slug=slug, session_id=session_id)
         rpc_reply = await self._executor.execute(
-            method=ModelCommand.DISCONNECT,
-            params=ModelDisconnectParams.from_fields(slug=slug, session_id=session_id),
-            timeout=timeout,
+            method=ModelCommand.DISCONNECT, params=params, timeout=timeout
         )
         return decode_result(ModelDisconnectResult, rpc_reply)
 
@@ -54,16 +53,15 @@ class ModelApi:
     ) -> ModelOptionsResult:
         """Provider/model inventory for the picker, layered over the session's live
         provider when given."""
+        params = ModelOptionsParams.from_fields(
+            profile=profile,
+            session_id=session_id,
+            explicit_only=explicit_only,
+            include_unconfigured=include_unconfigured,
+            refresh=refresh,
+        )
         rpc_reply = await self._executor.execute(
-            method=ModelCommand.OPTIONS,
-            params=ModelOptionsParams.from_fields(
-                profile=profile,
-                session_id=session_id,
-                explicit_only=explicit_only,
-                include_unconfigured=include_unconfigured,
-                refresh=refresh,
-            ),
-            timeout=timeout,
+            method=ModelCommand.OPTIONS, params=params, timeout=timeout
         )
         return decode_result(ModelOptionsResult, rpc_reply)
 
@@ -76,11 +74,10 @@ class ModelApi:
         timeout: float = 30,
     ) -> ModelSaveKeyResult:
         """Save an API key for a provider and return its refreshed inventory row."""
+        params = ModelSaveKeyParams.from_fields(
+            slug=slug, api_key=api_key, session_id=session_id
+        )
         rpc_reply = await self._executor.execute(
-            method=ModelCommand.SAVE_KEY,
-            params=ModelSaveKeyParams.from_fields(
-                slug=slug, api_key=api_key, session_id=session_id
-            ),
-            timeout=timeout,
+            method=ModelCommand.SAVE_KEY, params=params, timeout=timeout
         )
         return decode_result(ModelSaveKeyResult, rpc_reply)

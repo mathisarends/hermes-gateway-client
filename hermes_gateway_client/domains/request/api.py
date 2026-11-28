@@ -29,11 +29,8 @@ class RequestApi:
     ) -> RequestAnswerResult:
         """Answer an open server→client request from a client that never received
         the frame."""
+        params = RequestAnswerParams.from_fields(id=id, result=result, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=RequestCommand.ANSWER,
-            params=RequestAnswerParams.from_fields(
-                id=id, result=result, profile=profile
-            ),
-            timeout=timeout,
+            method=RequestCommand.ANSWER, params=params, timeout=timeout
         )
         return decode_result(RequestAnswerResult, rpc_reply)

@@ -35,18 +35,18 @@ class PluginsApi:
         """One curated plugin-catalog entry by name, from the backend's live
         catalog (cached, with the in-tree fallback and kill list); backs
         hermes://plugin/install?catalog= deep links."""
+        params = PluginCatalogLookupParams.from_fields(name=name, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=PluginsCommand.CATALOG_LOOKUP,
-            params=PluginCatalogLookupParams.from_fields(name=name, profile=profile),
-            timeout=timeout,
+            method=PluginsCommand.CATALOG_LOOKUP, params=params, timeout=timeout
         )
         return decode_result(PluginCatalogLookupResult, rpc_reply)
 
     async def list(self, *, timeout: float = 30) -> PluginsListResult:
         """Loaded plugin manager entries (legacy flat view); the Plugins Hub uses
         plugins.manage list."""
+        params = PluginsListParams()
         rpc_reply = await self._executor.execute(
-            method=PluginsCommand.LIST, params=PluginsListParams(), timeout=timeout
+            method=PluginsCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(PluginsListResult, rpc_reply)
 
@@ -86,24 +86,23 @@ class PluginsApi:
     ) -> PluginsManageResult:
         """Plugins Hub backend: list installed plugins, toggle, git-install, re-pin
         a catalog install, or remove a user install."""
+        params = PluginsManageParams.from_fields(
+            profile=profile,
+            action=action,
+            key=key,
+            name=name,
+            enable=enable,
+            identifier=identifier,
+            repo=repo,
+            catalog_name=catalog_name,
+            force=force,
+            ref=ref,
+            inspected_sha=inspected_sha,
+            accept_capabilities=accept_capabilities,
+            values=values,
+            names=names,
+        )
         rpc_reply = await self._executor.execute(
-            method=PluginsCommand.MANAGE,
-            params=PluginsManageParams.from_fields(
-                profile=profile,
-                action=action,
-                key=key,
-                name=name,
-                enable=enable,
-                identifier=identifier,
-                repo=repo,
-                catalog_name=catalog_name,
-                force=force,
-                ref=ref,
-                inspected_sha=inspected_sha,
-                accept_capabilities=accept_capabilities,
-                values=values,
-                names=names,
-            ),
-            timeout=timeout,
+            method=PluginsCommand.MANAGE, params=params, timeout=timeout
         )
         return decode_result(PluginsManageResult, rpc_reply)

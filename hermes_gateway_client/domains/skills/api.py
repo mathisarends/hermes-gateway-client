@@ -38,16 +38,11 @@ class SkillsApi:
     ) -> SkillsManageResult:
         """Skills hub backend: list the profile's skills or search / browse /
         inspect / install from the hub."""
+        params = SkillsManageParams.from_fields(
+            profile=profile, action=action, query=query, page=page, page_size=page_size
+        )
         rpc_reply = await self._executor.execute(
-            method=SkillsCommand.MANAGE,
-            params=SkillsManageParams.from_fields(
-                profile=profile,
-                action=action,
-                query=query,
-                page=page,
-                page_size=page_size,
-            ),
-            timeout=timeout,
+            method=SkillsCommand.MANAGE, params=params, timeout=timeout
         )
         return decode_result(SkillsManageResult, rpc_reply)
 
@@ -60,11 +55,8 @@ class SkillsApi:
     ) -> SkillsReloadResult:
         """Re-scan skill dirs; the pre-rendered ``output`` is what /reload-skills
         prints."""
+        params = SkillsReloadParams.from_fields(session_id=session_id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=SkillsCommand.RELOAD,
-            params=SkillsReloadParams.from_fields(
-                session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=SkillsCommand.RELOAD, params=params, timeout=timeout
         )
         return decode_result(SkillsReloadResult, rpc_reply)

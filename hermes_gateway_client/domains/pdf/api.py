@@ -32,18 +32,17 @@ class PdfApi:
         timeout: float = 30,
     ) -> PdfAttachResult:
         """Render a PDF's pages to PNG and queue them as images for the next turn."""
+        params = PdfAttachParams.from_fields(
+            session_id=session_id,
+            profile=profile,
+            path=path,
+            content_base64=content_base64,
+            data=data,
+            filename=filename,
+            first_page=first_page,
+            last_page=last_page,
+        )
         rpc_reply = await self._executor.execute(
-            method=PdfCommand.ATTACH,
-            params=PdfAttachParams.from_fields(
-                session_id=session_id,
-                profile=profile,
-                path=path,
-                content_base64=content_base64,
-                data=data,
-                filename=filename,
-                first_page=first_page,
-                last_page=last_page,
-            ),
-            timeout=timeout,
+            method=PdfCommand.ATTACH, params=params, timeout=timeout
         )
         return decode_result(PdfAttachResult, rpc_reply)

@@ -34,12 +34,11 @@ class ToolsApi:
     ) -> ToolsConfigureResult:
         """Persist a toolset / MCP enable-disable change and rebuild the session
         agent so it takes effect now."""
+        params = ToolsConfigureParams.from_fields(
+            action=action, names=names, session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=ToolsCommand.CONFIGURE,
-            params=ToolsConfigureParams.from_fields(
-                action=action, names=names, session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=ToolsCommand.CONFIGURE, params=params, timeout=timeout
         )
         return decode_result(ToolsConfigureResult, rpc_reply)
 
@@ -48,10 +47,9 @@ class ToolsApi:
     ) -> ToolsetsListResult:
         """Every toolset with its resolved tool names, flagged against the
         session's (or config's) enabled set."""
+        params = FieldSessionScoped.from_fields(session_id=session_id)
         rpc_reply = await self._executor.execute(
-            method=ToolsCommand.LIST,
-            params=FieldSessionScoped.from_fields(session_id=session_id),
-            timeout=timeout,
+            method=ToolsCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(ToolsetsListResult, rpc_reply)
 
@@ -60,9 +58,8 @@ class ToolsApi:
     ) -> ToolsShowResult:
         """The /tools listing grouped by toolset, including tools deferred behind
         the tool_search bridge."""
+        params = FieldSessionScoped.from_fields(session_id=session_id)
         rpc_reply = await self._executor.execute(
-            method=ToolsCommand.SHOW,
-            params=FieldSessionScoped.from_fields(session_id=session_id),
-            timeout=timeout,
+            method=ToolsCommand.SHOW, params=params, timeout=timeout
         )
         return decode_result(ToolsShowResult, rpc_reply)

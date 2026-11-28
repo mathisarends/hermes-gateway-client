@@ -41,16 +41,15 @@ class ClientApi:
         ``client.capabilities`` answered ``client_activity: true``; each report
         replaces the connection's last one, is kept in memory per connection and
         session, and grants nothing."""
+        params = ClientActivityParams.from_fields(
+            sessions=sessions,
+            idle_seconds=idle_seconds,
+            basis=basis,
+            can_alert=can_alert,
+            away=away,
+        )
         rpc_reply = await self._executor.execute(
-            method=ClientCommand.ACTIVITY,
-            params=ClientActivityParams.from_fields(
-                sessions=sessions,
-                idle_seconds=idle_seconds,
-                basis=basis,
-                can_alert=can_alert,
-                away=away,
-            ),
-            timeout=timeout,
+            method=ClientCommand.ACTIVITY, params=params, timeout=timeout
         )
         return decode_result(EmptyResult, rpc_reply)
 
@@ -65,13 +64,10 @@ class ClientApi:
         """What the calling client handles, sent once per connection (after
         gateway.ready); returns the server→client request methods this backend
         may send."""
+        params = ClientCapabilitiesParams.from_fields(
+            server_requests=server_requests, desktop_local=desktop_local, client=client
+        )
         rpc_reply = await self._executor.execute(
-            method=ClientCommand.CAPABILITIES,
-            params=ClientCapabilitiesParams.from_fields(
-                server_requests=server_requests,
-                desktop_local=desktop_local,
-                client=client,
-            ),
-            timeout=timeout,
+            method=ClientCommand.CAPABILITIES, params=params, timeout=timeout
         )
         return decode_result(ClientCapabilitiesResult, rpc_reply)

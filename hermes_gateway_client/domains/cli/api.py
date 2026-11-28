@@ -28,11 +28,8 @@ class CliApi:
     ) -> CliExecResult:
         """Run ``hermes <argv>`` non-interactively and capture its output;
         ``blocked`` explains a refusal."""
+        params = CliExecParams.from_fields(argv=argv, timeout=timeout, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=CliCommand.EXEC,
-            params=CliExecParams.from_fields(
-                argv=argv, timeout=timeout, profile=profile
-            ),
-            timeout=rpc_timeout,
+            method=CliCommand.EXEC, params=params, timeout=rpc_timeout
         )
         return decode_result(CliExecResult, rpc_reply)

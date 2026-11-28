@@ -28,13 +28,10 @@ class DiagnosticsApi:
     ) -> DiagnosticsShareNousResult:
         """Upload a force-redacted debug bundle to Nous-internal diagnostics
         storage."""
+        params = DiagnosticsShareNousParams.from_fields(
+            error_context=error_context, extra_files=extra_files, log_lines=log_lines
+        )
         rpc_reply = await self._executor.execute(
-            method=DiagnosticsCommand.SHARE_NOUS,
-            params=DiagnosticsShareNousParams.from_fields(
-                error_context=error_context,
-                extra_files=extra_files,
-                log_lines=log_lines,
-            ),
-            timeout=timeout,
+            method=DiagnosticsCommand.SHARE_NOUS, params=params, timeout=timeout
         )
         return decode_result(DiagnosticsShareNousResult, rpc_reply)

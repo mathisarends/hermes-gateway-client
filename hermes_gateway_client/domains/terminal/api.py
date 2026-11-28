@@ -27,11 +27,10 @@ class TerminalApi:
         timeout: float = 30,
     ) -> TerminalResizeResult:
         """Record the client's column width for server-side rendering."""
+        params = TerminalResizeParams.from_fields(
+            session_id=session_id, profile=profile, cols=cols
+        )
         rpc_reply = await self._executor.execute(
-            method=TerminalCommand.RESIZE,
-            params=TerminalResizeParams.from_fields(
-                session_id=session_id, profile=profile, cols=cols
-            ),
-            timeout=timeout,
+            method=TerminalCommand.RESIZE, params=params, timeout=timeout
         )
         return decode_result(TerminalResizeResult, rpc_reply)

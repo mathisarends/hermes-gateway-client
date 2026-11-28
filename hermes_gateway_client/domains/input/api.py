@@ -28,11 +28,10 @@ class InputApi:
     ) -> InputDetectDropResult:
         """Recognise a terminal file drop pasted into the composer and turn it into
         an attachment."""
+        params = InputDetectDropParams.from_fields(
+            session_id=session_id, profile=profile, text=text
+        )
         rpc_reply = await self._executor.execute(
-            method=InputCommand.DETECT_DROP,
-            params=InputDetectDropParams.from_fields(
-                session_id=session_id, profile=profile, text=text
-            ),
-            timeout=timeout,
+            method=InputCommand.DETECT_DROP, params=params, timeout=timeout
         )
         return decode_result(InputDetectDropResult, rpc_reply)

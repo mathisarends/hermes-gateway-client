@@ -39,12 +39,11 @@ class ConfigApi:
     ) -> ConfigGetResult | CanonicalConfigGetResult:
         """Read one normalised config value (or the whole effective config) the way
         the UIs render it."""
+        params = ConfigGetParams.from_fields(
+            key=key, profile=profile, cwd=cwd, session_id=session_id
+        )
         rpc_reply = await self._executor.execute(
-            method=ConfigCommand.GET,
-            params=ConfigGetParams.from_fields(
-                key=key, profile=profile, cwd=cwd, session_id=session_id
-            ),
-            timeout=timeout,
+            method=ConfigCommand.GET, params=params, timeout=timeout
         )
         return decode_result((ConfigGetResult, CanonicalConfigGetResult), rpc_reply)
 
@@ -62,17 +61,16 @@ class ConfigApi:
         """Change one config key (persisted or session-scoped) and read back the
         normalised value."""
         params_type = self._executor.params_type(ConfigCommand.SET)
+        params = params_type.from_fields(
+            key=key,
+            profile=profile,
+            value=value,
+            session_id=session_id,
+            scope=scope,
+            confirm_expensive_model=confirm_expensive_model,
+        )
         rpc_reply = await self._executor.execute(
-            method=ConfigCommand.SET,
-            params=params_type.from_fields(
-                key=key,
-                profile=profile,
-                value=value,
-                session_id=session_id,
-                scope=scope,
-                confirm_expensive_model=confirm_expensive_model,
-            ),
-            timeout=timeout,
+            method=ConfigCommand.SET, params=params, timeout=timeout
         )
         return decode_result(ConfigSetResult, rpc_reply)
 
@@ -80,9 +78,8 @@ class ConfigApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ConfigShowResult:
         """Masked, display-ready config summary (model / agent / environment rows)."""
+        params = ConfigShowParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=ConfigCommand.SHOW,
-            params=ConfigShowParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=ConfigCommand.SHOW, params=params, timeout=timeout
         )
         return decode_result(ConfigShowResult, rpc_reply)

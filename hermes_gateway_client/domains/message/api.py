@@ -32,16 +32,15 @@ class MessageApi:
     ) -> MessageReactResult:
         """Set/clear one author's emoji reaction on a message; returns the row's
         full reaction list."""
+        params = MessageReactParams.from_fields(
+            session_id=session_id,
+            profile=profile,
+            row_id=row_id,
+            newest_role=newest_role,
+            emoji=emoji,
+            author=author,
+        )
         rpc_reply = await self._executor.execute(
-            method=MessageCommand.REACT,
-            params=MessageReactParams.from_fields(
-                session_id=session_id,
-                profile=profile,
-                row_id=row_id,
-                newest_role=newest_role,
-                emoji=emoji,
-                author=author,
-            ),
-            timeout=timeout,
+            method=MessageCommand.REACT, params=params, timeout=timeout
         )
         return decode_result(MessageReactResult, rpc_reply)

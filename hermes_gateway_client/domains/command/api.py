@@ -38,12 +38,11 @@ class CommandApi:
     ) -> CommandDispatchResult:
         """Run a quick/plugin/bundle/skill/built-in slash command and answer a
         structured directive."""
+        params = CommandDispatchParams.from_fields(
+            name=name, arg=arg, session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=CommandCommand.DISPATCH,
-            params=CommandDispatchParams.from_fields(
-                name=name, arg=arg, session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=CommandCommand.DISPATCH, params=params, timeout=timeout
         )
         return decode_result(CommandDispatchResult, rpc_reply)
 
@@ -59,12 +58,11 @@ class CommandApi:
         """Fire-only: a recognized command the classic CLI or the TUI runs itself;
         the gateway fires `pre_command` for it in the session's profile after
         replying (`queued` false: not fired)."""
+        params = CommandObserveParams.from_fields(
+            session_id=session_id, name=name, arg=arg, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=CommandCommand.OBSERVE,
-            params=CommandObserveParams.from_fields(
-                session_id=session_id, name=name, arg=arg, profile=profile
-            ),
-            timeout=timeout,
+            method=CommandCommand.OBSERVE, params=params, timeout=timeout
         )
         return decode_result(CommandObserveResult, rpc_reply)
 
@@ -76,9 +74,8 @@ class CommandApi:
         timeout: float = 30,
     ) -> CommandResolveResult:
         """Canonical registry command for a name or alias."""
+        params = CommandResolveParams.from_fields(name=name, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=CommandCommand.RESOLVE,
-            params=CommandResolveParams.from_fields(name=name, profile=profile),
-            timeout=timeout,
+            method=CommandCommand.RESOLVE, params=params, timeout=timeout
         )
         return decode_result(CommandResolveResult, rpc_reply)

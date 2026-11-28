@@ -39,12 +39,11 @@ class OnboardingApi:
     ) -> OnboardingRunStateResult:
         """Write onboarding.run in the root profile's config.yaml; answers the new
         state."""
+        params = OnboardingSetRunParams.from_fields(
+            run=run, mark_profile_offered=mark_profile_offered
+        )
         rpc_reply = await self._executor.execute(
-            method=OnboardingCommand.SET_RUN,
-            params=OnboardingSetRunParams.from_fields(
-                run=run, mark_profile_offered=mark_profile_offered
-            ),
-            timeout=timeout,
+            method=OnboardingCommand.SET_RUN, params=params, timeout=timeout
         )
         return decode_result(OnboardingRunStateResult, rpc_reply)
 
@@ -57,12 +56,11 @@ class OnboardingApi:
     ) -> OnboardingSkipResult:
         """Skip setup: end the session's onboarding run and close the card that
         waits."""
+        params = OnboardingSkipParams.from_fields(
+            session_id=session_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=OnboardingCommand.SKIP,
-            params=OnboardingSkipParams.from_fields(
-                session_id=session_id, profile=profile
-            ),
-            timeout=timeout,
+            method=OnboardingCommand.SKIP, params=params, timeout=timeout
         )
         return decode_result(OnboardingSkipResult, rpc_reply)
 
@@ -78,16 +76,15 @@ class OnboardingApi:
     ) -> OnboardingStartResult:
         """Open the onboarding chat in the default profile: create it, write its
         run record and play the opening."""
+        params = OnboardingStartParams.from_fields(
+            rerun=rerun,
+            fresh_launch=fresh_launch,
+            assume_fresh=assume_fresh,
+            facts_source=facts_source,
+            locale=locale,
+        )
         rpc_reply = await self._executor.execute(
-            method=OnboardingCommand.START,
-            params=OnboardingStartParams.from_fields(
-                rerun=rerun,
-                fresh_launch=fresh_launch,
-                assume_fresh=assume_fresh,
-                facts_source=facts_source,
-                locale=locale,
-            ),
-            timeout=timeout,
+            method=OnboardingCommand.START, params=params, timeout=timeout
         )
         return decode_result(OnboardingStartResult, rpc_reply)
 
@@ -96,9 +93,8 @@ class OnboardingApi:
     ) -> OnboardingRunStateResult:
         """Whether desktop first-run onboarding is due, and the chat in progress;
         reads the root profile's config."""
+        params = OnboardingStateParams.from_fields(assume_fresh=assume_fresh)
         rpc_reply = await self._executor.execute(
-            method=OnboardingCommand.STATE,
-            params=OnboardingStateParams.from_fields(assume_fresh=assume_fresh),
-            timeout=timeout,
+            method=OnboardingCommand.STATE, params=params, timeout=timeout
         )
         return decode_result(OnboardingRunStateResult, rpc_reply)

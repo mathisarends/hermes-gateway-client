@@ -53,12 +53,11 @@ class VaultApi:
         timeout: float = 30,
     ) -> VaultAddResult:
         """Add a login / payment / address item to the local vault."""
+        params = VaultAddParams.from_fields(
+            profile=profile, kind=kind, label=label, origin=origin, secret=secret
+        )
         rpc_reply = await self._executor.execute(
-            method=VaultCommand.ADD,
-            params=VaultAddParams.from_fields(
-                profile=profile, kind=kind, label=label, origin=origin, secret=secret
-            ),
-            timeout=timeout,
+            method=VaultCommand.ADD, params=params, timeout=timeout
         )
         return decode_result(VaultAddResult, rpc_reply)
 
@@ -67,10 +66,9 @@ class VaultApi:
     ) -> VaultListResult:
         """Metadata-only listing across the local vault and every unlocked password
         manager."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=VaultCommand.LIST,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=VaultCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(VaultListResult, rpc_reply)
 
@@ -82,10 +80,9 @@ class VaultApi:
         timeout: float = 30,
     ) -> VaultLockResult:
         """Forget a manager's session token (every manager when no name is given)."""
+        params = VaultLockParams.from_fields(profile=profile, name=name)
         rpc_reply = await self._executor.execute(
-            method=VaultCommand.LOCK,
-            params=VaultLockParams.from_fields(profile=profile, name=name),
-            timeout=timeout,
+            method=VaultCommand.LOCK, params=params, timeout=timeout
         )
         return decode_result(VaultLockResult, rpc_reply)
 
@@ -99,12 +96,11 @@ class VaultApi:
     ) -> VaultPreviewFillResult:
         """Fill a saved login into the in-app browser tab the renderer pinned
         (never submits)."""
+        params = VaultPreviewFillParams.from_fields(
+            handle=handle, target=target, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=VaultCommand.PREVIEW_FILL,
-            params=VaultPreviewFillParams.from_fields(
-                handle=handle, target=target, profile=profile
-            ),
-            timeout=timeout,
+            method=VaultCommand.PREVIEW_FILL, params=params, timeout=timeout
         )
         return decode_result(VaultPreviewFillResult, rpc_reply)
 
@@ -116,10 +112,9 @@ class VaultApi:
         timeout: float = 30,
     ) -> VaultRemoveResult:
         """Remove a local vault item by id."""
+        params = VaultRemoveParams.from_fields(profile=profile, id=id)
         rpc_reply = await self._executor.execute(
-            method=VaultCommand.REMOVE,
-            params=VaultRemoveParams.from_fields(profile=profile, id=id),
-            timeout=timeout,
+            method=VaultCommand.REMOVE, params=params, timeout=timeout
         )
         return decode_result(VaultRemoveResult, rpc_reply)
 
@@ -133,12 +128,11 @@ class VaultApi:
     ) -> VaultSourceSetResult:
         """Enable or disable an external password manager (disabling also locks
         it)."""
+        params = VaultSourceSetParams.from_fields(
+            profile=profile, name=name, enabled=enabled
+        )
         rpc_reply = await self._executor.execute(
-            method=VaultCommand.SOURCE_SET,
-            params=VaultSourceSetParams.from_fields(
-                profile=profile, name=name, enabled=enabled
-            ),
-            timeout=timeout,
+            method=VaultCommand.SOURCE_SET, params=params, timeout=timeout
         )
         return decode_result(VaultSourceSetResult, rpc_reply)
 
@@ -146,10 +140,9 @@ class VaultApi:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> VaultSourcesResult:
         """Status of every login source (local vault + detected password managers)."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=VaultCommand.SOURCES,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=VaultCommand.SOURCES, params=params, timeout=timeout
         )
         return decode_result(VaultSourcesResult, rpc_reply)
 
@@ -162,11 +155,10 @@ class VaultApi:
         timeout: float = 30,
     ) -> VaultUnlockResult:
         """Unlock a password manager for this session with its master password."""
+        params = VaultUnlockParams.from_fields(
+            profile=profile, name=name, password=password
+        )
         rpc_reply = await self._executor.execute(
-            method=VaultCommand.UNLOCK,
-            params=VaultUnlockParams.from_fields(
-                profile=profile, name=name, password=password
-            ),
-            timeout=timeout,
+            method=VaultCommand.UNLOCK, params=params, timeout=timeout
         )
         return decode_result(VaultUnlockResult, rpc_reply)

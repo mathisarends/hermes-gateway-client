@@ -35,19 +35,18 @@ class LlmApi:
     ) -> LlmOneshotResult:
         """Stateless one-shot LLM completion (titles, ideas) on the session's or
         the task backend."""
+        params = LlmOneshotParams.from_fields(
+            profile=profile,
+            template=template,
+            instructions=instructions,
+            input=input,
+            variables=variables,
+            task=task,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            session_id=session_id,
+        )
         rpc_reply = await self._executor.execute(
-            method=LlmCommand.ONESHOT,
-            params=LlmOneshotParams.from_fields(
-                profile=profile,
-                template=template,
-                instructions=instructions,
-                input=input,
-                variables=variables,
-                task=task,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                session_id=session_id,
-            ),
-            timeout=timeout,
+            method=LlmCommand.ONESHOT, params=params, timeout=timeout
         )
         return decode_result(LlmOneshotResult, rpc_reply)

@@ -32,10 +32,9 @@ class LearningApi:
         self, *, id: str | None | MISSING = MISSING, timeout: float = 30
     ) -> LearningMutationResult:
         """Archive a skill (restorable via curator) or remove a memory chunk."""
+        params = LearningNodeParams.from_fields(id=id)
         rpc_reply = await self._executor.execute(
-            method=LearningCommand.DELETE,
-            params=LearningNodeParams.from_fields(id=id),
-            timeout=timeout,
+            method=LearningCommand.DELETE, params=params, timeout=timeout
         )
         return decode_result(LearningMutationResult, rpc_reply)
 
@@ -43,10 +42,9 @@ class LearningApi:
         self, *, id: str | None | MISSING = MISSING, timeout: float = 30
     ) -> LearningDetailResult:
         """Node content (SKILL.md or memory chunk) for an edit prefill."""
+        params = LearningNodeParams.from_fields(id=id)
         rpc_reply = await self._executor.execute(
-            method=LearningCommand.DETAIL,
-            params=LearningNodeParams.from_fields(id=id),
-            timeout=timeout,
+            method=LearningCommand.DETAIL, params=params, timeout=timeout
         )
         return decode_result(LearningDetailResult, rpc_reply)
 
@@ -58,10 +56,9 @@ class LearningApi:
         timeout: float = 30,
     ) -> LearningMutationResult:
         """Rewrite a node's content (SKILL.md or memory chunk)."""
+        params = LearningEditParams.from_fields(id=id, content=content)
         rpc_reply = await self._executor.execute(
-            method=LearningCommand.EDIT,
-            params=LearningEditParams.from_fields(id=id, content=content),
-            timeout=timeout,
+            method=LearningCommand.EDIT, params=params, timeout=timeout
         )
         return decode_result(LearningMutationResult, rpc_reply)
 
@@ -75,11 +72,8 @@ class LearningApi:
     ) -> LearningFramesResult:
         """Pre-render the /journey timeline (frames + legend/summary) so the TUI
         walks it locally."""
+        params = LearningFramesParams.from_fields(cols=cols, rows=rows, frames=frames)
         rpc_reply = await self._executor.execute(
-            method=LearningCommand.FRAMES,
-            params=LearningFramesParams.from_fields(
-                cols=cols, rows=rows, frames=frames
-            ),
-            timeout=timeout,
+            method=LearningCommand.FRAMES, params=params, timeout=timeout
         )
         return decode_result(LearningFramesResult, rpc_reply)

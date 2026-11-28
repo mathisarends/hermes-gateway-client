@@ -41,12 +41,11 @@ class SubagentApi:
     ) -> SubagentInterruptResult:
         """Hard-interrupt one owned child; ``found`` is false when it already
         finished."""
+        params = SubagentIdParams.from_fields(
+            session_id=session_id, subagent_id=subagent_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=SubagentCommand.INTERRUPT,
-            params=SubagentIdParams.from_fields(
-                session_id=session_id, subagent_id=subagent_id, profile=profile
-            ),
-            timeout=timeout,
+            method=SubagentCommand.INTERRUPT, params=params, timeout=timeout
         )
         return decode_result(SubagentInterruptResult, rpc_reply)
 
@@ -59,10 +58,9 @@ class SubagentApi:
     ) -> SubagentListResult:
         """Live children owned by this session (other sessions' children never
         leak)."""
+        params = SessionParams.from_fields(session_id=session_id, profile=profile)
         rpc_reply = await self._executor.execute(
-            method=SubagentCommand.LIST,
-            params=SessionParams.from_fields(session_id=session_id, profile=profile),
-            timeout=timeout,
+            method=SubagentCommand.LIST, params=params, timeout=timeout
         )
         return decode_result(SubagentListResult, rpc_reply)
 
@@ -72,10 +70,9 @@ class SubagentApi:
         """Per-conversation counts of live delegated children and running
         background processes, limited to conversations stored in the named
         profile (launch profile when omitted). Needs no attached session."""
+        params = ProfileParams.from_fields(profile=profile)
         rpc_reply = await self._executor.execute(
-            method=SubagentCommand.ROSTER,
-            params=ProfileParams.from_fields(profile=profile),
-            timeout=timeout,
+            method=SubagentCommand.ROSTER, params=params, timeout=timeout
         )
         return decode_result(SubagentRosterResult, rpc_reply)
 
@@ -89,15 +86,11 @@ class SubagentApi:
         timeout: float = 30,
     ) -> SubagentSteerResult:
         """Queue steering text into a live delegated child owned by this session."""
+        params = SubagentSteerParams.from_fields(
+            session_id=session_id, subagent_id=subagent_id, text=text, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=SubagentCommand.STEER,
-            params=SubagentSteerParams.from_fields(
-                session_id=session_id,
-                subagent_id=subagent_id,
-                text=text,
-                profile=profile,
-            ),
-            timeout=timeout,
+            method=SubagentCommand.STEER, params=params, timeout=timeout
         )
         return decode_result(SubagentSteerResult, rpc_reply)
 
@@ -110,11 +103,10 @@ class SubagentApi:
         timeout: float = 30,
     ) -> SubagentTailResult:
         """Last 16KB of an owned child's live transcript."""
+        params = SubagentIdParams.from_fields(
+            session_id=session_id, subagent_id=subagent_id, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=SubagentCommand.TAIL,
-            params=SubagentIdParams.from_fields(
-                session_id=session_id, subagent_id=subagent_id, profile=profile
-            ),
-            timeout=timeout,
+            method=SubagentCommand.TAIL, params=params, timeout=timeout
         )
         return decode_result(SubagentTailResult, rpc_reply)

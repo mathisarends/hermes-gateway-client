@@ -28,11 +28,10 @@ class SlashApi:
     ) -> SlashExecResult:
         """Execute a slash command against the session's slash worker (or a
         live/plugin shortcut)."""
+        params = SlashExecParams.from_fields(
+            session_id=session_id, command=command, profile=profile
+        )
         rpc_reply = await self._executor.execute(
-            method=SlashCommand.EXEC,
-            params=SlashExecParams.from_fields(
-                session_id=session_id, command=command, profile=profile
-            ),
-            timeout=timeout,
+            method=SlashCommand.EXEC, params=params, timeout=timeout
         )
         return decode_result(SlashExecResult, rpc_reply)

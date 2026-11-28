@@ -161,7 +161,8 @@ class GatewayFacade:
     async def ping(self, *, timeout: float = 30) -> PingResult:
         """Cheapest liveness probe; answered on the WS reader thread even while
         every agent is mid-turn."""
+        params = PingParams()
         rpc_reply = await self._executor.execute(
-            method=RootCommand.PING, params=PingParams(), timeout=timeout
+            method=RootCommand.PING, params=params, timeout=timeout
         )
         return decode_result(PingResult, rpc_reply)
