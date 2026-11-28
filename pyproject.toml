@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hermes-gateway-client"
+version = "0.1.0"
+description = "Unofficial typed asynchronous client for the Hermes Agent gateway"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.12,<3", "websockets>=15,<17"]
+
+[project.optional-dependencies]
+codegen = ["datamodel-code-generator==0.104.0"]
+
+[project.scripts]
+hermes-gateway-codegen = "hermes_gateway_client.codegen:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.17"]
