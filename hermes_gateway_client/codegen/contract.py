@@ -4,20 +4,28 @@ import json
 import keyword
 import re
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
-PREFIX = "#/components/schemas/"
-SECTIONS = {
+_PREFIX = "#/components/schemas/"
+_SECTIONS = {
     "CLIENT_METHODS": "methods",
     "CANONICAL_METHODS": "x-canonical-methods",
     "SERVER_REQUESTS": "x-server-requests",
     "NOTIFICATIONS": "x-notifications",
 }
+# Sections whose params the client sends; the gateway sends the others.
+_CLIENT_SECTIONS = frozenset({"methods", "x-canonical-methods"})
+_SERVER_REQUESTS = "x-server-requests"
+_NESTED_SCHEMA_KEYS = frozenset({"$ref", "oneOf", "allOf", "items", "properties"})
+_SIMPLE_BRANCH_KEYS = frozenset({"type", "enum", "const"})
 
 
 @dataclass(frozen=True)
 class Operation:
+    """The models and summary of a method, server request or notification."""
+
     params: str
     result: str | None
     summary: str
@@ -27,17 +35,20 @@ Table = dict[str, Operation]
 
 
 def models_module(owner: str) -> str:
+    """Name the module that holds the models owned by a namespace."""
     if owner == "shared":
         return "hermes_gateway_client.domains.models"
     return f"hermes_gateway_client.domains.{owner}.models"
 
 
 def identifier(name: str) -> str:
+    """Turn a wire name into a Python identifier."""
     name = name.replace(".", "_")
     return name + "_" if keyword.iskeyword(name) else name
 
 
 def title(name: str) -> str:
+    """Turn a wire name into a class name."""
     return "".join(part.capitalize() for part in re.split("[._]", name))
 
 
@@ -47,7 +58,7 @@ def _references(node: Any) -> set[str]:
     if isinstance(node, dict):
         names = set().union(*(_references(value) for value in node.values()))
         if "$ref" in node:
-            names.add(node["$ref"].removeprefix(PREFIX))
+            names.add(node["$ref"].removeprefix(_PREFIX))
         return names
     return set()
 
@@ -63,9 +74,9 @@ def _reachable(roots: set[str], references: dict[str, set[str]]) -> set[str]:
 
 
 def _rewrite(node: Any, schemas: dict, modules: dict[str, str]) -> Any:
-    if isinstance(node, str) and node.startswith(PREFIX):
+    if isinstance(node, str) and node.startswith(_PREFIX):
         # Discriminator mappings also carry schema references.
-        name = node.removeprefix(PREFIX)
+        name = node.removeprefix(_PREFIX)
         return f"#/$defs/{modules[name]}.{name}"
     if isinstance(node, list):
         return [_rewrite(item, schemas, modules) for item in node]
@@ -73,76 +84,96 @@ def _rewrite(node: Any, schemas: dict, modules: dict[str, str]) -> Any:
         return node
     result = {key: _rewrite(value, schemas, modules) for key, value in node.items()}
     if "$ref" in node:
-        name = node["$ref"].removeprefix(PREFIX)
+        name = node["$ref"].removeprefix(_PREFIX)
         if "enum" in schemas[name]:
             del result["$ref"]
             return {**schemas[name], **result}
     return result
 
 
-def read_contract(raw: bytes) -> tuple[dict, dict[str, Table]]:
-    contract = json.loads(raw)
-    schemas = contract["components"]["schemas"]
-    tables: dict[str, Table] = {}
-    roots: dict[str, set[str]] = defaultdict(set)
-    outgoing: set[str] = set()
-    for key, section in SECTIONS.items():
-        table: Table = {}
-        for method in contract.get(section, []):
-            name = method["name"]
-            schema = method["params"][0]["schema"]
-            if "$ref" in schema:
-                params = schema["$ref"].removeprefix(PREFIX)
-            else:
-                params = title(name) + "Payload"
-                schemas[params] = schema
-            result = method.get("result")
-            result = result["schema"]["$ref"].removeprefix(PREFIX) if result else None
-            table[name] = Operation(params, result, method.get("summary", ""))
-            namespace = identifier(name.split(".")[0]) if name != "ping" else "gateway"
-            roots[namespace].add(params)
-            if result:
-                roots[namespace].add(result)
-            if section in ("methods", "x-canonical-methods"):
-                outgoing.add(params)
-            elif section == "x-server-requests" and result:
-                outgoing.add(result)
-        tables[key] = table
+def _operation(method: dict, schemas: dict) -> Operation:
+    """Read one entry of a contract section, naming an inline params schema."""
+    schema = method["params"][0]["schema"]
+    if "$ref" in schema:
+        params = schema["$ref"].removeprefix(_PREFIX)
+    else:
+        params = title(method["name"]) + "Payload"
+        schemas[params] = schema
+    result = method.get("result")
+    result = result["schema"]["$ref"].removeprefix(_PREFIX) if result else None
+    return Operation(params, result, method.get("summary", ""))
 
-    references = {name: _references(schema) for name, schema in schemas.items()}
+
+def _modules(
+    roots: dict[str, set[str]], schemas: Iterable[str], references: dict[str, set[str]]
+) -> dict[str, str]:
+    """Assign each schema to the only namespace that uses it, else to shared."""
     owners: dict[str, set[str]] = defaultdict(set)
     for namespace, names in roots.items():
         for name in _reachable(names, references):
             owners[name].add(namespace)
     # Unreferenced contract components are public too. Their dependencies
     # must stay available without introducing imports between domains.
-    for name in _reachable(schemas.keys() - owners.keys(), references):
+    for name in _reachable(set(schemas) - owners.keys(), references):
         owners[name].add("shared")
-    modules = {
+    return {
         name: next(iter(names)) if len(names) == 1 else "shared"
         for name, names in owners.items()
     }
+
+
+def _has_default_title(field_name: str, field: dict) -> bool:
+    """Whether a simple field carries only the title Pydantic derives anyway."""
+    # Nested schemas may use the title to name a generated model or a
+    # reference to it, so only simple fields lose theirs.
+    return (
+        field.get("title") == field_name.replace("_", " ").title()
+        and not (_NESTED_SCHEMA_KEYS & field.keys())
+        and all(
+            branch.keys() <= _SIMPLE_BRANCH_KEYS for branch in field.get("anyOf", ())
+        )
+    )
+
+
+def _apply_direction(schema: dict, *, outgoing: bool) -> None:
+    """Close object schemas the client sends and open the ones it receives."""
+    if schema.get("type") == "object" and (
+        "properties" in schema or schema.get("additionalProperties") is False
+    ):
+        schema["additionalProperties"] = not outgoing
+        schema.setdefault("properties", {})
+    for field_name, field in schema.get("properties", {}).items():
+        if _has_default_title(field_name, field):
+            del field["title"]
+
+
+def read_contract(raw: bytes) -> tuple[dict, dict[str, Table]]:
+    """Return the schema bundle for model generation and the contract's tables."""
+    contract = json.loads(raw)
+    schemas = contract["components"]["schemas"]
+    tables: dict[str, Table] = {}
+    roots: dict[str, set[str]] = defaultdict(set)
+    outgoing: set[str] = set()
+    for key, section in _SECTIONS.items():
+        tables[key] = {}
+        for method in contract.get(section, []):
+            name = method["name"]
+            operation = _operation(method, schemas)
+            tables[key][name] = operation
+            namespace = identifier(name.split(".")[0]) if name != "ping" else "gateway"
+            roots[namespace].add(operation.params)
+            if operation.result:
+                roots[namespace].add(operation.result)
+            if section in _CLIENT_SECTIONS:
+                outgoing.add(operation.params)
+            elif section == _SERVER_REQUESTS and operation.result:
+                outgoing.add(operation.result)
+
+    references = {name: _references(schema) for name, schema in schemas.items()}
+    modules = _modules(roots, schemas, references)
     outgoing = _reachable(outgoing, references)
     definitions = {}
     for name, schema in schemas.items():
-        if schema.get("type") == "object" and (
-            "properties" in schema or schema.get("additionalProperties") is False
-        ):
-            schema["additionalProperties"] = name not in outgoing
-            schema.setdefault("properties", {})
-        for field_name, field in schema.get("properties", {}).items():
-            # Pydantic titles simple fields automatically. Nested schemas may
-            # use the title to name a generated model or a reference to it.
-            if (
-                field.get("title") == field_name.replace("_", " ").title()
-                and not (
-                    {"$ref", "oneOf", "allOf", "items", "properties"} & field.keys()
-                )
-                and all(
-                    branch.keys() <= {"type", "enum", "const"}
-                    for branch in field.get("anyOf", ())
-                )
-            ):
-                del field["title"]
+        _apply_direction(schema, outgoing=name in outgoing)
         definitions[f"{modules[name]}.{name}"] = _rewrite(schema, schemas, modules)
     return {"$defs": definitions}, tables

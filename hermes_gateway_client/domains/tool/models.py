@@ -3,8 +3,8 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
-from hermes_gateway_client._model import IncomingModel
 from hermes_gateway_client.domains.models import ToolLabel
+from hermes_gateway_client.validation import IncomingModel
 
 
 class ToolGeneratingPayload(IncomingModel):

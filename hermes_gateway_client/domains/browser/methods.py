@@ -2,17 +2,18 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import BrowserManageResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import BrowserManageParams, BrowserManageResult
 
 
 class BrowserCommand(StrEnum):
     MANAGE = "browser.manage"
 
 
-class BrowserApi:
+class BrowserMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -27,12 +28,12 @@ class BrowserApi:
     ) -> BrowserManageResult:
         """Inspect, attach to, or drop the CDP browser the tools use; ``messages``
         narrate a connect."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             BrowserCommand.MANAGE,
+            Contract(BrowserManageParams, BrowserManageResult),
             timeout,
             action=action,
             url=url,
             session_id=session_id,
             profile=profile,
         )
-        return decode_result(BrowserManageResult, rpc_reply)

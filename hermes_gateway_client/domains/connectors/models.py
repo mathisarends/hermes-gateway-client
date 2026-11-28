@@ -4,12 +4,12 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from hermes_gateway_client._model import IncomingModel, RequestParams
 from hermes_gateway_client.domains.models import (
     AccountOwner,
     ConnectionOperationTarget,
     SessionOwner,
 )
+from hermes_gateway_client.validation import IncomingModel, RequestParams
 
 
 class ConnectorChangeType(StrEnum):

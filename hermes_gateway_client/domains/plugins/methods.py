@@ -3,10 +3,18 @@ import builtins
 from enum import StrEnum
 from typing import Any, Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import PluginCatalogLookupResult, PluginsListResult, PluginsManageResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import (
+    PluginCatalogLookupParams,
+    PluginCatalogLookupResult,
+    PluginsListParams,
+    PluginsListResult,
+    PluginsManageParams,
+    PluginsManageResult,
+)
 
 
 class PluginsCommand(StrEnum):
@@ -15,7 +23,7 @@ class PluginsCommand(StrEnum):
     MANAGE = "plugins.manage"
 
 
-class PluginsApi:
+class PluginsMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -25,16 +33,20 @@ class PluginsApi:
         """One curated plugin-catalog entry by name, from the backend's live
         catalog (cached, with the in-tree fallback and kill list); backs
         hermes://plugin/install?catalog= deep links."""
-        rpc_reply = await self._executor.call(
-            PluginsCommand.CATALOG_LOOKUP, timeout, name=name, profile=profile
+        return await self._executor.call(
+            PluginsCommand.CATALOG_LOOKUP,
+            Contract(PluginCatalogLookupParams, PluginCatalogLookupResult),
+            timeout,
+            name=name,
+            profile=profile,
         )
-        return decode_result(PluginCatalogLookupResult, rpc_reply)
 
     async def list(self, *, timeout: float = 30) -> PluginsListResult:
         """Loaded plugin manager entries (legacy flat view); the Plugins Hub uses
         plugins.manage list."""
-        rpc_reply = await self._executor.call(PluginsCommand.LIST, timeout)
-        return decode_result(PluginsListResult, rpc_reply)
+        return await self._executor.call(
+            PluginsCommand.LIST, Contract(PluginsListParams, PluginsListResult), timeout
+        )
 
     async def manage(
         self,
@@ -72,8 +84,9 @@ class PluginsApi:
     ) -> PluginsManageResult:
         """Plugins Hub backend: list installed plugins, toggle, git-install, re-pin
         a catalog install, or remove a user install."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             PluginsCommand.MANAGE,
+            Contract(PluginsManageParams, PluginsManageResult),
             timeout,
             profile=profile,
             action=action,
@@ -90,4 +103,3 @@ class PluginsApi:
             values=values,
             names=names,
         )
-        return decode_result(PluginsManageResult, rpc_reply)

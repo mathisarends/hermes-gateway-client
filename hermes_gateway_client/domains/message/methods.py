@@ -2,17 +2,18 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import MessageReactResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import MessageReactParams, MessageReactResult
 
 
 class MessageCommand(StrEnum):
     REACT = "message.react"
 
 
-class MessageApi:
+class MessageMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -29,8 +30,9 @@ class MessageApi:
     ) -> MessageReactResult:
         """Set/clear one author's emoji reaction on a message; returns the row's
         full reaction list."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             MessageCommand.REACT,
+            Contract(MessageReactParams, MessageReactResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -39,4 +41,3 @@ class MessageApi:
             emoji=emoji,
             author=author,
         )
-        return decode_result(MessageReactResult, rpc_reply)

@@ -2,7 +2,7 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._model import IncomingModel, RequestParams
+from hermes_gateway_client.validation import IncomingModel, RequestParams
 
 
 class FreeTierChallengeType(StrEnum):

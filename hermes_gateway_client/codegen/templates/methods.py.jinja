@@ -16,11 +16,14 @@ async def {{ rpc.function }}(
 {% if rpc.summary %}
         {{ rpc.summary | docstring | indent(8) }}
 {% endif %}
-        rpc_reply = await self._executor.call(
-            {{ command }}.{{ rpc.function.upper() }}, {{ rpc.timeout_name }},
+        return await self._executor.{{ rpc.executor_call }}(
+            {{ command }}.{{ rpc.function.upper() }},
+{% for contract in rpc.contracts %}
+            Contract({{ contract.params }}, {{ contract.result }}),
+{% endfor %}
+            {{ rpc.timeout_name }},
 {% for field in rpc.fields %}
             {{ field.name }}={{ field.name }},
 {% endfor %}
         )
-        return decode_result({% if rpc.results | length == 1 %}{{ rpc.results[0] }}{% else %}({{ rpc.results | join(", ") }}){% endif %}, rpc_reply)
 {% endmacro %}

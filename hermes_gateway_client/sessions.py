@@ -1,294 +1,109 @@
 """Conversation sessions over the generated gateway methods."""
 
-from __future__ import annotations
-
-import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import Literal
 from uuid import uuid4
 
-from .api import GatewayFacade
-from .channel import Frame, UnhandledRequest
-from .errors import (
-    GatewayDisconnectedError,
-    GatewayError,
-    GatewayNotSentError,
-    GatewayRPCError,
-)
-from .events import (
-    ApprovalRequest,
-    ClarifyRequest,
-    GatewayEvent,
-    MessageComplete,
-    TurnEvent,
-)
-from .events.requests import ApprovalChoice
-from .models import (
-    AdmissionStatus,
-    ApprovalRequestParams,
-    ApprovalResult,
-    CanonicalPendingPrompt,
-    CanonicalSubmitResult,
-    ClarifyQuestion,
-    ClarifyRequestParams,
-    ClarifyResult,
-    PromptSubmitResult,
-)
+from .domains.models import AdmissionStatus
+from .domains.prompt.models import CanonicalSubmitResult, PromptSubmitResult
+from .errors import GatewayError, GatewayNotSentError, GatewayRPCError
+from .facade import GatewayFacade
+from .routing import TurnRouter
+from .rpc import Dialect
 from .turns import Turn
 
 
-class Sessions:
+class PromptNotStartedError(GatewayError):
+    """The gateway accepted the submission without starting a turn of its own."""
+
+
+class Session:
+    """One conversation, which runs a single prompt at a time."""
+
     def __init__(
         self,
-        api: GatewayFacade,
-        dialect: Literal["legacy", "canonical"],
-        closed: asyncio.Event,
-        queue_size: int,
-    ):
-        self._api = api
-        self._canonical = dialect == "canonical"
-        self._closed = closed
-        self._queue_size = queue_size
-        self._active: dict[str, Turn] = {}
-        self._draining: dict[str, str | None] = {}
+        session_id: str,
+        gateway: GatewayFacade,
+        router: TurnRouter,
+        dialect: Dialect,
+    ) -> None:
+        self.session_id = session_id
+        self._gateway = gateway
+        self._router = router
+        self._canonical = dialect is Dialect.CANONICAL
+
+    @asynccontextmanager
+    async def prompt(self, text: str) -> AsyncGenerator[Turn, None]:
+        """Submit a prompt and stream its turn until message.complete."""
+        # Subscribe first: the gateway may stream before acknowledging submission.
+        feed = self._router.open(self.session_id)
+        in_flight = True
+        try:
+            try:
+                feed.admission_id = await self._submit(text)
+            except (GatewayNotSentError, GatewayRPCError, PromptNotStartedError):
+                in_flight = False
+                raise
+            yield Turn(feed)
+        finally:
+            await self._router.close(self.session_id, in_flight=in_flight)
+
+    async def _submit(self, text: str) -> str | None:
+        """Submit the prompt and return the admission its events will carry."""
+        if self._canonical:
+            return await self._submit_canonical(text)
+        result = await self._gateway.prompt.submit(
+            session_id=self.session_id, text=text
+        )
+        if not isinstance(result, PromptSubmitResult):
+            message = "Expected a legacy submission receipt"
+            raise GatewayError(message)
+        if result.voice_stopped or result.status in ("steered", "redirected"):
+            message = "The gateway did not start a separate prompt turn"
+            raise PromptNotStartedError(message)
+        return result.admission_id
+
+    async def _submit_canonical(self, text: str) -> str | None:
+        submission = await self._gateway.prompt.submit(
+            session_id=self.session_id, text=text, input_id=uuid4().hex
+        )
+        if not isinstance(submission, CanonicalSubmitResult):
+            message = "Expected a canonical submission receipt"
+            raise GatewayError(message)
+        receipt = submission.root
+        if not isinstance(receipt, AdmissionStatus) or receipt.status == "terminal":
+            message = "The prompt has no live execution"
+            raise PromptNotStartedError(message)
+        if receipt.status == "unknown":
+            message = "The gateway did not return a live prompt admission"
+            raise GatewayError(message)
+        if receipt.ref.session_id != self.session_id:
+            message = "The gateway admitted the prompt to a different session"
+            raise GatewayError(message)
+        return receipt.admission_id
+
+
+class Sessions:
+    """Creates the conversations of one gateway connection."""
+
+    def __init__(
+        self, gateway: GatewayFacade, router: TurnRouter, dialect: Dialect
+    ) -> None:
+        self._gateway = gateway
+        self._router = router
+        self._dialect = dialect
 
     async def create(self, *, cwd: str | None = None) -> Session:
-        if self._canonical:
-            snapshot = await self._api.session.create(
+        """Create a session, optionally rooted in a working directory."""
+        if self._dialect is Dialect.CANONICAL:
+            created = await self._gateway.session.create(
                 request_id=uuid4().hex,
                 source="cli",
                 cwd=cwd,
                 cwd_explicit=cwd is not None,
             )
-            return Session(snapshot.session_id, self)
-        created = await self._api.session.create(cwd=cwd, cwd_explicit=cwd is not None)
-        return Session(created.session_id, self)
-
-    async def _event(
-        self, envelope: Frame, payload: GatewayEvent | Exception | None
-    ) -> None:
-        session_id = envelope.get("session_id", "")
-        if isinstance(payload, MessageComplete) and session_id in self._draining:
-            expected = self._draining[session_id]
-            if (
-                not expected
-                or not payload.admission_id
-                or payload.admission_id == expected
-            ):
-                del self._draining[session_id]
-        turn = self._active.get(session_id) if isinstance(session_id, str) else None
-        if turn is None:
-            return
-        name = envelope["type"]
-        admission = envelope.get("admission_id")
-        event: TurnEvent | Exception
-        if isinstance(payload, Exception):
-            event = payload
-        elif name in ("session.replay_gap", "session.reclaimed"):
-            event = GatewayError(f"Turn stream ended with {name}")
-        elif self._canonical and name in ("approval.request", "clarify.request"):
-            prompt = CanonicalPendingPrompt.model_validate(
-                envelope.get("payload"), extra="allow", strict=True
-            )
-            event = self._control(turn, envelope["session_id"], prompt)
-        elif self._canonical and name in ("approval.settled", "clarify.settled"):
-            details = envelope.get("payload")
-            if isinstance(details, dict) and isinstance(
-                key := details.get("prompt_id"), str
-            ):
-                turn._controls.pop(key, None)
-            return
-        elif payload is not None:
-            event = payload
         else:
-            return
-        await turn._put(event, admission)
-
-    def _control(
-        self, turn: Turn, session_id: str, prompt: CanonicalPendingPrompt
-    ) -> ApprovalRequest | ClarifyRequest:
-        key = prompt.prompt_id
-        turn._controls[key] = prompt.kind
-
-        def claim() -> None:
-            if turn._controls.pop(key, None) is None:
-                raise GatewayError("This prompt has already been answered or withdrawn")
-
-        if prompt.kind == "approval":
-
-            async def approve(choice: ApprovalChoice) -> None:
-                if choice not in prompt.choices:
-                    raise ValueError("Choice was not offered by this prompt")
-                claim()
-                await self._api.approval.respond(
-                    session_id=session_id,
-                    prompt_id=key,
-                    execution_generation=prompt.execution_generation,
-                    choice=choice,
-                )
-
-            payload = ApprovalRequestParams.model_validate(
-                {
-                    "session_id": session_id,
-                    "request_id": key,
-                    "command": prompt.command or "",
-                    "description": prompt.description or "",
-                    "choices": prompt.choices,
-                }
+            created = await self._gateway.session.create(
+                cwd=cwd, cwd_explicit=cwd is not None
             )
-            approval = ApprovalRequest(payload=payload)
-            approval._reply = approve
-            return approval
-
-        async def clarify(answers: dict[str, str | None]) -> None:
-            if answers.keys() != {key}:
-                raise ValueError("Answer the question using its qid")
-            claim()
-            await self._api.clarify.respond(
-                session_id=session_id,
-                prompt_id=key,
-                execution_generation=prompt.execution_generation,
-                answer=answers[key] or "",
-            )
-
-        question = ClarifyQuestion(
-            qid=key,
-            question=prompt.question or "",
-            choices=prompt.choices,
-            multi_select=bool(prompt.multi_select),
-        )
-        request = ClarifyRequest(
-            payload=ClarifyRequestParams(session_id=session_id, questions=[question])
-        )
-        request._reply = clarify
-        return request
-
-    async def _request(
-        self, params: ApprovalRequestParams | ClarifyRequestParams
-    ) -> ApprovalResult | ClarifyResult:
-        turn = self._active.get(params.session_id)
-        if turn is None:
-            raise UnhandledRequest(
-                "approval" if isinstance(params, ApprovalRequestParams) else "clarify"
-            )
-        future: asyncio.Future[ApprovalResult | ClarifyResult] = (
-            asyncio.get_running_loop().create_future()
-        )
-        turn._replies.add(future)
-
-        worker = asyncio.current_task()
-
-        async def respond(result: ApprovalResult | ClarifyResult) -> None:
-            if future.done() or not turn._active:
-                raise GatewayError(
-                    "This request has already been answered or withdrawn"
-                )
-            future.set_result(result)
-            if worker is not None:
-                try:
-                    await asyncio.shield(worker)
-                except asyncio.CancelledError:
-                    if worker.cancelled():
-                        raise GatewayDisconnectedError(
-                            "Request withdrawn or connection closed before the reply was sent"
-                        ) from None
-                    raise
-
-        event: ApprovalRequest | ClarifyRequest
-        if isinstance(params, ApprovalRequestParams):
-
-            async def approve(choice: ApprovalChoice) -> None:
-                await respond(ApprovalResult(choice=choice))
-
-            event = ApprovalRequest(payload=params)
-            event._reply = approve
-        else:
-
-            async def clarify(answers: dict[str, str | None]) -> None:
-                await respond(ClarifyResult(answers=answers, outcome="submitted"))
-
-            event = ClarifyRequest(payload=params)
-            event._reply = clarify
-        try:
-            await turn._put(event)
-            return await future
-        finally:
-            turn._replies.discard(future)
-            if not future.done():
-                future.cancel()
-
-
-class Session:
-    def __init__(self, session_id: str, sessions: Sessions):
-        self.session_id = session_id
-        self._sessions = sessions
-
-    @asynccontextmanager
-    async def prompt(self, text: str) -> AsyncIterator[Turn]:
-        sessions = self._sessions
-        if self.session_id in sessions._active:
-            raise GatewayError("Another prompt is active on this session")
-        if self.session_id in sessions._draining:
-            raise GatewayError("The previous prompt is still awaiting completion.")
-        turn = Turn(sessions._closed, sessions._queue_size)
-        sessions._active[self.session_id] = turn
-        try:
-            # Subscribe first: the gateway may stream before acknowledging submission.
-            in_flight = True
-            try:
-                if sessions._canonical:
-                    submission = await sessions._api.prompt.submit(
-                        session_id=self.session_id, text=text, input_id=uuid4().hex
-                    )
-                    if not isinstance(submission, CanonicalSubmitResult):
-                        raise GatewayError("Expected a canonical submission receipt")
-                    receipt = submission.root
-                    if (
-                        not isinstance(receipt, AdmissionStatus)
-                        or receipt.status == "terminal"
-                    ):
-                        in_flight = False
-                        raise GatewayError("The prompt has no live execution")
-                    if receipt.status == "unknown":
-                        raise GatewayError(
-                            "The gateway did not return a live prompt admission"
-                        )
-                    if receipt.ref.session_id != self.session_id:
-                        raise GatewayError(
-                            "The gateway admitted the prompt to a different session"
-                        )
-                    turn._admission_id = receipt.admission_id
-                else:
-                    result = await sessions._api.prompt.submit(
-                        session_id=self.session_id, text=text
-                    )
-                    if not isinstance(result, PromptSubmitResult):
-                        raise GatewayError("Expected a legacy submission receipt")
-                    if result.voice_stopped or result.status in (
-                        "steered",
-                        "redirected",
-                    ):
-                        in_flight = False
-                        raise GatewayError(
-                            "The gateway did not start a separate prompt turn"
-                        )
-                    turn._admission_id = result.admission_id
-            except (GatewayNotSentError, GatewayRPCError):
-                in_flight = False
-                raise
-            yield turn
-        finally:
-            completed = turn._result is not None or any(
-                isinstance(event, MessageComplete)
-                and (
-                    not admission
-                    or not turn._admission_id
-                    or admission == turn._admission_id
-                )
-                for admission, event in turn._items
-            )
-            if in_flight and not completed:
-                sessions._draining[self.session_id] = turn._admission_id
-            del sessions._active[self.session_id]
-            await turn._close()
+        return Session(created.session_id, self._gateway, self._router, self._dialect)

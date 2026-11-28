@@ -3,10 +3,18 @@ import builtins
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import SpawnTreeListResult, SpawnTreeLoadResult, SpawnTreeSaveResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import (
+    SpawnTreeListParams,
+    SpawnTreeListResult,
+    SpawnTreeLoadParams,
+    SpawnTreeLoadResult,
+    SpawnTreeSaveParams,
+    SpawnTreeSaveResult,
+)
 
 
 class SpawnTreeCommand(StrEnum):
@@ -15,7 +23,7 @@ class SpawnTreeCommand(StrEnum):
     SAVE = "spawn_tree.save"
 
 
-class SpawnTreeApi:
+class SpawnTreeMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -29,25 +37,28 @@ class SpawnTreeApi:
         timeout: float = 30,
     ) -> SpawnTreeListResult:
         """Saved spawn-tree snapshots, newest first."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SpawnTreeCommand.LIST,
+            Contract(SpawnTreeListParams, SpawnTreeListResult),
             timeout,
             profile=profile,
             session_id=session_id,
             cross_session=cross_session,
             limit=limit,
         )
-        return decode_result(SpawnTreeListResult, rpc_reply)
 
     async def load(
         self, *, path: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> SpawnTreeLoadResult:
         """Read one saved spawn-tree snapshot (path must be under the spawn-trees
         root)."""
-        rpc_reply = await self._executor.call(
-            SpawnTreeCommand.LOAD, timeout, path=path, profile=profile
+        return await self._executor.call(
+            SpawnTreeCommand.LOAD,
+            Contract(SpawnTreeLoadParams, SpawnTreeLoadResult),
+            timeout,
+            path=path,
+            profile=profile,
         )
-        return decode_result(SpawnTreeLoadResult, rpc_reply)
 
     async def save(
         self,
@@ -62,8 +73,9 @@ class SpawnTreeApi:
     ) -> SpawnTreeSaveResult:
         """Persist a finished delegation tree snapshot under the session's spawn-
         trees dir."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             SpawnTreeCommand.SAVE,
+            Contract(SpawnTreeSaveParams, SpawnTreeSaveResult),
             timeout,
             subagents=subagents,
             profile=profile,
@@ -72,4 +84,3 @@ class SpawnTreeApi:
             finished_at=finished_at,
             label=label,
         )
-        return decode_result(SpawnTreeSaveResult, rpc_reply)

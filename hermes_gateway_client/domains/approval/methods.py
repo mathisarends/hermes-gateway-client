@@ -2,11 +2,20 @@
 from enum import StrEnum
 from typing import overload
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.domains.models import PromptResponseResult
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import ApprovalPendingResult, ApprovalReceivedResult, ApprovalRespondResult
+from hermes_gateway_client.domains.models import PromptResponseResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import (
+    ApprovalPendingParams,
+    ApprovalPendingResult,
+    ApprovalReceivedParams,
+    ApprovalReceivedResult,
+    ApprovalRespondParams,
+    ApprovalRespondResult,
+    CanonicalApprovalParams,
+)
 
 
 class ApprovalCommand(StrEnum):
@@ -15,7 +24,7 @@ class ApprovalCommand(StrEnum):
     RESPOND = "approval.respond"
 
 
-class ApprovalApi:
+class ApprovalMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -28,10 +37,13 @@ class ApprovalApi:
     ) -> ApprovalPendingResult:
         """Replay the approvals still waiting on this session (reconnect /
         polling)."""
-        rpc_reply = await self._executor.call(
-            ApprovalCommand.PENDING, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            ApprovalCommand.PENDING,
+            Contract(ApprovalPendingParams, ApprovalPendingResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(ApprovalPendingResult, rpc_reply)
 
     async def received(
         self,
@@ -42,14 +54,14 @@ class ApprovalApi:
         timeout: float = 30,
     ) -> ApprovalReceivedResult:
         """Tell the backend the card is on screen, so its timeout clock starts."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             ApprovalCommand.RECEIVED,
+            Contract(ApprovalReceivedParams, ApprovalReceivedResult),
             timeout,
             session_id=session_id,
             request_id=request_id,
             profile=profile,
         )
-        return decode_result(ApprovalReceivedResult, rpc_reply)
 
     @overload
     async def respond(
@@ -89,8 +101,10 @@ class ApprovalApi:
     ) -> ApprovalRespondResult | PromptResponseResult:
         """Deliver the user's decision on a dangerous command (falls back to
         durable identity on a stale sid)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             ApprovalCommand.RESPOND,
+            Contract(ApprovalRespondParams, ApprovalRespondResult),
+            Contract(CanonicalApprovalParams, PromptResponseResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -101,4 +115,3 @@ class ApprovalApi:
             execution_generation=execution_generation,
             prompt_id=prompt_id,
         )
-        return decode_result((ApprovalRespondResult, PromptResponseResult), rpc_reply)

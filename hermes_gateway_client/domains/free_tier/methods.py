@@ -2,12 +2,16 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+
+from hermes_gateway_client.domains.models import ProfileParams
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
     FreeTierAckNoticeResult,
     FreeTierChallengeResult,
+    FreeTierChallengeResultParams,
+    FreeTierClaimNudgeParams,
     FreeTierClaimNudgeResult,
     FreeTierProvisionResult,
     FreeTierStatusResult,
@@ -22,7 +26,7 @@ class FreeTierCommand(StrEnum):
     STATUS = "free_tier.status"
 
 
-class FreeTierApi:
+class FreeTierMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -31,10 +35,12 @@ class FreeTierApi:
     ) -> FreeTierAckNoticeResult:
         """Mark the one-time availability notice as shown on the free-tier
         identity."""
-        rpc_reply = await self._executor.call(
-            FreeTierCommand.ACK_NOTICE, timeout, profile=profile
+        return await self._executor.call(
+            FreeTierCommand.ACK_NOTICE,
+            Contract(ProfileParams, FreeTierAckNoticeResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(FreeTierAckNoticeResult, rpc_reply)
 
     async def challenge_result(
         self,
@@ -49,15 +55,15 @@ class FreeTierApi:
     ) -> FreeTierChallengeResult:
         """Report a browser window outcome for the matching pending attempt; mint
         remains authoritative."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             FreeTierCommand.CHALLENGE_RESULT,
+            Contract(FreeTierChallengeResultParams, FreeTierChallengeResult),
             timeout,
             url=url,
             outcome=outcome,
             profile=profile,
             attempt=attempt,
         )
-        return decode_result(FreeTierChallengeResult, rpc_reply)
 
     async def claim_nudge(
         self,
@@ -68,27 +74,34 @@ class FreeTierApi:
     ) -> FreeTierClaimNudgeResult:
         """Claim the due sign-in offer; true for exactly one caller each time an
         offer comes due."""
-        rpc_reply = await self._executor.call(
-            FreeTierCommand.CLAIM_NUDGE, timeout, profile=profile, kind=kind
+        return await self._executor.call(
+            FreeTierCommand.CLAIM_NUDGE,
+            Contract(FreeTierClaimNudgeParams, FreeTierClaimNudgeResult),
+            timeout,
+            profile=profile,
+            kind=kind,
         )
-        return decode_result(FreeTierClaimNudgeResult, rpc_reply)
 
     async def provision(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> FreeTierProvisionResult:
         """Explicit retry of the free-tier identity mint when the boot bootstrap
         could not create it."""
-        rpc_reply = await self._executor.call(
-            FreeTierCommand.PROVISION, timeout, profile=profile
+        return await self._executor.call(
+            FreeTierCommand.PROVISION,
+            Contract(ProfileParams, FreeTierProvisionResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(FreeTierProvisionResult, rpc_reply)
 
     async def status(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> FreeTierStatusResult:
         """Pure read of the focused profile's free-tier identity state (no network,
         no side effects)."""
-        rpc_reply = await self._executor.call(
-            FreeTierCommand.STATUS, timeout, profile=profile
+        return await self._executor.call(
+            FreeTierCommand.STATUS,
+            Contract(ProfileParams, FreeTierStatusResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(FreeTierStatusResult, rpc_reply)

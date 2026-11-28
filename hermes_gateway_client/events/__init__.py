@@ -2,6 +2,7 @@
 """Typed gateway notifications and interactive turn requests."""
 
 from .notifications import (
+    SERVER_REQUESTS,
     AgentPrint,
     AgentTerminalOutput,
     ApprovalCancelled,
@@ -90,6 +91,7 @@ from .notifications import (
 from .requests import ApprovalRequest, ClarifyRequest, TurnEvent
 
 __all__ = [
+    "SERVER_REQUESTS",
     "AgentPrint",
     "AgentTerminalOutput",
     "ApprovalCancelled",

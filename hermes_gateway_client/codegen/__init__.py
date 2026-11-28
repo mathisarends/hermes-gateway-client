@@ -1,5 +1,6 @@
-"""Generate the typed API from the Hermes OpenRPC contract."""
+"""Generate the typed bindings from the Hermes OpenRPC contract."""
 
-from .cli import main as main
-from .contract import identifier as identifier
-from .generator import generate as generate
+from .cli import main
+from .generator import generate
+
+__all__ = ["generate", "main"]

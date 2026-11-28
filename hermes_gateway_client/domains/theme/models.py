@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from hermes_gateway_client._model import IncomingModel
+from hermes_gateway_client.validation import IncomingModel
 
 
 class ThemeApplyRequestParams(IncomingModel):

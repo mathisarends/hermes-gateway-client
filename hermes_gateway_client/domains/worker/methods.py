@@ -2,9 +2,15 @@
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
-from .models import WorkerExecution, WorkerPersistResult
+from .models import (
+    WorkerExecution,
+    WorkerPersistParams,
+    WorkerPersistResult,
+    WorkerRegisterParams,
+    WorkerScopeParams,
+)
 
 
 class WorkerCommand(StrEnum):
@@ -13,7 +19,7 @@ class WorkerCommand(StrEnum):
     REGISTER = "worker.register"
 
 
-class WorkerApi:
+class WorkerMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -30,8 +36,9 @@ class WorkerApi:
         timeout: float = 30,
     ) -> WorkerExecution:
         """Adopt a registered execution after verifying the live producer claim."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             WorkerCommand.ADOPT,
+            Contract(WorkerScopeParams, WorkerExecution),
             timeout,
             profile_id=profile_id,
             session_id=session_id,
@@ -41,7 +48,6 @@ class WorkerApi:
             birth=birth,
             secret=secret,
         )
-        return decode_result(WorkerExecution, rpc_reply)
 
     async def persist(
         self,
@@ -60,8 +66,9 @@ class WorkerApi:
         timeout: float = 30,
     ) -> WorkerPersistResult:
         """Sequence-fenced typed persistence write from an adopted worker."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             WorkerCommand.PERSIST,
+            Contract(WorkerPersistParams, WorkerPersistResult),
             timeout,
             profile_id=profile_id,
             session_id=session_id,
@@ -75,7 +82,6 @@ class WorkerApi:
             operation=operation,
             payload=payload,
         )
-        return decode_result(WorkerPersistResult, rpc_reply)
 
     async def register(
         self,
@@ -91,8 +97,9 @@ class WorkerApi:
         timeout: float = 30,
     ) -> WorkerExecution:
         """Register a compute worker execution on an idle session."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             WorkerCommand.REGISTER,
+            Contract(WorkerRegisterParams, WorkerExecution),
             timeout,
             profile_id=profile_id,
             session_id=session_id,
@@ -103,4 +110,3 @@ class WorkerApi:
             secret=secret,
             kind=kind,
         )
-        return decode_result(WorkerExecution, rpc_reply)

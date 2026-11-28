@@ -2,10 +2,18 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import VoiceRecordResult, VoiceToggleResult, VoiceTtsResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import (
+    VoiceRecordParams,
+    VoiceRecordResult,
+    VoiceToggleParams,
+    VoiceToggleResult,
+    VoiceTtsParams,
+    VoiceTtsResult,
+)
 
 
 class VoiceCommand(StrEnum):
@@ -14,7 +22,7 @@ class VoiceCommand(StrEnum):
     TTS = "voice.tts"
 
 
-class VoiceApi:
+class VoiceMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -28,14 +36,14 @@ class VoiceApi:
     ) -> VoiceRecordResult:
         """VAD-bounded push-to-talk; the transcript arrives as a voice.transcript
         event."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             VoiceCommand.RECORD,
+            Contract(VoiceRecordParams, VoiceRecordResult),
             timeout,
             action=action,
             session_id=session_id,
             profile=profile,
         )
-        return decode_result(VoiceRecordResult, rpc_reply)
 
     async def toggle(
         self,
@@ -45,16 +53,22 @@ class VoiceApi:
         timeout: float = 30,
     ) -> VoiceToggleResult:
         """/voice parity: report, flip voice mode on/off, or toggle speech output."""
-        rpc_reply = await self._executor.call(
-            VoiceCommand.TOGGLE, timeout, action=action, profile=profile
+        return await self._executor.call(
+            VoiceCommand.TOGGLE,
+            Contract(VoiceToggleParams, VoiceToggleResult),
+            timeout,
+            action=action,
+            profile=profile,
         )
-        return decode_result(VoiceToggleResult, rpc_reply)
 
     async def tts(
         self, *, text: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> VoiceTtsResult:
         """Speak text through the backend TTS engine (barge-in aware)."""
-        rpc_reply = await self._executor.call(
-            VoiceCommand.TTS, timeout, text=text, profile=profile
+        return await self._executor.call(
+            VoiceCommand.TTS,
+            Contract(VoiceTtsParams, VoiceTtsResult),
+            timeout,
+            text=text,
+            profile=profile,
         )
-        return decode_result(VoiceTtsResult, rpc_reply)

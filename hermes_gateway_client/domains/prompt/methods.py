@@ -2,17 +2,26 @@
 from enum import StrEnum
 from typing import Any, Literal
 
-from hermes_gateway_client._compat import MISSING
+from pydantic import MISSING
+
 from hermes_gateway_client.domains.models import AdmissionStatus, TaskIdResult
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
     CanonicalAttachment,
     CanonicalModelOverride,
+    CanonicalReplaceQueuedParams,
+    CanonicalSteerQueuedParams,
+    CanonicalSubmitParams,
     CanonicalSubmitResult,
     CanonicalTurnAuthor,
+    PromptCancelParams,
+    PromptReceiptParams,
     PromptReceiptResult,
+    PromptResolveUnknownParams,
+    PromptSubmitParams,
     PromptSubmitResult,
+    SideAgentParams,
 )
 
 
@@ -27,7 +36,7 @@ class PromptCommand(StrEnum):
     SUBMIT = "prompt.submit"
 
 
-class PromptApi:
+class PromptMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -41,14 +50,14 @@ class PromptApi:
     ) -> TaskIdResult:
         """Run a task on a fresh agent in the background; the answer arrives as
         background.complete."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             PromptCommand.BACKGROUND,
+            Contract(SideAgentParams, TaskIdResult),
             timeout,
             session_id=session_id,
             text=text,
             profile=profile,
         )
-        return decode_result(TaskIdResult, rpc_reply)
 
     async def btw(
         self,
@@ -60,27 +69,27 @@ class PromptApi:
     ) -> TaskIdResult:
         """Side question over a snapshot of the live conversation; the answer
         arrives as btw.complete."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             PromptCommand.BTW,
+            Contract(SideAgentParams, TaskIdResult),
             timeout,
             session_id=session_id,
             text=text,
             profile=profile,
         )
-        return decode_result(TaskIdResult, rpc_reply)
 
     async def cancel(
         self, *, session_id: str, admission_id: str, timeout: float = 30
     ) -> AdmissionStatus:
         """Retire a queued admission; a started one is interrupted in the same
         call."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             PromptCommand.CANCEL,
+            Contract(PromptCancelParams, AdmissionStatus),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
         )
-        return decode_result(AdmissionStatus, rpc_reply)
 
     async def receipt(
         self,
@@ -91,14 +100,14 @@ class PromptApi:
         timeout: float = 30,
     ) -> PromptReceiptResult:
         """Current receipt of one admission the caller submitted (or controls)."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             PromptCommand.RECEIPT,
+            Contract(PromptReceiptParams, PromptReceiptResult),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
             include_result=include_result,
         )
-        return decode_result(PromptReceiptResult, rpc_reply)
 
     async def replace_queued(
         self,
@@ -118,8 +127,9 @@ class PromptApi:
         admission. Refusals: admission_started, admission_conflict (the
         submission_id replaced another admission), queue_full,
         unsupported_control, not_found."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             PromptCommand.REPLACE_QUEUED,
+            Contract(CanonicalReplaceQueuedParams, AdmissionStatus),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -130,7 +140,6 @@ class PromptApi:
             display_kind=display_kind,
             title_preview=title_preview,
         )
-        return decode_result(AdmissionStatus, rpc_reply)
 
     async def resolve_unknown(
         self,
@@ -142,14 +151,14 @@ class PromptApi:
     ) -> AdmissionStatus:
         """Acknowledge a turn lost across an owner restart; the FIFO behind it
         resumes. Never requeues the lost input."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             PromptCommand.RESOLVE_UNKNOWN,
+            Contract(PromptResolveUnknownParams, AdmissionStatus),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
             execution_generation=execution_generation,
         )
-        return decode_result(AdmissionStatus, rpc_reply)
 
     async def steer_queued(
         self,
@@ -167,14 +176,14 @@ class PromptApi:
         text the turn never consumed goes back to its queue place. Refusals:
         admission_started, session_idle, steer_unavailable (no agent to take it:
         the admission stays queued), unsupported_control, not_found."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             PromptCommand.STEER_QUEUED,
+            Contract(CanonicalSteerQueuedParams, AdmissionStatus),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
             profile=profile,
         )
-        return decode_result(AdmissionStatus, rpc_reply)
 
     async def submit(
         self,
@@ -209,8 +218,10 @@ class PromptApi:
     ) -> PromptSubmitResult | CanonicalSubmitResult:
         """Send a user turn to a live session; busy sessions queue / steer /
         redirect instead of refusing."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             PromptCommand.SUBMIT,
+            Contract(PromptSubmitParams, PromptSubmitResult),
+            Contract(CanonicalSubmitParams, CanonicalSubmitResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -239,4 +250,3 @@ class PromptApi:
             model_override=model_override,
             clarify_batch=clarify_batch,
         )
-        return decode_result((PromptSubmitResult, CanonicalSubmitResult), rpc_reply)

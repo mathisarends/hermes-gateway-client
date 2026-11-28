@@ -2,13 +2,18 @@
 from enum import StrEnum
 from typing import Any, Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
     CanonicalConfigGetResult,
+    CanonicalConfigSetParams,
+    ConfigGetParams,
     ConfigGetResult,
+    ConfigSetParams,
     ConfigSetResult,
+    ConfigShowParams,
     ConfigShowResult,
 )
 
@@ -19,7 +24,7 @@ class ConfigCommand(StrEnum):
     SHOW = "config.show"
 
 
-class ConfigApi:
+class ConfigMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -34,15 +39,16 @@ class ConfigApi:
     ) -> ConfigGetResult | CanonicalConfigGetResult:
         """Read one normalised config value (or the whole effective config) the way
         the UIs render it."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             ConfigCommand.GET,
+            Contract(ConfigGetParams, ConfigGetResult),
+            Contract(ConfigGetParams, CanonicalConfigGetResult),
             timeout,
             key=key,
             profile=profile,
             cwd=cwd,
             session_id=session_id,
         )
-        return decode_result((ConfigGetResult, CanonicalConfigGetResult), rpc_reply)
 
     async def set(
         self,
@@ -57,8 +63,10 @@ class ConfigApi:
     ) -> ConfigSetResult:
         """Change one config key (persisted or session-scoped) and read back the
         normalised value."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             ConfigCommand.SET,
+            Contract(ConfigSetParams, ConfigSetResult),
+            Contract(CanonicalConfigSetParams, ConfigSetResult),
             timeout,
             key=key,
             profile=profile,
@@ -67,13 +75,14 @@ class ConfigApi:
             scope=scope,
             confirm_expensive_model=confirm_expensive_model,
         )
-        return decode_result(ConfigSetResult, rpc_reply)
 
     async def show(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ConfigShowResult:
         """Masked, display-ready config summary (model / agent / environment rows)."""
-        rpc_reply = await self._executor.call(
-            ConfigCommand.SHOW, timeout, profile=profile
+        return await self._executor.call(
+            ConfigCommand.SHOW,
+            Contract(ConfigShowParams, ConfigShowResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(ConfigShowResult, rpc_reply)

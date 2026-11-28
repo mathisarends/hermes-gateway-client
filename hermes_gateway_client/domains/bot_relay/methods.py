@@ -2,15 +2,22 @@
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client._compat import MISSING
+from pydantic import MISSING
+
 from hermes_gateway_client.domains.models import OkResult
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
+    BotRelayDeliverParams,
     BotRelayDeliverResult,
+    BotRelayOutboxDrainParams,
     BotRelayOutboxDrainResult,
+    BotRelayReplyParams,
+    BotRelayRosterSyncParams,
     BotRelayRosterSyncResult,
+    CanonicalBotCancelParams,
     CanonicalBotCancelResult,
+    CanonicalBotDeliverParams,
     RelayAgentRow,
 )
 
@@ -24,7 +31,7 @@ class BotRelayCommand(StrEnum):
     SETTLE = "bot_relay.settle"
 
 
-class BotRelayApi:
+class BotRelayMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -36,10 +43,14 @@ class BotRelayApi:
         author_id: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> CanonicalBotCancelResult:
-        rpc_reply = await self._executor.call(
-            BotRelayCommand.CANCEL, timeout, id=id, profile=profile, author_id=author_id
+        return await self._executor.call_canonical(
+            BotRelayCommand.CANCEL,
+            Contract(CanonicalBotCancelParams, CanonicalBotCancelResult),
+            timeout,
+            id=id,
+            profile=profile,
+            author_id=author_id,
         )
-        return decode_result(CanonicalBotCancelResult, rpc_reply)
 
     async def deliver(
         self,
@@ -57,8 +68,10 @@ class BotRelayApi:
     ) -> BotRelayDeliverResult:
         """Forward an identified DM to the target profile's authority and return
         its delivery receipt."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             BotRelayCommand.DELIVER,
+            Contract(BotRelayDeliverParams, BotRelayDeliverResult),
+            Contract(CanonicalBotDeliverParams, BotRelayDeliverResult),
             timeout,
             id=id,
             message=message,
@@ -70,17 +83,18 @@ class BotRelayApi:
             author=author,
             notification_category=notification_category,
         )
-        return decode_result(BotRelayDeliverResult, rpc_reply)
 
     async def outbox_drain(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> BotRelayOutboxDrainResult:
         """Atomically claim every pending cross-connection envelope queued on this
         gateway."""
-        rpc_reply = await self._executor.call(
-            BotRelayCommand.OUTBOX_DRAIN, timeout, profile=profile
+        return await self._executor.call(
+            BotRelayCommand.OUTBOX_DRAIN,
+            Contract(BotRelayOutboxDrainParams, BotRelayOutboxDrainResult),
+            timeout,
+            profile=profile,
         )
-        return decode_result(BotRelayOutboxDrainResult, rpc_reply)
 
     async def reply(
         self,
@@ -94,8 +108,9 @@ class BotRelayApi:
     ) -> OkResult:
         """Write a relayed reply and/or typed error for an envelope so the sender-
         side waiter resolves."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             BotRelayCommand.REPLY,
+            Contract(BotRelayReplyParams, OkResult),
             timeout,
             id=id,
             profile=profile,
@@ -103,7 +118,6 @@ class BotRelayApi:
             error=error,
             reason=reason,
         )
-        return decode_result(OkResult, rpc_reply)
 
     async def roster_sync(
         self,
@@ -114,10 +128,13 @@ class BotRelayApi:
     ) -> BotRelayRosterSyncResult:
         """Replace this gateway's view of agents on other connections; answers the
         accepted row count."""
-        rpc_reply = await self._executor.call(
-            BotRelayCommand.ROSTER_SYNC, timeout, profile=profile, agents=agents
+        return await self._executor.call(
+            BotRelayCommand.ROSTER_SYNC,
+            Contract(BotRelayRosterSyncParams, BotRelayRosterSyncResult),
+            timeout,
+            profile=profile,
+            agents=agents,
         )
-        return decode_result(BotRelayRosterSyncResult, rpc_reply)
 
     async def settle(
         self,
@@ -130,8 +147,9 @@ class BotRelayApi:
         notification_category: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> BotRelayDeliverResult:
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_canonical(
             BotRelayCommand.SETTLE,
+            Contract(CanonicalBotDeliverParams, BotRelayDeliverResult),
             timeout,
             message=message,
             id=id,
@@ -140,4 +158,3 @@ class BotRelayApi:
             author=author,
             notification_category=notification_category,
         )
-        return decode_result(BotRelayDeliverResult, rpc_reply)

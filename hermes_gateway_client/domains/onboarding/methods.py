@@ -2,13 +2,18 @@
 from enum import StrEnum
 from typing import Literal
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
+
+from hermes_gateway_client.rpc import Contract, RpcExecutor
 
 from .models import (
     OnboardingRunStateResult,
+    OnboardingSetRunParams,
+    OnboardingSkipParams,
     OnboardingSkipResult,
+    OnboardingStartParams,
     OnboardingStartResult,
+    OnboardingStateParams,
 )
 
 
@@ -19,7 +24,7 @@ class OnboardingCommand(StrEnum):
     STATE = "onboarding.state"
 
 
-class OnboardingApi:
+class OnboardingMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -32,13 +37,13 @@ class OnboardingApi:
     ) -> OnboardingRunStateResult:
         """Write onboarding.run in the root profile's config.yaml; answers the new
         state."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             OnboardingCommand.SET_RUN,
+            Contract(OnboardingSetRunParams, OnboardingRunStateResult),
             timeout,
             run=run,
             mark_profile_offered=mark_profile_offered,
         )
-        return decode_result(OnboardingRunStateResult, rpc_reply)
 
     async def skip(
         self,
@@ -49,10 +54,13 @@ class OnboardingApi:
     ) -> OnboardingSkipResult:
         """Skip setup: end the session's onboarding run and close the card that
         waits."""
-        rpc_reply = await self._executor.call(
-            OnboardingCommand.SKIP, timeout, session_id=session_id, profile=profile
+        return await self._executor.call(
+            OnboardingCommand.SKIP,
+            Contract(OnboardingSkipParams, OnboardingSkipResult),
+            timeout,
+            session_id=session_id,
+            profile=profile,
         )
-        return decode_result(OnboardingSkipResult, rpc_reply)
 
     async def start(
         self,
@@ -66,8 +74,9 @@ class OnboardingApi:
     ) -> OnboardingStartResult:
         """Open the onboarding chat in the default profile: create it, write its
         run record and play the opening."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call(
             OnboardingCommand.START,
+            Contract(OnboardingStartParams, OnboardingStartResult),
             timeout,
             rerun=rerun,
             fresh_launch=fresh_launch,
@@ -75,14 +84,15 @@ class OnboardingApi:
             facts_source=facts_source,
             locale=locale,
         )
-        return decode_result(OnboardingStartResult, rpc_reply)
 
     async def state(
         self, *, assume_fresh: bool | MISSING = MISSING, timeout: float = 30
     ) -> OnboardingRunStateResult:
         """Whether desktop first-run onboarding is due, and the chat in progress;
         reads the root profile's config."""
-        rpc_reply = await self._executor.call(
-            OnboardingCommand.STATE, timeout, assume_fresh=assume_fresh
+        return await self._executor.call(
+            OnboardingCommand.STATE,
+            Contract(OnboardingStateParams, OnboardingRunStateResult),
+            timeout,
+            assume_fresh=assume_fresh,
         )
-        return decode_result(OnboardingRunStateResult, rpc_reply)

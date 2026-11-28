@@ -2,17 +2,18 @@
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import RequestAnswerResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import RequestAnswerParams, RequestAnswerResult
 
 
 class RequestCommand(StrEnum):
     ANSWER = "request.answer"
 
 
-class RequestApi:
+class RequestMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -26,7 +27,11 @@ class RequestApi:
     ) -> RequestAnswerResult:
         """Answer an open server→client request from a client that never received
         the frame."""
-        rpc_reply = await self._executor.call(
-            RequestCommand.ANSWER, timeout, id=id, result=result, profile=profile
+        return await self._executor.call(
+            RequestCommand.ANSWER,
+            Contract(RequestAnswerParams, RequestAnswerResult),
+            timeout,
+            id=id,
+            result=result,
+            profile=profile,
         )
-        return decode_result(RequestAnswerResult, rpc_reply)

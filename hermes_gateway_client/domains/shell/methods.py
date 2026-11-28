@@ -2,17 +2,18 @@
 from enum import StrEnum
 from typing import overload
 
-from hermes_gateway_client._compat import MISSING
-from hermes_gateway_client.rpc import RpcExecutor, decode_result
+from pydantic import MISSING
 
-from .models import ShellExecResult
+from hermes_gateway_client.rpc import Contract, RpcExecutor
+
+from .models import CanonicalShellExecParams, ShellExecParams, ShellExecResult
 
 
 class ShellCommand(StrEnum):
     EXEC = "shell.exec"
 
 
-class ShellApi:
+class ShellMethods:
     def __init__(self, executor: RpcExecutor) -> None:
         self._executor = executor
 
@@ -43,11 +44,12 @@ class ShellApi:
     ) -> ShellExecResult:
         """Run a safe (non-dangerous) shell command captured for ``!cmd`` / inline
         substitution."""
-        rpc_reply = await self._executor.call(
+        return await self._executor.call_negotiated(
             ShellCommand.EXEC,
+            Contract(ShellExecParams, ShellExecResult),
+            Contract(CanonicalShellExecParams, ShellExecResult),
             timeout,
             command=command,
             profile=profile,
             session_id=session_id,
         )
-        return decode_result(ShellExecResult, rpc_reply)

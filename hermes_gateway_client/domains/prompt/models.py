@@ -3,12 +3,12 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from hermes_gateway_client._model import IncomingModel, RequestParams
 from hermes_gateway_client.domains.models import (
     AdmissionStatus,
     CanonicalSessionRef,
     CanonicalVoiceStopped,
 )
+from hermes_gateway_client.validation import IncomingModel, RequestParams
 
 
 class CanonicalAttachment(BaseModel):

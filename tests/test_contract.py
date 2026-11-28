@@ -1,52 +1,89 @@
 import asyncio
 import inspect
-from typing import get_type_hints
+from typing import Any, get_type_hints
 
 import pytest
 from pydantic import ValidationError
 
 from hermes_gateway_client import GatewayDisconnectedError, HermesGatewayClient
-from hermes_gateway_client._model import RequestParams
-from hermes_gateway_client.api import GatewayFacade
 from hermes_gateway_client.channel import Channel, decode
-from hermes_gateway_client.codegen import identifier
-from hermes_gateway_client.domains import VoiceApi
+from hermes_gateway_client.domains import VoiceMethods
 from hermes_gateway_client.domains.a2a.models import A2aForwardParams, A2aForwardResult
+from hermes_gateway_client.domains.approval.models import ApprovalResult
+from hermes_gateway_client.domains.gateway.models import PingParams
 from hermes_gateway_client.domains.models import CanonicalSessionRef
-from hermes_gateway_client.models import (
-    ApprovalResult,
-    PingParams,
-    SeedMessage,
-    VoiceToggleParams,
-)
-from hermes_gateway_client.registry import (
-    CANONICAL_METHODS,
-    CLIENT_METHODS,
-    NOTIFICATIONS,
-    SERVER_REQUESTS,
-)
-from hermes_gateway_client.rpc import RpcExecutor
+from hermes_gateway_client.domains.session.models import SeedMessage
+from hermes_gateway_client.events import SERVER_REQUESTS, EventType
+from hermes_gateway_client.facade import GatewayFacade
+from hermes_gateway_client.rpc import Contract, Dialect, RpcExecutor
 from hermes_gateway_client.testing import FakeGateway
+from hermes_gateway_client.validation import RequestParams
 
 
-def test_all_pinned_methods_have_facade_entries():
-    async def invoke(method, params, timeout):
-        raise AssertionError(method)
+class _RecordedError(Exception):
+    """Stops a generated method once its executor call has been recorded."""
 
-    facade = GatewayFacade(RpcExecutor(invoke, CLIENT_METHODS))
-    functions = []
-    for method in CLIENT_METHODS | CANONICAL_METHODS:
-        namespace, dot, leaf = method.partition(".")
-        owner = getattr(facade, identifier(namespace)) if dot else facade
-        fn = getattr(owner, identifier(leaf or method))
-        functions.append(fn)
-        schemas = [
-            table[method][0]
-            for table in (CLIENT_METHODS, CANONICAL_METHODS)
-            if method in table
-        ]
+
+class RecordingExecutor(RpcExecutor):
+    """Records the contracts and fields each generated method passes on."""
+
+    def __init__(self) -> None:
+        async def unused(method: str, params: Any, timeout: float) -> dict[str, Any]:
+            raise AssertionError(method, params, timeout)
+
+        super().__init__(unused, Dialect.LEGACY)
+        self.calls: dict[str, tuple[str, tuple[Contract, ...], set[str]]] = {}
+
+    def _record(
+        self, kind: str, method: str, contracts: tuple[Contract, ...], fields: set[str]
+    ):
+        assert method not in self.calls, method
+        self.calls[method] = (kind, contracts, fields)
+        raise _RecordedError
+
+    async def call(self, method, contract, _timeout, /, **fields):
+        self._record("any", method, (contract,), set(fields))
+
+    async def call_canonical(self, method, contract, _timeout, /, **fields):
+        self._record("canonical", method, (contract,), set(fields))
+
+    async def call_negotiated(self, method, legacy, canonical, _timeout, /, **fields):
+        self._record("negotiated", method, (legacy, canonical), set(fields))
+
+
+def generated_methods(facade: GatewayFacade):
+    owners = [
+        facade,
+        *(value for name, value in vars(facade).items() if name[0] != "_"),
+    ]
+    for owner in owners:
+        for name, function in inspect.getmembers(owner, inspect.iscoroutinefunction):
+            if not name.startswith("_"):
+                yield function
+
+
+async def test_generated_signatures_match_the_schemas_they_send():
+    executor = RecordingExecutor()
+    facade = GatewayFacade(executor)
+    for function in generated_methods(facade):
+        signature = inspect.signature(function)
+        required = {
+            name for name, p in signature.parameters.items() if p.default is p.empty
+        }
+        seen = set(executor.calls)
+        with pytest.raises(_RecordedError):
+            await function(**dict.fromkeys(required))
+        (method,) = set(executor.calls) - seen
+        _, contracts, sent = executor.calls[method]
+        schemas = [contract.params for contract in contracts]
         fields = set().union(*(schema.model_fields for schema in schemas))
-        required = set.intersection(
+        deadline = "rpc_timeout" if "timeout" in fields else "timeout"
+        assert sent == fields, method
+        assert signature.parameters.keys() == fields | {deadline}, method
+        assert all(p.kind == p.KEYWORD_ONLY for p in signature.parameters.values()), (
+            method
+        )
+        assert required == set.intersection(
             *(
                 {
                     name
@@ -55,25 +92,16 @@ def test_all_pinned_methods_have_facade_entries():
                 }
                 for schema in schemas
             )
-        )
-        deadline = "rpc_timeout" if "timeout" in fields else "timeout"
-        signature = inspect.signature(fn)
-        assert signature.parameters.keys() == fields | {deadline}, method
-        assert all(p.kind == p.KEYWORD_ONLY for p in signature.parameters.values()), (
-            method
-        )
-        assert {
-            p.name for p in signature.parameters.values() if p.default is p.empty
-        } == required, method
-        assert get_type_hints(fn).keys() == fields | {deadline, "return"}, method
+        ), method
+        assert get_type_hints(function).keys() == fields | {deadline, "return"}, method
         assert all(issubclass(schema, RequestParams) for schema in schemas)
-    assert len(set(functions)) == len(functions)
-    assert (
-        len(CLIENT_METHODS),
-        len(CANONICAL_METHODS),
-        len(NOTIFICATIONS),
-        len(SERVER_REQUESTS),
-    ) == (265, 54, 80, 16)
+    kinds = [kind for kind, _, _ in executor.calls.values()]
+    assert {kind: kinds.count(kind) for kind in set(kinds)} == {
+        "any": 244,
+        "canonical": 29,
+        "negotiated": 21,
+    }
+    assert (len(EventType), len(SERVER_REQUESTS)) == (80, 16)
 
 
 async def test_generated_calls_pass_models_and_preserve_wire_fields():
@@ -85,19 +113,13 @@ async def test_generated_calls_pass_models_and_preserve_wire_fields():
             return {"result": {"enabled": False, "record_key": "v", "tts": False}}
         return {"result": {"blocked": False, "code": 0, "output": ""}}
 
-    class RecordingExecutor(RpcExecutor):
-        async def execute(self, *, method, params, timeout):
-            if method == "voice.toggle":
-                assert isinstance(params, VoiceToggleParams)
-            return await super().execute(method=method, params=params, timeout=timeout)
-
-    facade = GatewayFacade(RecordingExecutor(request, CLIENT_METHODS))
-    assert isinstance(facade.voice, VoiceApi)
+    facade = GatewayFacade(RpcExecutor(request, Dialect.LEGACY))
+    assert isinstance(facade.voice, VoiceMethods)
     assert (await facade.voice.toggle()).enabled is False
     await facade.voice.toggle(action="off", profile=None, timeout=8)
     await facade.cli.exec(argv=["version"], timeout=0, rpc_timeout=4)
     with pytest.raises(ValidationError):
-        await facade.cli.exec(argv=["version"], timeout="0")
+        await facade.cli.exec(argv=["version"], timeout="0")  # ty: ignore[invalid-argument-type]
     assert sent == [
         ("voice.toggle", {}, 30),
         ("voice.toggle", {"action": "off", "profile": None}, 8),
@@ -134,7 +156,7 @@ async def test_stalled_event_consumer_closes_connection():
     errors = asyncio.Queue()
     started = asyncio.Event()
 
-    async def event(frame):
+    async def event(_frame):
         started.set()
         await asyncio.Future()
 
@@ -142,7 +164,12 @@ async def test_stalled_event_consumer_closes_connection():
         raise AssertionError(frame)
 
     channel = Channel(
-        transport, event, request, errors.put_nowait, queue_size=1, stall_timeout=0.05
+        transport,
+        on_event=event,
+        on_request=request,
+        on_error=errors.put_nowait,
+        queue_size=1,
+        stall_timeout=0.05,
     )
     channel.start(ready, heartbeat=False)
     try:
@@ -152,7 +179,7 @@ async def test_stalled_event_consumer_closes_connection():
         for _ in range(3):
             gateway.event("message.delta", {"text": "part"})
         with pytest.raises(GatewayDisconnectedError):
-            await pending
+            await asyncio.wait_for(pending, 1)
         await asyncio.wait_for(errors.get(), 1)
     finally:
         await channel.close()
@@ -161,7 +188,7 @@ async def test_stalled_event_consumer_closes_connection():
 async def test_connect_registers_server_handlers_before_handshake():
     gateway = FakeGateway()
 
-    async def approve(req):
+    async def approve(_req):
         return ApprovalResult(choice="deny")
 
     async with HermesGatewayClient.connect(
