@@ -8,7 +8,6 @@ from hermes_gateway_client import (
     GatewayError,
     HermesGatewayClient,
 )
-from hermes_gateway_client._generated.registry import NOTIFICATIONS
 from hermes_gateway_client.events import (
     ApprovalRequest,
     ClarifyRequest,
@@ -19,6 +18,7 @@ from hermes_gateway_client.events import (
     ToolStart,
     TurnEvent,
 )
+from hermes_gateway_client.registry import NOTIFICATIONS
 from hermes_gateway_client.testing import FakeGateway
 
 

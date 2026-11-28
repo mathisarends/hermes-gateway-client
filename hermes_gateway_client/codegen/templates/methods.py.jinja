@@ -1,0 +1,19 @@
+{% macro method(rpc) %}
+{% if rpc.overloaded %}
+{% for variant in rpc.variants %}
+    @overload
+    async def {{ rpc.function }}(self, params: {{ variant.params }}, *, timeout: float = 30) -> {{ variant.result }}: ...
+{% endfor %}
+{% endif %}
+    async def {{ rpc.function }}(
+        self, params: {{ rpc.params | join(" | ") }}{% if rpc.optional %} | None = None{% endif %}, *, timeout: float = 30
+    ) -> {{ rpc.results | join(" | ") }}:
+{% if rpc.summary %}
+        {{ rpc.summary | docstring | indent(8) }}
+{% endif %}
+        return await self._call(
+            {{ rpc.name | repr }}, params,
+            {% if rpc.results | length == 1 %}{{ rpc.results[0] }}{% else %}({{ rpc.results | join(", ") }}){% endif %},
+            timeout=timeout,
+        )
+{% endmacro %}

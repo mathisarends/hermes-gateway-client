@@ -4,16 +4,16 @@ import pytest
 from pydantic import ValidationError
 
 from hermes_gateway_client import GatewayDisconnectedError, HermesGatewayClient
-from hermes_gateway_client._generated.api import GatewayFacade
-from hermes_gateway_client._generated.registry import (
+from hermes_gateway_client.api import GatewayFacade
+from hermes_gateway_client.channel import Channel, decode
+from hermes_gateway_client.codegen import identifier
+from hermes_gateway_client.models import ApprovalResult, PingParams, SeedMessage
+from hermes_gateway_client.registry import (
     CANONICAL_METHODS,
     CLIENT_METHODS,
     NOTIFICATIONS,
     SERVER_REQUESTS,
 )
-from hermes_gateway_client.channel import Channel, decode
-from hermes_gateway_client.codegen import identifier
-from hermes_gateway_client.models import ApprovalResult, PingParams, SeedMessage
 from hermes_gateway_client.testing import FakeGateway
 
 

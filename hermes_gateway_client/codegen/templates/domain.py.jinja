@@ -1,0 +1,14 @@
+{% from "methods.py.jinja" import method %}
+{% if methods | selectattr("overloaded") | list %}
+from typing import overload
+{% endif %}
+{% for package, names in imports.items() %}
+from {{ package }} import {{ names | join(", ") }}
+{% endfor %}
+from hermes_gateway_client.rpc import RpcNamespace
+
+
+class {{ class_name }}(RpcNamespace):
+{% for rpc in methods %}
+{{ method(rpc) }}
+{% endfor %}

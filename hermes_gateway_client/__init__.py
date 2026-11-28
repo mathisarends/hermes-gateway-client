@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 
 def __getattr__(name: str) -> type:
-    # The generator entry point must work even when _generated is absent.
+    # The generator entry point must work even before the contract bindings exist.
     if name == "HermesGatewayClient":
         from .client import HermesGatewayClient
 

@@ -6,8 +6,8 @@ import asyncio
 import json
 from typing import Any
 
-from ._generated.registry import SERVER_REQUESTS
 from .channel import Frame
+from .registry import SERVER_REQUESTS
 from .transport import Connection, Transport
 
 

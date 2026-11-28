@@ -4,39 +4,11 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
-from typing import Annotated, Literal
+from collections.abc import AsyncIterator
 
-from pydantic import BaseModel, Field, PrivateAttr
-
-from ._generated.events import GatewayEvent, MessageComplete, ServerRequestType
 from .errors import GatewayDisconnectedError, GatewayError
-from .models import ApprovalRequestParams, ClarifyRequestParams, MessageCompletePayload
-
-ApprovalChoice = Literal["once", "session", "always", "deny"]
-
-
-class ApprovalRequest(BaseModel):
-    type: Literal[ServerRequestType.APPROVAL] = ServerRequestType.APPROVAL
-    payload: ApprovalRequestParams
-    _reply: Callable[[ApprovalChoice], Awaitable[None]] = PrivateAttr()
-
-    async def respond(self, choice: ApprovalChoice) -> None:
-        await self._reply(choice)
-
-
-class ClarifyRequest(BaseModel):
-    type: Literal[ServerRequestType.CLARIFY] = ServerRequestType.CLARIFY
-    payload: ClarifyRequestParams
-    _reply: Callable[[dict[str, str | None]], Awaitable[None]] = PrivateAttr()
-
-    async def respond(self, *, answers: Mapping[str, str | None]) -> None:
-        await self._reply(dict(answers))
-
-
-TurnEvent = Annotated[
-    GatewayEvent | ApprovalRequest | ClarifyRequest, Field(discriminator="type")
-]
+from .events import MessageComplete, TurnEvent
+from .models import MessageCompletePayload
 
 
 class Turn:

@@ -8,8 +8,7 @@ from contextlib import asynccontextmanager
 from typing import Literal
 from uuid import uuid4
 
-from ._generated.api import GatewayFacade
-from ._generated.events import GatewayEvent, MessageComplete
+from .api import GatewayFacade
 from .channel import Frame, UnhandledRequest
 from .errors import (
     GatewayDisconnectedError,
@@ -17,6 +16,14 @@ from .errors import (
     GatewayNotSentError,
     GatewayRPCError,
 )
+from .events import (
+    ApprovalRequest,
+    ClarifyRequest,
+    GatewayEvent,
+    MessageComplete,
+    TurnEvent,
+)
+from .events.requests import ApprovalChoice
 from .models import (
     AdmissionStatus,
     ApprovalRequestParams,
@@ -32,7 +39,7 @@ from .models import (
     PromptSubmitParams,
     SessionCreateParams,
 )
-from .turns import ApprovalChoice, ApprovalRequest, ClarifyRequest, Turn, TurnEvent
+from .turns import Turn
 
 
 class Sessions:

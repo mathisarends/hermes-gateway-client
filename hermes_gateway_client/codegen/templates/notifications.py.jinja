@@ -1,0 +1,40 @@
+from collections.abc import Awaitable, Callable
+from enum import StrEnum
+from typing import Annotated, Literal, TypedDict
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from hermes_gateway_client.models import {{ models | join(", ") }}
+
+
+class EventType(StrEnum):
+{% for name in notifications | sort %}
+    {{ name | member }} = {{ name | repr }}
+{% endfor %}
+
+
+class ServerRequestType(StrEnum):
+{% for name in requests | sort %}
+    {{ name | member }} = {{ name | repr }}
+{% endfor %}
+
+
+class EventEnvelope(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    session_id: str | None = None
+    admission_id: str | None = None
+
+{% for name, op in notifications | dictsort %}
+
+class {{ name | class_name }}(EventEnvelope):
+    type: Literal[EventType.{{ name | member }}] = EventType.{{ name | member }}
+    payload: {{ op.params }}
+{% endfor %}
+
+GatewayEvent = Annotated[{{ variants | join(" | ") }}, Field(discriminator="type")]
+
+ServerHandlers = TypedDict("ServerHandlers", {
+{% for name, op in requests | dictsort %}
+    {{ name | repr }}: Callable[[{{ op.params }}], Awaitable[{{ op.result }}]],
+{% endfor %}
+}, total=False)

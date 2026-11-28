@@ -16,9 +16,7 @@ def main() -> None:
     parser.add_argument(
         "--contract", type=Path, help="Read a local copy of the contract"
     )
-    parser.add_argument(
-        "--output", type=Path, default=Path("hermes_gateway_client/_generated")
-    )
+    parser.add_argument("--output", type=Path, default=Path("hermes_gateway_client"))
     parser.add_argument(
         "--check", action="store_true", help="Fail if the checked-in sources differ"
     )

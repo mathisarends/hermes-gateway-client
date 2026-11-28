@@ -1,0 +1,23 @@
+{% from "methods.py.jinja" import method %}
+{% if methods | selectattr("overloaded") | list %}
+from typing import overload
+{% endif %}
+{% if models %}
+from hermes_gateway_client.models import {{ models | join(", ") }}
+{% endif %}
+from hermes_gateway_client.rpc import Invoke, RpcNamespace
+{% for module, cls in namespaces.items() %}
+from hermes_gateway_client.domains.{{ module }}.api import {{ cls }}
+{% endfor %}
+
+
+class GatewayFacade(RpcNamespace):
+    def __init__(self, invoke: Invoke) -> None:
+        super().__init__(invoke)
+{% for module, cls in namespaces.items() %}
+        self.{{ module }} = {{ cls }}(invoke)
+{% endfor %}
+
+{% for rpc in methods %}
+{{ method(rpc) }}
+{% endfor %}

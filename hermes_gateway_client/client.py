@@ -7,22 +7,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from ._generated.api import GatewayFacade
-from ._generated.events import GatewayEvent, ServerHandlers
-from ._generated.models import (
-    ApprovalRequestParams,
-    CanonicalClientIdentity,
-    ClarifyRequestParams,
-    ClientCapabilitiesParams,
-    ClientCapabilitiesResult,
-    GatewayReadyPayload,
-)
-from ._generated.registry import (
-    CANONICAL_METHODS,
-    CLIENT_METHODS,
-    NOTIFICATIONS,
-    SERVER_REQUESTS,
-)
+from .api import GatewayFacade
 from .channel import Channel, Frame, UnhandledRequest, decode, event_params
 from .errors import (
     GatewayConnectError,
@@ -30,6 +15,16 @@ from .errors import (
     GatewayProtocolError,
     GatewayRPCError,
 )
+from .events import GatewayEvent, ServerHandlers
+from .models import (
+    ApprovalRequestParams,
+    CanonicalClientIdentity,
+    ClarifyRequestParams,
+    ClientCapabilitiesParams,
+    ClientCapabilitiesResult,
+    GatewayReadyPayload,
+)
+from .registry import CANONICAL_METHODS, CLIENT_METHODS, NOTIFICATIONS, SERVER_REQUESTS
 from .sessions import Sessions
 from .transport import Connection, Transport, WebSocketTransport
 

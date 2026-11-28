@@ -16,7 +16,11 @@ architecture:
       may_depend_on: [errors, transport]
     contract:
       modules:
-        - hermes_gateway_client._generated
+        - hermes_gateway_client.api
+        - hermes_gateway_client.domains
+        - hermes_gateway_client.events
+        - hermes_gateway_client.registry
+        - hermes_gateway_client._compat
         - hermes_gateway_client.rpc
         - hermes_gateway_client.models
     generator:
