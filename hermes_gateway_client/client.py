@@ -14,7 +14,7 @@ from ._generated.models import (
     CanonicalClientIdentity, ClientCapabilitiesParams, ClientCapabilitiesResult, GatewayReadyPayload,
 )
 from ._generated.registry import CANONICAL_METHODS, CLIENT_METHODS, NOTIFICATIONS, SERVER_REQUESTS
-from .channel import Channel, Frame, decode, event_params
+from .channel import Channel, Frame, UnhandledRequest, decode, event_params
 from .errors import GatewayConnectError, GatewayDisconnectedError, GatewayProtocolError, GatewayRPCError
 from .transport import Connection, Transport, WebSocketTransport
 
@@ -193,12 +193,8 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
         method = frame["method"]
         handler = self._handlers.get(method)
         if handler is None:
-            raise GatewayRPCError(-32601, f"Unhandled server request {method}")
+            raise UnhandledRequest(method)
         p, r = SERVER_REQUESTS[method]
         params = incoming(p, frame.get("params", {}), frame)
-        try:
-            result = await handler(params)
-        except GatewayRPCError as exc:
-            # An RPC error raised inside a user handler is an internal handler failure.
-            raise RuntimeError(f"Server request handler failed for {method}") from exc
+        result = await handler(params)
         return outgoing(r, result)

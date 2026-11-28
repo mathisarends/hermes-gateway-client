@@ -16,6 +16,13 @@ from .transport import Transport
 Frame = dict[str, Any]
 EventHandler = Callable[[Frame], Awaitable[None]]
 RequestHandler = Callable[[Frame], Awaitable[Any]]
+HEARTBEAT_INTERVAL = 15.0
+HEARTBEAT_DEADLINE = 45.0
+
+
+class UnhandledRequest(GatewayRPCError):
+    def __init__(self, method: str):
+        super().__init__(-32601, f"Unhandled server request {method}")
 
 
 def decode(raw: str) -> Frame:
@@ -49,6 +56,8 @@ class Channel:
         self._requests: dict[str | int, asyncio.Task[None]] = {}
         self._tasks: set[asyncio.Task[None]] = set()
         self._ids = itertools.count(1)
+        self._pings: set[str] = set()
+        self._last_response = 0.0
         self.closed = asyncio.Event()
         self.failure: Exception | None = None
         self._closing: asyncio.Task[None] | None = None
@@ -79,9 +88,15 @@ class Channel:
             self._spawn(self._heartbeat())
 
     async def _heartbeat(self) -> None:
+        clock = asyncio.get_running_loop().time
+        self._last_response = clock()
         while True:
-            await asyncio.sleep(15)
-            await self.request("gateway.ping", {}, 30)
+            await asyncio.sleep(HEARTBEAT_INTERVAL)
+            if self._pings and clock() - self._last_response >= HEARTBEAT_DEADLINE:
+                raise GatewayDisconnectedError("Heartbeat acknowledgement timed out")
+            ident = f"heartbeat-{next(self._ids)}"
+            self._pings.add(ident)
+            await self.transport.send(json.dumps({"jsonrpc": "2.0", "id": ident, "method": "gateway.ping", "params": {}}))
 
     def _stop(self, cause: Exception | None = None) -> None:
         if self.closed.is_set():
@@ -132,7 +147,12 @@ class Channel:
             frame = decode(await self.transport.recv())
             ident = frame.get("id")
             if "method" not in frame:
-                if type(ident) is int and (future := self._pending.get(ident)) and not future.done():
+                if isinstance(ident, str) and ident in self._pings:
+                    self._pings.clear()
+                    self._last_response = asyncio.get_running_loop().time()
+                elif type(ident) is int and (future := self._pending.get(ident)) and not future.done():
+                    self._pings.clear()
+                    self._last_response = asyncio.get_running_loop().time()
                     self._response(frame, future)
             elif "id" in frame:
                 if (not isinstance(ident, (str, int)) or isinstance(ident, bool)
@@ -165,7 +185,7 @@ class Channel:
         try:
             try:
                 reply["result"] = await self._request(frame)
-            except GatewayRPCError as exc:
+            except UnhandledRequest as exc:
                 reply["error"] = {"code": exc.code, "message": exc.message}
             except Exception as exc:
                 reply["error"] = {"code": -32603, "message": "Internal error"}

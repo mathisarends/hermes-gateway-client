@@ -16,4 +16,8 @@ codegen = ["datamodel-code-generator==0.104.0"]
 hermes-gateway-codegen = "hermes_gateway_client.codegen:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "mypy>=1.17"]
+dev = ["pytest>=8", "pytest-asyncio>=1", "mypy>=1.17"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
