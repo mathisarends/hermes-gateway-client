@@ -34,7 +34,8 @@ updates:
 
 def isolated_environment(home: Path, hermes: Path, model_port: int) -> dict[str, str]:
     """Write a fresh home and return the environment that confines Hermes to it."""
-    hermes_home = home / ".hermes"
+    # Hermes guards the default location, ~/.hermes, against being used by tests.
+    hermes_home = home / "profile"
     temp = home / "tmp"
     for directory in (hermes_home, temp, home / "local", home / "roaming"):
         directory.mkdir(parents=True)

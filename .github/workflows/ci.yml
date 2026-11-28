@@ -102,9 +102,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CLIENT: src/stock_desk/hermes
-    defaults:
-      run:
-        working-directory: examples/generated_client
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -116,14 +113,22 @@ jobs:
         with:
           name: wheel
           path: dist
+      - name: Copy the application out of this repository and its settings
+        run: |
+          cp -r examples/generated_client "$RUNNER_TEMP/application"
+          echo "APPLICATION=$RUNNER_TEMP/application" >> "$GITHUB_ENV"
       - name: Install the generator apart from the project
         run: uv tool install "$(ls "$GITHUB_WORKSPACE"/dist/*.whl)[codegen]"
-      - run: hermes-gateway-codegen generate "$CLIENT" --version ${{ matrix.hermes }}
-      - run: hermes-gateway-codegen check "$CLIENT"
-      - run: uv sync
-      - run: uvx ty==0.0.112 check --python .venv
+      - name: Generate, check and type-check the client
+        run: |
+          cd "$APPLICATION"
+          hermes-gateway-codegen generate "$CLIENT" --version ${{ matrix.hermes }}
+          hermes-gateway-codegen check "$CLIENT"
+          uv sync
+          uvx ty==0.0.112 check --python .venv --error-on-warning
       - name: Import without the library installed
         run: |
+          cd "$APPLICATION"
           if uv run --no-sync python -c "import hermes_gateway_client"; then exit 1; fi
           uv run --no-sync python -c "import stock_desk.__main__, stock_desk.hermes.testing"
 
