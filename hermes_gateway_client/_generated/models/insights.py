@@ -8,17 +8,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class InsightsGetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     days: Annotated[int | None, Field(title="Days")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class InsightsGetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     days: Annotated[int, Field(title="Days")]
     sessions: Annotated[int, Field(title="Sessions")]
     messages: Annotated[int, Field(title="Messages")]

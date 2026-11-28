@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ClarifyLockParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     request_id: Annotated[str, Field(title="Request Id")]
     question_id: Annotated[str, Field(title="Question Id")]
     answer: Annotated[Any, Field(title="Answer")] = ""
@@ -18,17 +16,13 @@ class ClarifyLockParams(BaseModel):
 
 
 class ClarifyLockResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[Literal["ok", "expired"], Field(title="ClarifyLockStatus")]
     remaining: Annotated[list[str] | None, Field(title="Remaining")] = None
 
 
 class ClarifyQuestion(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     qid: Annotated[str, Field(title="Qid")]
     question: Annotated[str, Field(title="Question")]
     choices: Annotated[list[str] | None, Field(title="Choices")] = None
@@ -36,18 +30,14 @@ class ClarifyQuestion(BaseModel):
 
 
 class ClarifyRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     questions: Annotated[list[ClarifyQuestion], Field(title="Questions")]
     answers: Annotated[dict[str, str | None] | None, Field(title="Answers")] = None
 
 
 class ClarifyRespondParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     execution_generation: Annotated[int, Field(title="Execution Generation")]
     prompt_id: Annotated[str, Field(title="Prompt Id")]
@@ -55,9 +45,7 @@ class ClarifyRespondParams(BaseModel):
 
 
 class ClarifyResult(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     answers: Annotated[dict[str, str | None] | None, Field(title="Answers")] = None
     outcome: Annotated[
         Literal["submitted", "timed_out", "cancelled"] | None, Field(title="Outcome")

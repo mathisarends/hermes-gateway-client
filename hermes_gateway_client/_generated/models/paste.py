@@ -8,16 +8,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class PasteCollapseParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     text: Annotated[str | None, Field(title="Text")] = None
 
 
 class PasteCollapseResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     placeholder: Annotated[str, Field(title="Placeholder")]
     path: Annotated[str, Field(title="Path")]
     lines: Annotated[int, Field(title="Lines")]

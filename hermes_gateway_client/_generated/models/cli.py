@@ -8,18 +8,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class CliExecParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     argv: Annotated[list[str], Field(title="Argv")]
     timeout: Annotated[int | None, Field(title="Timeout")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class CliExecResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     blocked: Annotated[bool, Field(title="Blocked")]
     code: Annotated[int, Field(title="Code")]
     output: Annotated[str, Field(title="Output")]

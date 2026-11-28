@@ -8,8 +8,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class StatusUpdatePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[str, Field(title="Kind")]
     text: Annotated[str, Field(title="Text")]

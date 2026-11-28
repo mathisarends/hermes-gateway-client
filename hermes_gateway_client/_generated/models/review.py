@@ -8,7 +8,5 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ReviewSummaryPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str, Field(title="Text")]

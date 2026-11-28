@@ -10,31 +10,23 @@ from .shared import SkinPayload
 
 
 class GatewayCapabilitiesResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     per_session_exclusive_submit: Annotated[
         bool, Field(title="Per Session Exclusive Submit")
     ]
 
 
 class PingParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
 
 
 class PingResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     pong: Annotated[bool, Field(title="Pong")]
 
 
 class GatewayReadyPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     skin: SkinPayload
     change_events: Annotated[bool, Field(title="Change Events")]
     replay_epoch: Annotated[str, Field(title="Replay Epoch")]

@@ -14,9 +14,7 @@ class Session(RootModel[str]):
 
 
 class ClientActivityParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     sessions: Annotated[list[Session], Field(max_length=16, title="Sessions")]
     idle_seconds: Annotated[float, Field(ge=0.0, title="Idle Seconds")]
     basis: Annotated[Literal["system", "page"], Field(title="Basis")]
@@ -25,18 +23,14 @@ class ClientActivityParams(BaseModel):
 
 
 class ClientCapabilitiesParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     server_requests: Annotated[bool, Field(title="Server Requests")] = False
     desktop_local: Annotated[bool, Field(title="Desktop Local")] = False
     client: CanonicalClientIdentity | None = None
 
 
 class ClientCapabilitiesResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     server_requests: Annotated[list[str], Field(title="Server Requests")]
     declines_not_shown: Annotated[bool, Field(title="Declines Not Shown")] = False
     canonical_clarify_batch: Annotated[bool, Field(title="Canonical Clarify Batch")] = (
@@ -46,6 +40,4 @@ class ClientCapabilitiesResult(BaseModel):
 
 
 class EmptyResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")

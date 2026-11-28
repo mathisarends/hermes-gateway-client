@@ -33,12 +33,7 @@ def test_all_pinned_methods_have_facade_entries():
         len(CANONICAL_METHODS),
         len(NOTIFICATIONS),
         len(SERVER_REQUESTS),
-    ) == (
-        265,
-        54,
-        80,
-        16,
-    )
+    ) == (265, 54, 80, 16)
 
 
 def test_outgoing_models_and_enums():
@@ -80,20 +75,16 @@ async def test_stalled_event_consumer_closes_connection():
         await channel.close()
 
 
-async def test_unsubscribe_and_reinstall_same_server_handler():
+async def test_connect_registers_server_handlers_before_handshake():
     gateway = FakeGateway()
 
     async def approve(req):
         return ApprovalResult(choice="deny")
 
-    def setup(client):
-        remove = client.handle("approval")(approve)
-        remove()
-        client.handle("approval")(approve)
-        remove()
-
     async with HermesGatewayClient.connect(
-        gateway.connection, setup=setup, transport_factory=gateway.open
+        gateway.connection,
+        handlers={"approval": approve},
+        transport_factory=gateway.open,
     ):
         await gateway.receive()
         gateway.request("srq-1", "approval", {"session_id": "s", "request_id": "r"})

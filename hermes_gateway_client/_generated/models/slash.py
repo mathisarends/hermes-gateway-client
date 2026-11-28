@@ -8,18 +8,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class SlashExecParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     command: Annotated[str, Field(title="Command")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SlashExecResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     output: Annotated[str | None, Field(title="Output")] = None
     warning: Annotated[str | None, Field(title="Warning")] = None
     type: Literal["exec", "alias", "plugin", "send", "skill", "prefill"] | None = None

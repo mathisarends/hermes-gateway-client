@@ -8,43 +8,33 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class DisplayImageSwitch(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     current_image: Annotated[str, Field(title="Current Image")]
     target_image: Annotated[str, Field(title="Target Image")]
     containers: Annotated[int, Field(title="Containers")]
 
 
 class DisplayInstallLogPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile_key: Annotated[str, Field(title="Profile Key")]
     line: Annotated[str, Field(title="Line")]
 
 
 class DisplayInstallResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     started: Annotated[bool, Field(title="Started")]
     command: Annotated[str | None, Field(title="Command")] = None
     profile_key: Annotated[str, Field(title="Profile Key")]
 
 
 class DisplayInstallSudoParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     profile_key: Annotated[str, Field(title="Profile Key")]
 
 
 class DisplayLease(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     holder: Annotated[Literal["agent", "human"], Field(title="LeaseHolder")]
     viewer_id: Annotated[None, Field(title="Viewer Id")] = None
     viewer_hash: Annotated[str | None, Field(title="Viewer Hash")] = None
@@ -54,50 +44,38 @@ class DisplayLease(BaseModel):
 
 
 class DisplayLeaseAcquireParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     viewer_id: Annotated[str, Field(title="Viewer Id")]
     reason: Annotated[str | None, Field(title="Reason")] = None
 
 
 class DisplayLeasePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile_key: Annotated[str, Field(title="Profile Key")]
     lease: DisplayLease
 
 
 class DisplayLeaseReleaseParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     viewer_id: Annotated[str | None, Field(title="Viewer Id")] = None
     force: Annotated[bool | None, Field(title="Force")] = None
 
 
 class DisplayLeaseResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     lease: DisplayLease
 
 
 class DisplayObserveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     viewer_id: Annotated[str | None, Field(title="Viewer Id")] = None
 
 
 class DisplayObserveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile: Annotated[str, Field(title="Profile")]
     supported: Annotated[bool, Field(title="Supported")]
     installed: Annotated[bool, Field(title="Installed")]
@@ -124,9 +102,7 @@ class DisplayObserveResult(BaseModel):
 
 
 class DisplayStatus(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile: Annotated[str, Field(title="Profile")]
     supported: Annotated[bool, Field(title="Supported")]
     installed: Annotated[bool, Field(title="Installed")]
@@ -150,9 +126,7 @@ class DisplayStatus(BaseModel):
 
 
 class DisplayStatusPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile: Annotated[str, Field(title="Profile")]
     supported: Annotated[bool, Field(title="Supported")]
     installed: Annotated[bool, Field(title="Installed")]
@@ -176,17 +150,13 @@ class DisplayStatusPayload(BaseModel):
 
 
 class DisplayStopParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     force: Annotated[bool | None, Field(title="Force")] = None
 
 
 class DisplayStopResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile: Annotated[str, Field(title="Profile")]
     supported: Annotated[bool, Field(title="Supported")]
     installed: Annotated[bool, Field(title="Installed")]
@@ -211,17 +181,13 @@ class DisplayStopResult(BaseModel):
 
 
 class DisplaySwitchSandboxImageParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     approve: Annotated[bool, Field(title="Approve")] = True
 
 
 class DisplaySwitchSandboxImageResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile: Annotated[str, Field(title="Profile")]
     supported: Annotated[bool, Field(title="Supported")]
     installed: Annotated[bool, Field(title="Installed")]
@@ -246,9 +212,7 @@ class DisplaySwitchSandboxImageResult(BaseModel):
 
 
 class DisplayThumbnailResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     data_url: Annotated[str | None, Field(title="Data Url")] = None
     suppressed: Annotated[str | None, Field(title="Suppressed")] = None
 
@@ -258,9 +222,7 @@ class LeaseHolder(RootModel[Literal["agent", "human"]]):
 
 
 class DisplayInstallDonePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile_key: Annotated[str, Field(title="Profile Key")]
     code: Annotated[int, Field(title="Code")]
     status: DisplayStatus

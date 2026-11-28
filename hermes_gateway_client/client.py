@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 import asyncio
-from collections import defaultdict
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from typing import Any, Literal, TypeVar
+from typing import Any, Literal, TypeVar, cast
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from ._generated.api import GatewayFacade
-from ._generated.events import Subscriptions, Unsubscribe
+from ._generated.events import GatewayEvent, ServerHandlers
 from ._generated.models import (
+    ApprovalRequestParams,
     CanonicalClientIdentity,
+    ClarifyRequestParams,
     ClientCapabilitiesParams,
     ClientCapabilitiesResult,
     GatewayReadyPayload,
@@ -29,6 +30,7 @@ from .errors import (
     GatewayProtocolError,
     GatewayRPCError,
 )
+from .sessions import Sessions
 from .transport import Connection, Transport, WebSocketTransport
 
 Model = TypeVar("Model", bound=BaseModel)
@@ -57,7 +59,11 @@ def report_error(exc: Exception) -> None:
     )
 
 
-class HermesGatewayClient(GatewayFacade, Subscriptions):
+_EVENT = TypeAdapter[GatewayEvent](GatewayEvent)
+
+
+class HermesGatewayClient(GatewayFacade):
+    sessions: Sessions
     ready: GatewayReadyPayload
     capabilities: ClientCapabilitiesResult
     dialect: Literal["legacy", "canonical"]
@@ -71,9 +77,8 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
     ):
         super().__init__(self._typed_call)
         self._handlers: dict[str, Handler] = {}
-        self._listeners: dict[str, list[Handler]] = defaultdict(list)
-        self._raw: list[Handler] = []
-        self._streams: set[asyncio.Queue[BaseModel]] = set()
+        self._raw: Callable[[Frame], Awaitable[None]] | None = None
+        self._streams: set[asyncio.Queue[GatewayEvent]] = set()
         self._queue_size = queue_size
         self._channel = Channel(
             transport, self._event, self._server_request, on_error, queue_size
@@ -83,9 +88,10 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
     @asynccontextmanager
     async def connect(
         cls,
-        connection: Connection,
+        connection: Connection | Callable[[], Awaitable[Connection]],
         *,
-        setup: Callable[[HermesGatewayClient], None] | None = None,
+        handlers: ServerHandlers | None = None,
+        on_event: Callable[[Frame], Awaitable[None]] | None = None,
         identity: CanonicalClientIdentity | None = None,
         on_error: Callable[[Exception], None] = report_error,
         transport_factory: Callable[
@@ -94,13 +100,16 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
         connect_timeout: float = 15,
         queue_size: int = 256,
     ) -> AsyncIterator[HermesGatewayClient]:
-        """Open one ticket-bearing connection. Register server handlers in setup."""
+        """Open one connection using a ticket or an async provider of fresh tickets."""
         transport = None
         client = None
         try:
             try:
                 async with asyncio.timeout(connect_timeout):
-                    transport = await transport_factory(connection)
+                    descriptor = (
+                        await connection() if callable(connection) else connection
+                    )
+                    transport = await transport_factory(descriptor)
                     if transport.subprotocol != "hermes-gateway-v1":
                         raise GatewayConnectError(
                             "Gateway did not negotiate hermes-gateway-v1"
@@ -118,11 +127,14 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
                     client.dialect = (
                         "canonical" if client.ready.session_authority else "legacy"
                     )
-                    if setup is not None:
-                        setup(client)
+                    client.sessions = Sessions(
+                        client, client.dialect, client._channel.closed, queue_size
+                    )
+                    client._handlers = dict(cast(dict[str, Handler], handlers or {}))
+                    client._raw = on_event
                     client._channel.start(frame, bool(client.ready.heartbeat))
                     client.capabilities = await client.client.capabilities(
-                        ClientCapabilitiesParams(server_requests=bool(client._handlers))
+                        ClientCapabilitiesParams(server_requests=True)
                     )
                     if identity is not None:
                         await client.client.capabilities(
@@ -146,7 +158,7 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
         return (await self._channel.request(method, params, timeout))["result"]
 
     async def _typed_call(
-        self, method: str, params: BaseModel, timeout: float
+        self, method: str, params: BaseModel | None, timeout: float
     ) -> BaseModel:
         entry = CANONICAL_METHODS.get(method) if self.dialect == "canonical" else None
         if entry is None:
@@ -156,47 +168,14 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
                 -32601, f"{method} is unavailable in the {self.dialect} dialect"
             )
         p, r = entry
-        frame = await self._channel.request(method, outgoing(p, params), timeout)
+        frame = await self._channel.request(
+            method, outgoing(p, p() if params is None else params), timeout
+        )
         return incoming(r, frame["result"], frame)
 
-    def _register(self, kind: str, name: str, handler: Handler) -> Unsubscribe:
-        if kind == "on":
-            if name not in NOTIFICATIONS:
-                raise ValueError(f"Unknown notification {name}")
-            return self._listen(self._listeners[name], handler)
-        if name not in SERVER_REQUESTS or name in self._handlers:
-            raise ValueError(f"Unknown or already handled server request {name}")
-        self._handlers[name] = handler
-        active = True
-
-        def remove() -> None:
-            nonlocal active
-            if active:
-                self._handlers.pop(name, None)
-                active = False
-
-        return remove
-
-    @staticmethod
-    def _listen(listeners: list[Handler], handler: Handler) -> Unsubscribe:
-        listeners.append(handler)
-        active = True
-
-        def remove() -> None:
-            nonlocal active
-            if active:
-                listeners.remove(handler)
-                active = False
-
-        return remove
-
-    def on_any(self, handler: Callable[[Frame], Awaitable[None]]) -> Unsubscribe:
-        """Receive the complete event params, including session_id and extension fields."""
-        return self._listen(self._raw, handler)
-
-    async def events(self) -> AsyncIterator[BaseModel]:
-        """Yield validated payloads of known events from the start of iteration."""
-        queue: asyncio.Queue[BaseModel] = asyncio.Queue(self._queue_size)
+    async def events(self) -> AsyncIterator[GatewayEvent]:
+        """Yield discriminated envelopes of known events from the start of iteration."""
+        queue: asyncio.Queue[GatewayEvent] = asyncio.Queue(self._queue_size)
         self._streams.add(queue)
         closed = asyncio.create_task(self._channel.closed.wait())
         try:
@@ -223,34 +202,40 @@ class HermesGatewayClient(GatewayFacade, Subscriptions):
             closed.cancel()
             await asyncio.gather(closed, return_exceptions=True)
 
-    async def _dispatch(self, listeners: list[Handler], value: Any) -> None:
-        for handler in tuple(listeners):
-            try:
-                await handler(value)
-            except Exception as exc:
-                self._channel.report(exc)
-
     async def _event(self, frame: Frame) -> None:
         params = event_params(frame)
-        name = params["type"]
-        await self._dispatch(self._raw, params)
-        model = NOTIFICATIONS.get(name)
-        if model is not None:
+        if self._raw:
             try:
-                payload = incoming(model, params.get("payload", {}), frame)
-            except GatewayProtocolError as exc:
+                await self._raw(params)
+            except Exception as exc:
                 self._channel.report(exc)
-            else:
-                await self._dispatch(self._listeners[name], payload)
+        try:
+            event = None
+            if params["type"] in NOTIFICATIONS:
+                event = _EVENT.validate_python(params, strict=True, extra="allow")
+            await self.sessions._event(params, event)
+            if event is not None:
                 for queue in tuple(self._streams):
-                    await queue.put(payload)
+                    await queue.put(event)
+        except ValidationError as exc:
+            error = GatewayProtocolError(f"Invalid {params['type']} event", frame, exc)
+            self._channel.report(error)
+            await self.sessions._event(params, error)
 
     async def _server_request(self, frame: Frame) -> Any:
         method = frame["method"]
         handler = self._handlers.get(method)
-        if handler is None:
+        if method not in SERVER_REQUESTS or (
+            handler is None and method not in ("approval", "clarify")
+        ):
             raise UnhandledRequest(method)
         p, r = SERVER_REQUESTS[method]
         params = incoming(p, frame.get("params", {}), frame)
-        result = await handler(params)
-        return outgoing(r, result)
+        if (
+            isinstance(params, (ApprovalRequestParams, ClarifyRequestParams))
+            and params.session_id in self.sessions._active
+        ):
+            return outgoing(r, await self.sessions._request(params))
+        if handler is None:
+            raise UnhandledRequest(method)
+        return outgoing(r, await handler(params))

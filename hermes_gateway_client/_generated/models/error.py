@@ -8,7 +8,5 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ErrorPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     message: Annotated[str, Field(title="Message")]

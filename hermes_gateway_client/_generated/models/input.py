@@ -8,18 +8,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class InputDetectDropParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     text: Annotated[str | None, Field(title="Text")] = None
 
 
 class InputDetectDropResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str | None, Field(title="Name")] = None
     width: Annotated[int | None, Field(title="Width")] = None
     height: Annotated[int | None, Field(title="Height")] = None

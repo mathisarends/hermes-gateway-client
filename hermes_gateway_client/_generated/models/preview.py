@@ -8,24 +8,18 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class PreviewClosePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     url: Annotated[str, Field(title="Url")] = ""
 
 
 class PreviewOpenPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     url: Annotated[str, Field(title="Url")]
     label: Annotated[str, Field(title="Label")] = ""
 
 
 class PreviewRestartParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     url: Annotated[str, Field(title="Url")]
@@ -34,27 +28,21 @@ class PreviewRestartParams(BaseModel):
 
 
 class PreviewRestartProgressPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     task_id: Annotated[str, Field(title="Task Id")]
     text: Annotated[str, Field(title="Text")]
     level: Annotated[str | None, Field(title="Level")] = None
 
 
 class PreviewVaultOperation(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     operation: Annotated[Literal["open", "evaluate", "close"], Field(title="Operation")]
     target: Annotated[str | None, Field(title="Target")] = None
     expression: Annotated[str | None, Field(title="Expression")] = None
 
 
 class PreviewActRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     action: Annotated[str, Field(title="Action")]
     ref: Annotated[str | None, Field(title="Ref")] = None

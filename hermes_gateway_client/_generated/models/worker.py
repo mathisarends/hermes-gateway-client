@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class WorkerExecution(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     execution_id: Annotated[str, Field(title="Execution Id")]
     session_id: Annotated[str, Field(title="Session Id")]
     kind: Annotated[str, Field(title="Kind")]
@@ -21,9 +19,7 @@ class WorkerExecution(BaseModel):
 
 
 class WorkerPersistParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile_id: Annotated[str, Field(title="Profile Id")]
     session_id: Annotated[str, Field(title="Session Id")]
     execution_id: Annotated[str, Field(title="Execution Id")]
@@ -38,15 +34,11 @@ class WorkerPersistParams(BaseModel):
 
 
 class WorkerPersistResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
 
 
 class WorkerRegisterParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile_id: Annotated[str, Field(title="Profile Id")]
     session_id: Annotated[str, Field(title="Session Id")]
     execution_id: Annotated[str, Field(title="Execution Id")]
@@ -58,9 +50,7 @@ class WorkerRegisterParams(BaseModel):
 
 
 class WorkerScopeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile_id: Annotated[str, Field(title="Profile Id")]
     session_id: Annotated[str, Field(title="Session Id")]
     execution_id: Annotated[str, Field(title="Execution Id")]

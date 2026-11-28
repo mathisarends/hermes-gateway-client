@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class FileAttachResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     attached: Annotated[bool, Field(title="Attached")]
     name: Annotated[str, Field(title="Name")]
     path: Annotated[str, Field(title="Path")]
@@ -20,18 +18,14 @@ class FileAttachResult(BaseModel):
 
 
 class StagedFileUpload(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     install_id: Annotated[str, Field(title="Install Id")]
     path: Annotated[str, Field(title="Path")]
     profile_home: Annotated[str, Field(title="Profile Home")]
 
 
 class FileAttachParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     path: Annotated[str | None, Field(title="Path")] = None

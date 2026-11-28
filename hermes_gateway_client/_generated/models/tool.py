@@ -10,16 +10,12 @@ from .shared import ToolLabel
 
 
 class ToolGeneratingPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
 
 
 class ToolOutputRiskPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     tool_id: Annotated[str, Field(title="Tool Id")]
     name: Annotated[str, Field(title="Name")]
     risk: Annotated[str, Field(title="Risk")]
@@ -28,9 +24,7 @@ class ToolOutputRiskPayload(BaseModel):
 
 
 class ToolProgressPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     tool_id: Annotated[str, Field(title="Tool Id")]
     name: Annotated[str, Field(title="Name")]
     progress: Annotated[float, Field(title="Progress")]
@@ -40,9 +34,7 @@ class ToolProgressPayload(BaseModel):
 
 
 class ToolStartPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     tool_id: Annotated[str, Field(title="Tool Id")]
     name: Annotated[str, Field(title="Name")]
     context: Annotated[str | None, Field(title="Context")] = None
@@ -53,9 +45,7 @@ class ToolStartPayload(BaseModel):
 
 
 class ToolCompletePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     tool_id: Annotated[str, Field(title="Tool Id")]
     name: Annotated[str, Field(title="Name")]
     args: Annotated[dict[str, Any] | None, Field(title="Args")] = None

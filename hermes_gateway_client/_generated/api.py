@@ -1,11 +1,8 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
+from hermes_gateway_client.models import PingParams, PingResult
+from hermes_gateway_client.rpc import Invoke, RpcNamespace
 
-from typing import cast
-
-from . import models
-from .domains._base import Invoke, Namespace
 from .domains.a2a import A2aAPI
 from .domains.agents import AgentsAPI
 from .domains.approval import ApprovalAPI
@@ -79,7 +76,7 @@ from .domains.wake import WakeAPI
 from .domains.worker import WorkerAPI
 
 
-class GatewayFacade(Namespace):
+class GatewayFacade(RpcNamespace):
     def __init__(self, invoke: Invoke) -> None:
         super().__init__(invoke)
         self.a2a = A2aAPI(invoke)
@@ -155,6 +152,8 @@ class GatewayFacade(Namespace):
         self.worker = WorkerAPI(invoke)
 
     async def ping(
-        self, params: models.PingParams, *, timeout: float = 30
-    ) -> models.PingResult:
-        return cast(models.PingResult, await self._invoke("ping", params, timeout))
+        self, params: PingParams | None = None, *, timeout: float = 30
+    ) -> PingResult:
+        """Cheapest liveness probe; answered on the WS reader thread even while
+        every agent is mid-turn."""
+        return await self._call("ping", params, PingResult, timeout=timeout)

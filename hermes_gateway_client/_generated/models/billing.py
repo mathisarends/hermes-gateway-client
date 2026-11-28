@@ -16,9 +16,7 @@ class AutoReloadCardKind(RootModel[Literal["canonical", "distinct", "none"]]):
 
 
 class BillingAutoReloadCard(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[
         Literal["canonical", "distinct", "none"], Field(title="AutoReloadCardKind")
     ]
@@ -28,9 +26,7 @@ class BillingAutoReloadCard(BaseModel):
 
 
 class BillingAutoReloadParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     enabled: Annotated[bool, Field(title="Enabled")] = False
     threshold: Annotated[float | str | None, Field(title="Threshold")] = None
@@ -38,9 +34,7 @@ class BillingAutoReloadParams(BaseModel):
 
 
 class BillingCardInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     brand: Annotated[str, Field(title="Brand")]
     last4: Annotated[str, Field(title="Last4")]
     masked: Annotated[str, Field(title="Masked")]
@@ -49,18 +43,14 @@ class BillingCardInfo(BaseModel):
 
 
 class BillingChargeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     amount_usd: Annotated[float | str | None, Field(title="Amount Usd")] = None
     idempotency_key: Annotated[str | None, Field(title="Idempotency Key")] = None
 
 
 class BillingChargeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     error: Annotated[str | None, Field(title="Error")] = None
     message: Annotated[str | None, Field(title="Message")] = None
@@ -75,17 +65,13 @@ class BillingChargeResult(BaseModel):
 
 
 class BillingChargeStatusParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     charge_id: Annotated[str | None, Field(title="Charge Id")] = None
 
 
 class BillingChargeStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     error: Annotated[str | None, Field(title="Error")] = None
     message: Annotated[str | None, Field(title="Message")] = None
@@ -102,17 +88,13 @@ class BillingChargeStatusResult(BaseModel):
 
 
 class BillingKeepGoingOnCreditsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     enabled: Annotated[bool, Field(title="Enabled")] = False
 
 
 class BillingMonthlyCap(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     limit_usd: Annotated[str | None, Field(title="Limit Usd")] = None
     limit_display: Annotated[str, Field(title="Limit Display")]
     spent_this_month_usd: Annotated[str | None, Field(title="Spent This Month Usd")] = (
@@ -123,9 +105,7 @@ class BillingMonthlyCap(BaseModel):
 
 
 class BillingMutationResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     error: Annotated[str | None, Field(title="Error")] = None
     message: Annotated[str | None, Field(title="Message")] = None
@@ -138,9 +118,7 @@ class BillingMutationResult(BaseModel):
 
 
 class BillingPaymentMethod(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[
         Literal["card", "link", "unknown"], Field(title="PaymentMethodKind")
     ]
@@ -153,17 +131,13 @@ class BillingPaymentMethod(BaseModel):
 
 
 class BillingStepUpParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 
 
 class BillingStepUpResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     error: Annotated[str | None, Field(title="Error")] = None
     message: Annotated[str | None, Field(title="Message")] = None
@@ -177,9 +151,7 @@ class BillingStepUpResult(BaseModel):
 
 
 class BillingStepUpVerificationPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     verification_url: Annotated[str, Field(title="Verification Url")]
     user_code: Annotated[str, Field(title="User Code")]
 
@@ -191,9 +163,7 @@ class PaymentMethodKind(RootModel[Literal["card", "link", "unknown"]]):
 
 
 class BillingAutoReload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     threshold_usd: Annotated[str | None, Field(title="Threshold Usd")] = None
     threshold_display: Annotated[str, Field(title="Threshold Display")]
@@ -203,9 +173,7 @@ class BillingAutoReload(BaseModel):
 
 
 class BillingStateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     logged_in: Annotated[bool, Field(title="Logged In")]
     free_tier_account: Annotated[bool, Field(title="Free Tier Account")] = False

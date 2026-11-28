@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class VerificationEvidenceRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[int | None, Field(title="Id")] = None
     created_at: Annotated[str | None, Field(title="Created At")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -26,9 +24,7 @@ class VerificationEvidenceRow(BaseModel):
 
 
 class VerificationStatusInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[str, Field(title="Status")]
     evidence: VerificationEvidenceRow | None = None
     root: Annotated[str | None, Field(title="Root")] = None
@@ -37,9 +33,7 @@ class VerificationStatusInfo(BaseModel):
 
 
 class VerificationStatusParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     session_key: Annotated[str | None, Field(title="Session Key")] = None
@@ -47,7 +41,5 @@ class VerificationStatusParams(BaseModel):
 
 
 class VerificationStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     verification: VerificationStatusInfo

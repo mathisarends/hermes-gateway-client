@@ -10,17 +10,13 @@ from .shared import SessionLiveInfo
 
 
 class ToolShowRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")]
 
 
 class ToolShowSection(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     tools: Annotated[list[ToolShowRow], Field(title="Tools")]
 
@@ -30,9 +26,7 @@ class ToolsAction(RootModel[Literal["enable", "disable"]]):
 
 
 class ToolsConfigureParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     action: Annotated[Literal["enable", "disable"], Field(title="ToolsAction")]
     names: Annotated[list[str], Field(title="Names")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -40,17 +34,13 @@ class ToolsConfigureParams(BaseModel):
 
 
 class ToolsShowResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sections: Annotated[list[ToolShowSection], Field(title="Sections")]
     total: Annotated[int, Field(title="Total")]
 
 
 class ToolsConfigureResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     changed: Annotated[list[str], Field(title="Changed")]
     enabled_toolsets: Annotated[list[str], Field(title="Enabled Toolsets")]
     info: SessionLiveInfo | None = None

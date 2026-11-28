@@ -10,9 +10,7 @@ from .shared import CanonicalSessionRef
 
 
 class A2aForwardParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     agent: Annotated[str, Field(title="Agent")]
     tenant: Annotated[str, Field(title="Tenant")]
     peer: Annotated[str, Field(title="Peer")]
@@ -22,9 +20,7 @@ class A2aForwardParams(BaseModel):
 
 
 class A2aForwardResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     admission_id: Annotated[str, Field(title="Admission Id")]
     ref: CanonicalSessionRef
     sequence: Annotated[int, Field(title="Sequence")]

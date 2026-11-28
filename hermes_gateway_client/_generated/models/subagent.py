@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class FailedDelegation(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     delegation_id: Annotated[str, Field(title="Delegation Id")]
     task_index: Annotated[int, Field(title="Task Index")] = 0
     status: Annotated[str, Field(title="Status")]
@@ -27,53 +25,41 @@ class SteerStatus(RootModel[Literal["queued", "rejected"]]):
 
 
 class SubagentIdParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     subagent_id: Annotated[str, Field(title="Subagent Id")]
 
 
 class SubagentInterruptResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     found: Annotated[bool, Field(title="Found")]
     subagent_id: Annotated[str, Field(title="Subagent Id")]
 
 
 class SubagentOutputTailEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     tool: Annotated[str, Field(title="Tool")]
     preview: Annotated[str, Field(title="Preview")]
     is_error: Annotated[bool, Field(title="Is Error")]
 
 
 class SubagentRosterEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     subagents: Annotated[int, Field(title="Subagents")] = 0
     background: Annotated[int, Field(title="Background")] = 0
 
 
 class SubagentRosterResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sessions: Annotated[
         list[SubagentRosterEntry] | MISSING, Field(title="Sessions")
     ] = MISSING
 
 
 class SubagentSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     subagent_id: Annotated[str, Field(title="Subagent Id")]
     parent_id: Annotated[str | None, Field(title="Parent Id")] = None
     depth: Annotated[int | None, Field(title="Depth")] = None
@@ -130,9 +116,7 @@ class SubagentStatus(
 
 
 class SubagentSteerParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     subagent_id: Annotated[str, Field(title="Subagent Id")]
@@ -140,18 +124,14 @@ class SubagentSteerParams(BaseModel):
 
 
 class SubagentSteerResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[Literal["queued", "rejected"], Field(title="SteerStatus")]
     subagent_id: Annotated[str, Field(title="Subagent Id")]
     text: Annotated[str, Field(title="Text")]
 
 
 class SubagentTailResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     subagent_id: Annotated[str, Field(title="Subagent Id")]
     available: Annotated[bool, Field(title="Available")] = False
     text: Annotated[str, Field(title="Text")] = ""
@@ -159,9 +139,7 @@ class SubagentTailResult(BaseModel):
 
 
 class SubagentEventPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     goal: Annotated[str, Field(title="Goal")]
     task_count: Annotated[int, Field(title="Task Count")]
     task_index: Annotated[int, Field(title="Task Index")]
@@ -202,9 +180,7 @@ class SubagentEventPayload(BaseModel):
 
 
 class SubagentListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     subagents: Annotated[list[SubagentSnapshot] | MISSING, Field(title="Subagents")] = (
         MISSING
     )

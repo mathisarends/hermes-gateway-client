@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class CanonicalGroupsPeerInviteParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     home_install_id: Annotated[str, Field(title="Home Install Id")]
@@ -26,9 +24,7 @@ class CanonicalGroupsPeerInviteParams(BaseModel):
 
 
 class CanonicalGroupsPeerRegisterParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     member_id: Annotated[str, Field(title="Member Id")]
@@ -39,17 +35,13 @@ class CanonicalGroupsPeerRegisterParams(BaseModel):
 
 
 class CanonicalGroupsPeerRevokeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     grant: Annotated[str, Field(title="Grant")]
 
 
 class CanonicalRoomApproveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     member_id: Annotated[str, Field(title="Member Id")]
@@ -60,9 +52,7 @@ class CanonicalRoomApproveParams(BaseModel):
 
 
 class CanonicalRoomAttemptParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     member_id: Annotated[str, Field(title="Member Id")]
@@ -71,9 +61,7 @@ class CanonicalRoomAttemptParams(BaseModel):
 
 
 class GroupsApproveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     member_id: Annotated[str, Field(title="Member Id")]
@@ -86,17 +74,13 @@ class GroupsApproveParams(BaseModel):
 
 
 class GroupsApproveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     approved: Annotated[bool, Field(title="Approved")] = True
     result: Annotated[dict[str, Any], Field(title="Result")]
 
 
 class GroupsAttachmentDownloadParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     event_id: Annotated[str, Field(title="Event Id")]
@@ -104,9 +88,7 @@ class GroupsAttachmentDownloadParams(BaseModel):
 
 
 class GroupsAttachmentUploadParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     upload_id: Annotated[str, Field(title="Upload Id")]
@@ -117,24 +99,18 @@ class GroupsAttachmentUploadParams(BaseModel):
 
 
 class GroupsCapabilitiesParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class GroupsChangedPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_ids: Annotated[list[str] | None, Field(title="Room Ids")] = None
     broadcast_id: Annotated[str | None, Field(title="Broadcast Id")] = None
 
 
 class GroupsContextParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     event_id: Annotated[str, Field(title="Event Id")]
@@ -147,18 +123,14 @@ class GroupsContextParams(BaseModel):
 
 
 class GroupsContinueParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     discussion_event_id: Annotated[str, Field(title="Discussion Event Id")]
 
 
 class GroupsDemoteParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     observed_gateway_id: Annotated[str, Field(title="Observed Gateway Id")]
@@ -166,9 +138,7 @@ class GroupsDemoteParams(BaseModel):
 
 
 class GroupsDemoteResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     authority_gateway_id: Annotated[str, Field(title="Authority Gateway Id")]
     authority_epoch: Annotated[int, Field(title="Authority Epoch")]
@@ -176,18 +146,14 @@ class GroupsDemoteResult(BaseModel):
 
 
 class GroupsDisbandParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     cancel_id: Annotated[str | None, Field(title="Cancel Id")] = None
 
 
 class GroupsDiscardParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     member_id: Annotated[str, Field(title="Member Id")]
@@ -196,9 +162,7 @@ class GroupsDiscardParams(BaseModel):
 
 
 class GroupsListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     include_disbanded: Annotated[bool | None, Field(title="Include Disbanded")] = None
     limit: Annotated[int | None, Field(title="Limit")] = None
@@ -206,9 +170,7 @@ class GroupsListParams(BaseModel):
 
 
 class GroupsLogParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     since_seq: Annotated[int | None, Field(title="Since Seq")] = None
@@ -217,9 +179,7 @@ class GroupsLogParams(BaseModel):
 
 
 class GroupsPeerInviteParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str | None, Field(title="Room Id")] = None
     home_install_id: Annotated[str | None, Field(title="Home Install Id")] = None
@@ -236,9 +196,7 @@ class GroupsPeerInviteParams(BaseModel):
 
 
 class GroupsPeerRegisterParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     member_id: Annotated[str, Field(title="Member Id")]
@@ -253,9 +211,7 @@ class GroupsPeerRegisterParams(BaseModel):
 
 
 class GroupsPeerRegisterResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     registered: Annotated[bool, Field(title="Registered")] = True
     mode: Annotated[str, Field(title="Mode")]
     transport_security: Annotated[str, Field(title="Transport Security")]
@@ -264,24 +220,18 @@ class GroupsPeerRegisterResult(BaseModel):
 
 
 class GroupsPeerRevokeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     grant: Annotated[str, Field(title="Grant")]
 
 
 class GroupsPeerRevokeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     revoked: Annotated[bool, Field(title="Revoked")] = True
 
 
 class GroupsPromoteParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     confirm: Annotated[bool | None, Field(title="Confirm")] = None
@@ -289,9 +239,7 @@ class GroupsPromoteParams(BaseModel):
 
 
 class GroupsPromoteResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     authority_gateway_id: Annotated[str, Field(title="Authority Gateway Id")]
     authority_epoch: Annotated[int, Field(title="Authority Epoch")]
@@ -302,9 +250,7 @@ class GroupsPromoteResult(BaseModel):
 
 
 class GroupsRenameParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     event_id: Annotated[str, Field(title="Event Id")]
@@ -312,17 +258,13 @@ class GroupsRenameParams(BaseModel):
 
 
 class GroupsReplicaStateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
 
 
 class GroupsRetryParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     task_id: Annotated[str, Field(title="Task Id")]
@@ -333,9 +275,7 @@ class GroupsRetryParams(BaseModel):
 
 
 class GroupsSendParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     event_id: Annotated[str | None, Field(title="Event Id")] = None
@@ -343,43 +283,33 @@ class GroupsSendParams(BaseModel):
 
 
 class GroupsStateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     include_disbanded: Annotated[bool | None, Field(title="Include Disbanded")] = None
 
 
 class GroupsStopParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     cancel_id: Annotated[str | None, Field(title="Cancel Id")] = None
 
 
 class GroupsStopResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     cancelled: Annotated[int, Field(title="Cancelled")]
 
 
 class PeerRouteStatus(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     member_id: Annotated[str, Field(title="Member Id")]
     status: Annotated[str, Field(title="Status")]
 
 
 class RoomActor(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[str, Field(title="Kind")]
     id: Annotated[str, Field(title="Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
@@ -388,9 +318,7 @@ class RoomActor(BaseModel):
 
 
 class RoomAttachment(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     attachment_id: Annotated[str, Field(title="Attachment Id")]
     kind: Annotated[str, Field(title="Kind")]
     name: Annotated[str, Field(title="Name")]
@@ -404,9 +332,7 @@ class RoomAttachment(BaseModel):
 
 
 class RoomAttachmentBytes(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     attachment_id: Annotated[str, Field(title="Attachment Id")]
     kind: Annotated[str, Field(title="Kind")]
     name: Annotated[str, Field(title="Name")]
@@ -421,17 +347,13 @@ class RoomAttachmentBytes(BaseModel):
 
 
 class RoomAuthority(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     gateway_id: Annotated[str, Field(title="Gateway Id")]
     epoch: Annotated[int, Field(title="Epoch")]
 
 
 class RoomContext(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     purpose: Annotated[str, Field(title="Purpose")]
     notes: Annotated[str, Field(title="Notes")]
     routing: Annotated[Literal["everyone", "lead", "auto"], Field(title="Routing")] = (
@@ -441,9 +363,7 @@ class RoomContext(BaseModel):
 
 
 class RoomEvent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     seq: Annotated[int, Field(title="Seq")]
     event_id: Annotated[str, Field(title="Event Id")]
@@ -456,9 +376,7 @@ class RoomEvent(BaseModel):
 
 
 class RoomExecutionPolicy(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     version: Annotated[int, Field(title="Version")]
     target_profile: Annotated[str, Field(title="Target Profile")]
     enabled_toolsets: Annotated[list[str], Field(title="Enabled Toolsets")]
@@ -468,9 +386,7 @@ class RoomExecutionPolicy(BaseModel):
 
 
 class RoomLinkEndpoint(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     available: Annotated[bool, Field(title="Available")]
     url: Annotated[str | None, Field(title="Url")] = None
     transport_security: Annotated[str | None, Field(title="Transport Security")] = None
@@ -478,9 +394,7 @@ class RoomLinkEndpoint(BaseModel):
 
 
 class RoomMember(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     member_id: Annotated[str | None, Field(title="Member Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
     handle: Annotated[str | None, Field(title="Handle")] = None
@@ -489,9 +403,7 @@ class RoomMember(BaseModel):
 
 
 class RoomMemberActivity(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     member_id: Annotated[str, Field(title="Member Id")]
     status: Annotated[str, Field(title="Status")]
     thread_id: Annotated[str | None, Field(title="Thread Id")] = None
@@ -502,9 +414,7 @@ class RoomMemberActivity(BaseModel):
 
 
 class RoomMemberInput(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     member_id: Annotated[str | None, Field(title="Member Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
     handle: Annotated[str | None, Field(title="Handle")] = None
@@ -513,9 +423,7 @@ class RoomMemberInput(BaseModel):
 
 
 class RoomTaskReceipt(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     task_id: Annotated[str, Field(title="Task Id")]
     thread_id: Annotated[str, Field(title="Thread Id")]
@@ -526,9 +434,7 @@ class RoomTaskReceipt(BaseModel):
 
 
 class RoomTombstone(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     disbanded_at: Annotated[float, Field(title="Disbanded At")]
     idempotent: Annotated[bool, Field(title="Idempotent")]
@@ -537,9 +443,7 @@ class RoomTombstone(BaseModel):
 
 
 class CanonicalRoomCreateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     name: Annotated[str, Field(title="Name")]
@@ -547,25 +451,19 @@ class CanonicalRoomCreateParams(BaseModel):
 
 
 class GroupsContextResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     context: RoomContext
     event: RoomEvent
 
 
 class GroupsContinueResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     continued: Annotated[bool, Field(title="Continued")] = True
     event: RoomEvent
 
 
 class GroupsCreateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     name: Annotated[str, Field(title="Name")]
@@ -576,24 +474,18 @@ class GroupsCreateParams(BaseModel):
 
 
 class GroupsDisbandResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     tombstone: RoomTombstone
 
 
 class GroupsDiscardResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     discarded: Annotated[bool, Field(title="Discarded")] = True
     task: RoomTaskReceipt
 
 
 class GroupsLogResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     events: Annotated[list[RoomEvent], Field(title="Events")]
     cursor: Annotated[int, Field(title="Cursor")]
     latest_seq: Annotated[int, Field(title="Latest Seq")]
@@ -602,9 +494,7 @@ class GroupsLogResult(BaseModel):
 
 
 class GroupsReplicaStateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     name: Annotated[str, Field(title="Name")]
     members: Annotated[list[RoomMember], Field(title="Members")]
@@ -617,9 +507,7 @@ class GroupsReplicaStateResult(BaseModel):
 
 
 class GroupsReplicateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     room_id: Annotated[str, Field(title="Room Id")]
     room_name: Annotated[str, Field(title="Room Name")]
@@ -628,9 +516,7 @@ class GroupsReplicateParams(BaseModel):
 
 
 class GroupsReplicateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     stored_seq: Annotated[int, Field(title="Stored Seq")]
     ingested: Annotated[int, Field(title="Ingested")]
@@ -639,17 +525,13 @@ class GroupsReplicateResult(BaseModel):
 
 
 class GroupsRetryResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     retried: Annotated[bool, Field(title="Retried")] = True
     task: RoomTaskReceipt
 
 
 class GroupsSendResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     event: RoomEvent
     client_event_id: Annotated[str | None, Field(title="Client Event Id")] = None
     accepted: Annotated[bool, Field(title="Accepted")] = True
@@ -657,9 +539,7 @@ class GroupsSendResult(BaseModel):
 
 
 class Room(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room_id: Annotated[str, Field(title="Room Id")]
     name: Annotated[str, Field(title="Name")]
     members: Annotated[list[RoomMember], Field(title="Members")]
@@ -678,9 +558,7 @@ class Room(BaseModel):
 
 
 class RoomDriverStatus(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     running: Annotated[bool, Field(title="Running")]
     working: Annotated[bool, Field(title="Working")]
     blocked: Annotated[bool, Field(title="Blocked")]
@@ -697,9 +575,7 @@ class RoomDriverStatus(BaseModel):
 
 
 class RoomLinkCatalog(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     installation_id: Annotated[str, Field(title="Installation Id")]
     protocol_versions: Annotated[list[int], Field(title="Protocol Versions")]
     link_modes: Annotated[list[str], Field(title="Link Modes")]
@@ -712,9 +588,7 @@ class RoomLinkCatalog(BaseModel):
 
 
 class RoomLinkStatus(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     catalog: RoomLinkCatalog | None = None
@@ -723,9 +597,7 @@ class RoomLinkStatus(BaseModel):
 
 
 class GroupsCapabilitiesResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     protocol_version: Annotated[int, Field(title="Protocol Version")]
     driver: Annotated[bool, Field(title="Driver")]
     persistent_process: Annotated[bool, Field(title="Persistent Process")]
@@ -740,24 +612,18 @@ class GroupsCapabilitiesResult(BaseModel):
 
 
 class GroupsCreateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room: Room
 
 
 class GroupsListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     rooms: Annotated[list[Room], Field(title="Rooms")]
     next_offset: Annotated[int | None, Field(title="Next Offset")] = None
 
 
 class GroupsPeerInviteResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     grant: Annotated[str, Field(title="Grant")]
     target_profile: Annotated[str, Field(title="Target Profile")]
     catalog: RoomLinkCatalog
@@ -765,16 +631,12 @@ class GroupsPeerInviteResult(BaseModel):
 
 
 class GroupsRenameResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room: Room
 
 
 class GroupsStateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     room: Room
     driver_status: RoomDriverStatus | None = None
     context: RoomContext | None = None

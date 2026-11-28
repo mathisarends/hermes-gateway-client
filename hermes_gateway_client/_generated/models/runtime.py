@@ -10,23 +10,17 @@ from .shared import SkinPayload
 
 
 class RuntimeDescribeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
 
 
 class SessionCreateDescriptor(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sources: Annotated[list[str], Field(title="Sources")]
     parameters: Annotated[list[str], Field(title="Parameters")]
 
 
 class RuntimeDescribeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     instance_id: Annotated[str, Field(title="Instance Id")]
     profile_id: Annotated[str, Field(title="Profile Id")]
     authority_epoch: Annotated[int, Field(title="Authority Epoch")]

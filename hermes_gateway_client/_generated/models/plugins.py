@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class CatalogPluginPresence(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     title: Annotated[str, Field(title="Title")]
     state: Annotated[
@@ -27,9 +25,7 @@ class CatalogPluginPresence(BaseModel):
 
 
 class LegacyPluginRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     version: Annotated[str, Field(title="Version")]
     enabled: Annotated[bool, Field(title="Enabled")]
@@ -41,9 +37,7 @@ class LegacyPluginRow(BaseModel):
 
 
 class OnboardingCatalogPlugin(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     title: Annotated[str, Field(title="Title")]
     description: Annotated[str, Field(title="Description")]
@@ -62,9 +56,7 @@ class OnboardingCatalogPlugin(BaseModel):
 
 
 class PluginCatalogLookupEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     repo: Annotated[str, Field(title="Repo")]
     sha: Annotated[str, Field(title="Sha")]
@@ -73,17 +65,13 @@ class PluginCatalogLookupEntry(BaseModel):
 
 
 class PluginCatalogLookupParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
 
 
 class PluginCatalogLookupResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[
         Literal["found", "invalid_name", "unknown", "unavailable"],
         Field(title="PluginCatalogLookupStatus"),
@@ -101,9 +89,7 @@ class PluginCatalogLookupStatus(
 
 
 class PluginLiveServer(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     connected: Annotated[bool, Field(title="Connected")]
     tools: Annotated[list[str] | MISSING, Field(title="Tools")] = MISSING
@@ -111,9 +97,7 @@ class PluginLiveServer(BaseModel):
 
 
 class PluginLiveSkill(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")] = ""
 
@@ -123,9 +107,7 @@ class PluginRestartTarget(RootModel[Literal["gateway", "backend"]]):
 
 
 class PluginScanFinding(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     pattern_id: Annotated[str, Field(title="Pattern Id")]
     severity: Annotated[str, Field(title="Severity")]
     category: Annotated[str, Field(title="Category")]
@@ -135,9 +117,7 @@ class PluginScanFinding(BaseModel):
 
 
 class PluginServerRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     state: Annotated[
         Literal[
@@ -188,9 +168,7 @@ class PluginServerState(
 
 
 class PluginSettingField(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     key: Annotated[str, Field(title="Key")]
     type: Annotated[
         Literal["string", "number", "boolean", "enum", "secret", "json"],
@@ -216,18 +194,14 @@ class PluginSettingFieldType(
 
 
 class PluginToolsetRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     key: Annotated[str, Field(title="Key")]
     label: Annotated[str, Field(title="Label")]
     description: Annotated[str, Field(title="Description")]
 
 
 class PluginUpdateAllRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     status: Annotated[
         Literal["updated", "current", "failed", "needs_review"],
@@ -237,9 +211,7 @@ class PluginUpdateAllRow(BaseModel):
 
 
 class PluginUpdateAllSkip(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     reason: Annotated[str, Field(title="Reason")]
 
@@ -293,15 +265,11 @@ class PluginsAction(
 
 
 class PluginsListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
 
 
 class PluginsListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     plugins: Annotated[list[LegacyPluginRow], Field(title="Plugins")]
     toolsets: Annotated[list[PluginToolsetRow] | None, Field(title="Toolsets")] = None
     portable_mcp_servers: Annotated[
@@ -310,9 +278,7 @@ class PluginsListResult(BaseModel):
 
 
 class PluginsManageParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     action: Annotated[
         Literal[
@@ -349,9 +315,7 @@ class PluginsManageParams(BaseModel):
 
 
 class AgentPluginRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     key: Annotated[str, Field(title="Key")]
     version: Annotated[str, Field(title="Version")]
@@ -377,9 +341,7 @@ class AgentPluginRow(BaseModel):
 
 
 class PluginLiveNow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     mcp_servers: Annotated[
         list[PluginLiveServer] | MISSING, Field(title="Mcp Servers")
     ] = MISSING
@@ -387,9 +349,7 @@ class PluginLiveNow(BaseModel):
 
 
 class PluginActivation(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     key: Annotated[str, Field(title="Key")]
     activated_now: Annotated[
@@ -409,9 +369,7 @@ class PluginActivation(BaseModel):
 
 
 class PluginsManageResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     plugins: Annotated[list[AgentPluginRow] | None, Field(title="Plugins")] = None
     user_count: Annotated[int | None, Field(title="User Count")] = None
     bundled_count: Annotated[int | None, Field(title="Bundled Count")] = None

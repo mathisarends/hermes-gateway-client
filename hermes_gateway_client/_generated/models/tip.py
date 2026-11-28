@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class TipShowPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     selector: Annotated[str, Field(title="Selector")]
     text: Annotated[str, Field(title="Text")]
     title: Annotated[str | None, Field(title="Title")] = None

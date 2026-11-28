@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class ProcessEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     command: Annotated[str, Field(title="Command")] = ""
     cwd: Annotated[str | None, Field(title="Cwd")] = None
@@ -35,18 +33,14 @@ class ProcessEntry(BaseModel):
 
 
 class ProcessKillParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     process_id: Annotated[str, Field(title="Process Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class ProcessKillResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[
         Literal["killed", "already_exited", "not_found", "error"],
         Field(title="ProcessKillStatus"),
@@ -70,33 +64,25 @@ class ProcessKillStatus(
 
 
 class ProcessListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class ProcessListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     processes: Annotated[list[ProcessEntry] | MISSING, Field(title="Processes")] = (
         MISSING
     )
 
 
 class ProcessStopParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class ProcessStopResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     killed: Annotated[int, Field(title="Killed")]
     delegations: Annotated[int, Field(title="Delegations")] = 0

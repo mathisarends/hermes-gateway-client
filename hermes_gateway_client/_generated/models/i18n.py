@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class I18nCatalogParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     lang: Annotated[str, Field(title="Lang")]
     surface: Annotated[
@@ -19,18 +17,14 @@ class I18nCatalogParams(BaseModel):
 
 
 class I18nCatalogResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     lang: Annotated[str, Field(title="Lang")]
     surface: Annotated[Literal["core", "tui", "desktop"], Field(title="LocaleSurface")]
     messages: Annotated[dict[str, str], Field(title="Messages")]
 
 
 class LanguageOption(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     endonym: Annotated[str, Field(title="Endonym")]
     rtl: Annotated[bool, Field(title="Rtl")]
@@ -45,7 +39,5 @@ class LocaleSurface(RootModel[Literal["core", "tui", "desktop"]]):
 
 
 class I18nLanguagesResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     languages: Annotated[list[LanguageOption], Field(title="Languages")]

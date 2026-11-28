@@ -2,6 +2,7 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
@@ -23,36 +24,34 @@ from .shared import (
 )
 
 
+class WaitBarrierType(StrEnum):
+    PID = "pid"
+    SESSION = "session"
+    UNTIL = "until"
+
+
 class AutoContinue(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     attempt: Annotated[int, Field(title="Attempt")]
     interrupted_at: Annotated[float, Field(title="Interrupted At")]
 
 
 class CanonicalClientLabel(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     version: Annotated[str | None, Field(title="Version")] = None
     kind: Annotated[str | None, Field(title="Kind")] = None
 
 
 class CanonicalControlParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     execution_generation: Annotated[int, Field(title="Execution Generation")]
 
 
 class CanonicalCorrectionAck(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[
         Literal["queued", "redirected", "rejected"], Field(title="Status")
     ]
@@ -63,9 +62,7 @@ class CanonicalCorrectionAck(BaseModel):
 
 
 class CanonicalCorrectionParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     execution_generation: Annotated[int, Field(title="Execution Generation")]
@@ -73,9 +70,7 @@ class CanonicalCorrectionParams(BaseModel):
 
 
 class CanonicalCreateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     request_id: Annotated[str | None, Field(title="Request Id")] = None
     source: Annotated[
@@ -113,9 +108,7 @@ class CanonicalCreateParams(BaseModel):
 
 
 class CanonicalEventsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     last_sequence: Annotated[int, Field(title="Last Sequence")] = 0
@@ -124,9 +117,7 @@ class CanonicalEventsParams(BaseModel):
 
 
 class CanonicalListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     scope: Annotated[Literal["live", "stored"], Field(title="Scope")] = "live"
     limit: Annotated[int, Field(title="Limit")] = 200
@@ -139,9 +130,7 @@ class CanonicalListParams(BaseModel):
 
 
 class CanonicalPendingPrompt(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[Literal["approval", "clarify"], Field(title="Kind")]
     prompt_id: Annotated[str, Field(title="Prompt Id")]
     execution_generation: Annotated[int, Field(title="Execution Generation")]
@@ -155,9 +144,7 @@ class CanonicalPendingPrompt(BaseModel):
 
 
 class CanonicalReplayEvent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     type: Annotated[str, Field(title="Type")]
     session_id: Annotated[str, Field(title="Session Id")]
     payload: Annotated[dict[str, Any], Field(title="Payload")]
@@ -171,9 +158,7 @@ class CanonicalReplayEvent(BaseModel):
 
 
 class CanonicalResumeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")] = ""
     title: Annotated[str | None, Field(title="Title")] = None
@@ -189,16 +174,12 @@ class CanonicalResumeParams(BaseModel):
 
 
 class CanonicalSessionInfoParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
 
 
 class CanonicalSessionListRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     id: Annotated[str, Field(title="Id")]
     title: Annotated[str, Field(title="Title")]
@@ -219,9 +200,7 @@ class CanonicalSessionListRow(BaseModel):
 
 
 class CompressionSummary(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     noop: Annotated[bool, Field(title="Noop")] = False
     aborted: Annotated[bool, Field(title="Aborted")] = False
     refused_would_grow: Annotated[bool | None, Field(title="Refused Would Grow")] = None
@@ -232,9 +211,7 @@ class CompressionSummary(BaseModel):
 
 
 class ContextCategory(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     color: Annotated[str, Field(title="Color")]
     id: Annotated[str, Field(title="Id")]
     label: Annotated[str, Field(title="Label")]
@@ -242,9 +219,7 @@ class ContextCategory(BaseModel):
 
 
 class ContextFileSource(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     label: Annotated[str, Field(title="Label")]
     path: Annotated[str, Field(title="Path")]
     chars: Annotated[int, Field(title="Chars")]
@@ -260,9 +235,7 @@ class CorrectionStatus(RootModel[Literal["queued", "redirected", "rejected"]]):
 
 
 class ForeignSessionRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     source: Annotated[Literal["claude", "codex"], Field(title="ForeignSource")]
     label: Annotated[str, Field(title="Label")]
@@ -278,17 +251,13 @@ class ForeignSource(RootModel[Literal["claude", "codex"]]):
 
 
 class ForeignTurn(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     role: Annotated[str, Field(title="Role")]
     content: Annotated[str, Field(title="Content")]
 
 
 class GoalContractSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     outcome: Annotated[str, Field(title="Outcome")] = ""
     verification: Annotated[str, Field(title="Verification")] = ""
     constraints: Annotated[str, Field(title="Constraints")] = ""
@@ -297,9 +266,7 @@ class GoalContractSnapshot(BaseModel):
 
 
 class GoalGateSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     command: Annotated[str, Field(title="Command")]
     timeout_seconds: Annotated[int, Field(title="Timeout Seconds")]
     max_retries: Annotated[int, Field(title="Max Retries")]
@@ -308,9 +275,7 @@ class GoalGateSnapshot(BaseModel):
 
 
 class HeartbeatSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     prompt: Annotated[str, Field(title="Prompt")]
     status: Annotated[str, Field(title="Status")]
     interval_seconds: Annotated[int, Field(title="Interval Seconds")]
@@ -320,9 +285,7 @@ class HeartbeatSnapshot(BaseModel):
 
 
 class InflightTurn(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     assistant: Annotated[str, Field(title="Assistant")] = ""
     streaming: Annotated[bool, Field(title="Streaming")] = False
     user: Annotated[str, Field(title="User")] = ""
@@ -358,9 +321,7 @@ class LiveSessionStatus(
 
 
 class LoopSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     prompt: Annotated[str, Field(title="Prompt")]
     status: Annotated[str, Field(title="Status")]
     mode: Annotated[str, Field(title="Mode")]
@@ -380,9 +341,7 @@ class LoopSnapshot(BaseModel):
 
 
 class NousUsageBar(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[Literal["plan", "topup"], Field(title="Kind")]
     remaining_usd: Annotated[float, Field(title="Remaining Usd")]
     total_usd: Annotated[float, Field(title="Total Usd")]
@@ -390,9 +349,7 @@ class NousUsageBar(BaseModel):
 
 
 class NousUsageDollars(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     available: Annotated[bool, Field(title="Available")]
     status: Annotated[str, Field(title="Status")] = "free"
     plan_name: Annotated[str | None, Field(title="Plan Name")] = None
@@ -412,18 +369,14 @@ class NousUsageDollars(BaseModel):
 
 
 class OpenRequestEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     method: Annotated[str, Field(title="Method")]
     params: Annotated[dict[str, Any], Field(title="Params")]
 
 
 class PromptCacheWindow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     guaranteed_until: Annotated[float | None, Field(title="Guaranteed Until")]
     estimated_until: Annotated[float | None, Field(title="Estimated Until")]
     tier: Annotated[str | None, Field(title="Tier")]
@@ -437,9 +390,7 @@ class PromptCacheWindow(BaseModel):
 
 
 class QueuedPrompt(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     user: Annotated[str, Field(title="User")]
 
 
@@ -450,9 +401,7 @@ class ResumePhaseStatus(RootModel[Literal["loading", "complete", "failed"]]):
 
 
 class SeedMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     role: Annotated[str, Field(title="Role")]
     content: Annotated[str | None, Field(title="Content")] = None
     text: Annotated[str | None, Field(title="Text")] = None
@@ -460,9 +409,7 @@ class SeedMessage(BaseModel):
 
 
 class SessionAccountUsage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     lines: Annotated[list[str], Field(title="Lines")]
     nous_lines: Annotated[list[str], Field(title="Nous Lines")] = []
     nous_route: Annotated[bool, Field(title="Nous Route")]
@@ -470,16 +417,12 @@ class SessionAccountUsage(BaseModel):
 
 
 class SessionAccountUsageParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
 
 
 class SessionActivateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     cols: Annotated[int | None, Field(title="Cols")] = None
@@ -487,9 +430,7 @@ class SessionActivateParams(BaseModel):
 
 
 class SessionActiveItem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     current: Annotated[bool, Field(title="Current")]
     id: Annotated[str, Field(title="Id")]
     last_active: Annotated[float, Field(title="Last Active")]
@@ -507,24 +448,18 @@ class SessionActiveItem(BaseModel):
 
 
 class SessionActiveListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     current_session_id: Annotated[str | None, Field(title="Current Session Id")] = None
 
 
 class SessionActiveListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sessions: Annotated[list[SessionActiveItem], Field(title="Sessions")]
 
 
 class SessionArchiveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     session_key: Annotated[str | None, Field(title="Session Key")] = None
     archived: Annotated[bool, Field(title="Archived")] = True
@@ -532,17 +467,13 @@ class SessionArchiveParams(BaseModel):
 
 
 class SessionArchiveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     archived: Annotated[bool, Field(title="Archived")]
     session_key: Annotated[str, Field(title="Session Key")]
 
 
 class SessionAutomationParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     kind: Annotated[Literal["goal", "loop", "heartbeat"], Field(title="Kind")]
     call: Annotated[str, Field(title="Call")]
@@ -551,18 +482,14 @@ class SessionAutomationParams(BaseModel):
 
 
 class SessionAutomationResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     state: Annotated[str | None, Field(title="State")]
     value: Annotated[Any, Field(title="Value")] = None
     error: Annotated[dict[str, str] | None, Field(title="Error")] = None
 
 
 class SessionBranchParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
@@ -571,9 +498,7 @@ class SessionBranchParams(BaseModel):
 
 
 class SessionBranchStoredParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     parent_session_id: Annotated[str, Field(min_length=1, title="Parent Session Id")]
     cols: Annotated[int | None, Field(title="Cols")] = None
@@ -583,9 +508,7 @@ class SessionBranchStoredParams(BaseModel):
 
 
 class SessionBranchWholeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
@@ -593,42 +516,32 @@ class SessionBranchWholeParams(BaseModel):
 
 
 class SessionCloseParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionCloseResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     closed: Annotated[bool, Field(title="Closed")]
     messages: Annotated[list[str] | MISSING, Field(title="Messages")] = MISSING
 
 
 class SessionCompressParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     focus_topic: Annotated[str | None, Field(title="Focus Topic")] = None
 
 
 class SessionContextBreakdownParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionContextBreakdownResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     categories: Annotated[list[ContextCategory], Field(title="Categories")]
     context_max: Annotated[int, Field(title="Context Max")]
     context_percent: Annotated[int, Field(title="Context Percent")]
@@ -644,17 +557,13 @@ class SessionContextBreakdownResult(BaseModel):
 
 
 class SessionControlArgs(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     text: Annotated[str | None, Field(title="Text")] = None
     index: Annotated[int | None, Field(title="Index")] = None
 
 
 class SessionControlDispatch(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     type: Annotated[str | None, Field(title="Type")]
     output: Annotated[str | None, Field(title="Output")]
     notice: Annotated[str | None, Field(title="Notice")]
@@ -663,9 +572,7 @@ class SessionControlDispatch(BaseModel):
 
 
 class SessionControlParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     action: Annotated[str, Field(title="Action")]
@@ -673,26 +580,20 @@ class SessionControlParams(BaseModel):
 
 
 class SessionControlReadParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
 
 
 class SessionCorrectionParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     text: Annotated[str, Field(title="Text")]
 
 
 class SessionCorrectionResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[
         Literal["queued", "redirected", "rejected"], Field(title="CorrectionStatus")
     ]
@@ -700,9 +601,7 @@ class SessionCorrectionResult(BaseModel):
 
 
 class SessionCreateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     cols: Annotated[int | None, Field(title="Cols")] = None
     source: Annotated[str | None, Field(title="Source")] = None
@@ -724,51 +623,39 @@ class SessionCreateParams(BaseModel):
 
 
 class SessionCwdSetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     cwd: Annotated[str, Field(title="Cwd")]
 
 
 class SessionDeleteParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionDeleteResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     deleted: Annotated[str, Field(title="Deleted")]
 
 
 class SessionDetachParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     subscription_id: Annotated[str, Field(title="Subscription Id")]
     end_reason: Annotated[str | None, Field(title="End Reason")] = None
 
 
 class SessionDetachResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     subscription_id: Annotated[str, Field(title="Subscription Id")]
     detached: Annotated[bool, Field(title="Detached")]
 
 
 class SessionEventsSinceParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     last_seen: Annotated[int | None, Field(title="Last Seen")] = None
@@ -776,9 +663,7 @@ class SessionEventsSinceParams(BaseModel):
 
 
 class SessionEventsSinceResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     events: Annotated[list[dict[str, Any]], Field(title="Events")]
     latest_seq: Annotated[int, Field(title="Latest Seq")]
     truncated: Annotated[bool, Field(title="Truncated")]
@@ -788,16 +673,12 @@ class SessionEventsSinceResult(BaseModel):
 
 
 class SessionEventsStatsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionEventsStatsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sessions: Annotated[int, Field(title="Sessions")]
     events: Annotated[int, Field(title="Events")]
     bytes: Annotated[int, Field(title="Bytes")]
@@ -807,9 +688,7 @@ class SessionEventsStatsResult(BaseModel):
 
 
 class SessionExportParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     format: Annotated[str, Field(title="Format")] = "json"
@@ -817,34 +696,26 @@ class SessionExportParams(BaseModel):
 
 
 class SessionExportResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     format: Annotated[str, Field(title="Format")]
     filename: Annotated[str, Field(title="Filename")]
     content: Annotated[str, Field(title="Content")]
 
 
 class SessionForeignIdParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str | None, Field(title="Id")] = None
 
 
 class SessionForeignImportResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     already_imported: Annotated[bool, Field(title="Already Imported")] = False
 
 
 class SessionForeignListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     source: Literal["claude", "codex"] | None = None
     offset: Annotated[int | None, Field(title="Offset")] = None
@@ -852,9 +723,7 @@ class SessionForeignListParams(BaseModel):
 
 
 class SessionForeignListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sessions: Annotated[list[ForeignSessionRow] | MISSING, Field(title="Sessions")] = (
         MISSING
     )
@@ -864,9 +733,7 @@ class SessionForeignListResult(BaseModel):
 
 
 class SessionForeignPreviewResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     messages: Annotated[list[ForeignTurn] | MISSING, Field(title="Messages")] = MISSING
     total: Annotated[int, Field(title="Total")] = 0
     truncated: Annotated[bool, Field(title="Truncated")] = False
@@ -875,17 +742,13 @@ class SessionForeignPreviewResult(BaseModel):
 
 
 class SessionHistoryParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionInterruptParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     expected_hosted_task_id: Annotated[
@@ -895,9 +758,7 @@ class SessionInterruptParams(BaseModel):
 
 
 class SessionInterruptResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[
         Literal["interrupted", "not_interrupted"], Field(title="InterruptStatus")
     ]
@@ -906,9 +767,7 @@ class SessionInterruptResult(BaseModel):
 
 
 class SessionListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     title: Annotated[str | None, Field(title="Title")] = None
     limit: Annotated[int | None, Field(title="Limit")] = None
@@ -916,9 +775,7 @@ class SessionListParams(BaseModel):
 
 
 class SessionListRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     resolved_id: Annotated[str | None, Field(title="Resolved Id")] = None
     title: Annotated[str, Field(title="Title")] = ""
@@ -933,16 +790,12 @@ class SessionListRow(BaseModel):
 
 
 class SessionMostRecentParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionMostRecentResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str | None, Field(title="Session Id")]
     title: Annotated[str | None, Field(title="Title")] = None
     started_at: Annotated[float | None, Field(title="Started At")] = None
@@ -950,9 +803,7 @@ class SessionMostRecentResult(BaseModel):
 
 
 class SessionMutateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     request_id: Annotated[str, Field(title="Request Id")]
     expected_revision: Annotated[int, Field(title="Expected Revision")]
@@ -964,44 +815,34 @@ class SessionMutateParams(BaseModel):
 
 
 class SessionMutateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     operation: Annotated[str, Field(title="Operation")]
     revision: Annotated[int | None, Field(title="Revision")] = None
 
 
 class SessionPruneParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     filters: Annotated[dict[str, Any] | None, Field(title="Filters")] = None
     never_active_days: Annotated[float | None, Field(title="Never Active Days")] = None
 
 
 class SessionPruneResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     deleted: Annotated[int, Field(title="Deleted")]
     routing_deleted: Annotated[int | None, Field(title="Routing Deleted")] = None
     skipped: Annotated[int | None, Field(title="Skipped")] = None
 
 
 class SessionReclaimedPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     reason: Annotated[str, Field(title="Reason")]
 
 
 class SessionResumeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     cols: Annotated[int | None, Field(title="Cols")] = None
@@ -1015,9 +856,7 @@ class SessionResumeParams(BaseModel):
 
 
 class SessionResumeProgressPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     phase: Annotated[str, Field(title="Phase")]
     status: Annotated[
         Literal["loading", "complete", "failed"], Field(title="ResumePhaseStatus")
@@ -1027,41 +866,31 @@ class SessionResumeProgressPayload(BaseModel):
 
 
 class SessionSaveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionSaveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     file: Annotated[str | None, Field(title="File")] = None
 
 
 class SessionSetHiddenParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     hidden: Annotated[bool, Field(title="Hidden")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionSetHiddenResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     hidden: Annotated[bool, Field(title="Hidden")]
     session_key: Annotated[str, Field(title="Session Key")]
 
 
 class SessionStats(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     input_tokens: Annotated[int, Field(title="Input Tokens")]
     output_tokens: Annotated[int, Field(title="Output Tokens")]
     cache_read_tokens: Annotated[int, Field(title="Cache Read Tokens")]
@@ -1091,74 +920,56 @@ class SessionStats(BaseModel):
 
 
 class SessionStatsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
 
 
 class SessionStatusParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     output: Annotated[str, Field(title="Output")]
 
 
 class SessionTitleParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     title: Annotated[str | None, Field(title="Title")] = None
 
 
 class SessionTitlePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     title: Annotated[str, Field(title="Title")]
 
 
 class SessionTitleResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     title: Annotated[str, Field(title="Title")]
     session_key: Annotated[str | None, Field(title="Session Key")] = None
     pending: Annotated[bool | None, Field(title="Pending")] = None
 
 
 class SessionUndoParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     intent: Literal["retry", "undo"] | None = None
 
 
 class SessionUsageParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SessionUsageResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     model: Annotated[str, Field(title="Model")] = ""
     input: Annotated[int, Field(title="Input")] = 0
     output: Annotated[int, Field(title="Output")] = 0
@@ -1193,27 +1004,21 @@ class SessionUsageResult(BaseModel):
 
 
 class SessionWorkspaceMoveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_key: Annotated[str, Field(title="Session Key")]
     cwd: Annotated[str, Field(title="Cwd")]
 
 
 class SessionWorkspaceMoveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     cwd: Annotated[str, Field(title="Cwd")]
     branch: Annotated[str | None, Field(title="Branch")] = None
     git_repo_root: Annotated[str | None, Field(title="Git Repo Root")] = None
 
 
 class StoredTranscriptParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     subagent_id: Annotated[str | None, Field(title="Subagent Id")] = None
@@ -1224,17 +1029,13 @@ class StoredTranscriptParams(BaseModel):
 
 
 class TodoState(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     todos: Annotated[list[dict[str, Any]], Field(title="Todos")]
     revision: Annotated[int, Field(title="Revision")]
 
 
 class TranscriptMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     role: Annotated[str, Field(title="Role")]
     text: Annotated[str | None, Field(title="Text")] = None
     content: Annotated[Any, Field(title="Content")] = None
@@ -1255,19 +1056,17 @@ class UndoIntent(RootModel[Literal["retry", "undo"]]):
 
 
 class WaitBarrierTarget(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Annotated[Literal["session", "pid"], Field(title="Type")]
+    model_config = ConfigDict(extra="allow")
+    type: Annotated[
+        Literal[WaitBarrierType.SESSION, WaitBarrierType.PID], Field(title="Type")
+    ]
     target: Annotated[str | int, Field(title="Target")]
     reason: Annotated[str, Field(title="Reason")] = ""
 
 
 class WaitBarrierUntil(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Annotated[Literal["until"], Field(title="Type")]
+    model_config = ConfigDict(extra="allow")
+    type: Annotated[Literal[WaitBarrierType.UNTIL], Field(title="Type")]
     until_at: Annotated[float, Field(title="Until At")]
     reason: Annotated[str, Field(title="Reason")] = ""
 
@@ -1285,9 +1084,7 @@ class CanonicalCorrectionResult(
 
 
 class CanonicalEventsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     events: Annotated[list[CanonicalReplayEvent], Field(title="Events")]
     latest_seq: Annotated[int, Field(title="Latest Seq")]
     last_sequence: Annotated[int, Field(title="Last Sequence")]
@@ -1302,18 +1099,14 @@ class CanonicalEventsResult(BaseModel):
 
 
 class CanonicalListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sessions: Annotated[list[CanonicalSessionListRow], Field(title="Sessions")]
     scope: Annotated[Literal["stored", "live"], Field(title="Scope")]
     next_cursor: Annotated[str | None, Field(title="Next Cursor")] = None
 
 
 class CanonicalPendingAdmission(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     admission_id: Annotated[str, Field(title="Admission Id")]
     ref: CanonicalSessionRef
     sequence: Annotated[int, Field(title="Sequence")]
@@ -1332,9 +1125,7 @@ class CanonicalPendingAdmission(BaseModel):
 
 
 class CanonicalSessionHandle(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ref: CanonicalSessionRef
     instance_id: Annotated[str, Field(title="Instance Id")]
     authority_epoch: Annotated[int, Field(title="Authority Epoch")]
@@ -1347,9 +1138,7 @@ class CanonicalSessionHandle(BaseModel):
 
 
 class CanonicalSessionInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     provider: Annotated[str | None, Field(title="Provider")] = None
     tools: Annotated[dict[str, list[str]] | None, Field(title="Tools")] = None
     skills: Annotated[dict[str, list[str]] | None, Field(title="Skills")] = None
@@ -1410,9 +1199,7 @@ class CanonicalSessionInfo(BaseModel):
 
 
 class CanonicalSnapshotInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     provider: Annotated[str | None, Field(title="Provider")] = None
     tools: Annotated[dict[str, list[str]] | None, Field(title="Tools")] = None
     skills: Annotated[dict[str, list[str]] | None, Field(title="Skills")] = None
@@ -1475,9 +1262,7 @@ class CanonicalSnapshotInfo(BaseModel):
 
 
 class GoalSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     title: Annotated[str, Field(title="Title")]
     status: Annotated[str, Field(title="Status")]
     turns_used: Annotated[int, Field(title="Turns Used")]
@@ -1496,9 +1281,7 @@ class GoalSnapshot(BaseModel):
 
 
 class SessionControlSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     goal: GoalSnapshot | None
     loop: LoopSnapshot | None
     heartbeat: HeartbeatSnapshot | None
@@ -1507,16 +1290,12 @@ class SessionControlSnapshot(BaseModel):
 
 
 class SessionControlUpdatePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     control: SessionControlSnapshot
 
 
 class SessionCwdSetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     model: Annotated[str, Field(title="Model")] = ""
     provider: Annotated[str, Field(title="Provider")] = ""
     reasoning_effort: Annotated[str, Field(title="Reasoning Effort")] = ""
@@ -1554,24 +1333,18 @@ class SessionCwdSetResult(BaseModel):
 
 
 class SessionHistoryResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     count: Annotated[int, Field(title="Count")]
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
 
 
 class SessionListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sessions: Annotated[list[SessionListRow], Field(title="Sessions")]
 
 
 class SessionResumeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     message_count: Annotated[int, Field(title="Message Count")]
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
@@ -1597,17 +1370,13 @@ class SessionResumeResult(BaseModel):
 
 
 class SessionUndoResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     removed: Annotated[int, Field(title="Removed")]
     undo_hint: UndoRollbackHint | None = None
 
 
 class SessionUsagePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     usage: Usage | None = None
     input_tokens: Annotated[int | None, Field(title="Input Tokens")] = None
     output_tokens: Annotated[int | None, Field(title="Output Tokens")] = None
@@ -1638,9 +1407,7 @@ class SessionUsagePayload(BaseModel):
 
 
 class StoredTranscriptRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     role: Annotated[str, Field(title="Role")]
     text: Annotated[str | None, Field(title="Text")] = None
     content: Annotated[Any, Field(title="Content")] = None
@@ -1660,9 +1427,7 @@ class StoredTranscriptRow(BaseModel):
 
 
 class CanonicalSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
@@ -1689,9 +1454,7 @@ class CanonicalSnapshot(BaseModel):
 
 
 class SessionActivateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     message_count: Annotated[int, Field(title="Message Count")]
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
@@ -1717,9 +1480,7 @@ class SessionActivateResult(BaseModel):
 
 
 class SessionBranchResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     title: Annotated[str, Field(title="Title")]
@@ -1730,9 +1491,7 @@ class SessionBranchResult(BaseModel):
 
 
 class SessionBranchStoredResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     message_count: Annotated[int, Field(title="Message Count")]
@@ -1741,9 +1500,7 @@ class SessionBranchStoredResult(BaseModel):
 
 
 class SessionBranchWholeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     title: Annotated[str, Field(title="Title")]
@@ -1754,9 +1511,7 @@ class SessionBranchWholeResult(BaseModel):
 
 
 class SessionCompressResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[str | None, Field(title="Status")] = None
     removed: Annotated[int | None, Field(title="Removed")] = None
     before_messages: Annotated[int | None, Field(title="Before Messages")] = None
@@ -1775,24 +1530,18 @@ class SessionCompressResult(BaseModel):
 
 
 class SessionControlReadResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     control: SessionControlSnapshot
 
 
 class SessionControlResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     control: SessionControlSnapshot
     dispatch: SessionControlDispatch
 
 
 class SessionCreateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     message_count: Annotated[int, Field(title="Message Count")]
@@ -1801,9 +1550,7 @@ class SessionCreateResult(BaseModel):
 
 
 class StoredTranscriptResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     rows: Annotated[list[StoredTranscriptRow], Field(title="Rows")]
     next_cursor: Annotated[str | None, Field(title="Next Cursor")]

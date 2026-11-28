@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProjectFacts(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     root: Annotated[str, Field(title="Root")]
     manifests: Annotated[list[str], Field(title="Manifests")]
     packageManagers: Annotated[list[str], Field(title="Packagemanagers")]
@@ -19,15 +17,11 @@ class ProjectFacts(BaseModel):
 
 
 class ProjectFactsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     cwd: Annotated[str | None, Field(title="Cwd")] = None
 
 
 class ProjectFactsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     facts: ProjectFacts | None = None

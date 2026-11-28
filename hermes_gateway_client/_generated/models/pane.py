@@ -8,7 +8,5 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class PaneRevealPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     pane: Annotated[str, Field(title="Pane")]

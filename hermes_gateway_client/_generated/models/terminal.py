@@ -8,23 +8,17 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class TerminalClosePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     process_id: Annotated[str, Field(title="Process Id")]
 
 
 class TerminalResizeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     cols: Annotated[int | None, Field(title="Cols")] = None
 
 
 class TerminalResizeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     cols: Annotated[int, Field(title="Cols")]

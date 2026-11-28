@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class McpCatalogEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")]
     connector_slug: Annotated[str | None, Field(title="Connector Slug")] = None
@@ -21,16 +19,12 @@ class McpCatalogEntry(BaseModel):
 
 
 class McpCatalogResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     servers: Annotated[list[McpCatalogEntry], Field(title="Servers")]
 
 
 class McpOauthCallbackParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
     session_id: Annotated[str, Field(title="Session Id")]
@@ -41,27 +35,21 @@ class McpOauthCallbackParams(BaseModel):
 
 
 class McpOauthCallbackResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     error_message: Annotated[str | None, Field(title="Error Message")] = None
 
 
 class McpOauthCancelResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     status: Annotated[str | None, Field(title="Status")] = None
     error_message: Annotated[str | None, Field(title="Error Message")] = None
 
 
 class McpOauthFlowParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
     session_id: Annotated[str, Field(title="Session Id")]
@@ -74,9 +62,7 @@ class McpOauthPollStatus(RootModel[Literal["pending", "approved", "error"]]):
 
 
 class McpOauthStartParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
     client_redirect_uri: Annotated[str | None, Field(title="Client Redirect Uri")] = (
@@ -85,9 +71,7 @@ class McpOauthStartParams(BaseModel):
 
 
 class McpOauthStartResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     session_id: Annotated[str, Field(title="Session Id")]
     auth_url: Annotated[str, Field(title="Auth Url")]
@@ -95,9 +79,7 @@ class McpOauthStartResult(BaseModel):
 
 
 class McpProbeTool(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")]
 
@@ -114,17 +96,13 @@ class McpRuntimeStatus(
 
 
 class McpServerNameParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
 
 
 class McpServerRuntimeRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     transport: Annotated[str, Field(title="Transport")]
     tools: Annotated[int, Field(title="Tools")]
@@ -144,9 +122,7 @@ class McpServerSource(RootModel[Literal["config", "plugin"]]):
 
 
 class McpServerSummary(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     transport: Annotated[str, Field(title="Transport")]
     url: Annotated[str | None, Field(title="Url")] = None
@@ -164,9 +140,7 @@ class McpServerSummary(BaseModel):
 
 
 class McpServersAddParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
     preset: Annotated[str | None, Field(title="Preset")] = None
@@ -175,33 +149,25 @@ class McpServersAddParams(BaseModel):
 
 
 class McpServersAddResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     name: Annotated[str, Field(title="Name")]
     server: McpServerSummary
 
 
 class McpServersListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     servers: Annotated[list[McpServerSummary], Field(title="Servers")]
 
 
 class McpServersRemoveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     removed: Annotated[bool, Field(title="Removed")]
 
 
 class McpServersSetApiKeyParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
     value: Annotated[str, Field(title="Value")]
@@ -209,9 +175,7 @@ class McpServersSetApiKeyParams(BaseModel):
 
 
 class McpServersSetApiKeyResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     name: Annotated[str, Field(title="Name")]
     env_var: Annotated[str, Field(title="Env Var")]
@@ -219,17 +183,13 @@ class McpServersSetApiKeyResult(BaseModel):
 
 
 class McpServersStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     servers: Annotated[list[McpServerRuntimeRow], Field(title="Servers")]
     checked_at: Annotated[int, Field(title="Checked At")]
 
 
 class McpServersTestResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     tools: Annotated[list[McpProbeTool], Field(title="Tools")]
     error: Annotated[str | None, Field(title="Error")] = None
@@ -242,9 +202,7 @@ class McpServersTestResult(BaseModel):
 
 
 class McpOauthPollResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     status: Annotated[
         Literal["pending", "approved", "error"], Field(title="McpOauthPollStatus")

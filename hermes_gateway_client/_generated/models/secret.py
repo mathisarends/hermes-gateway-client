@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class SecretRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     env_var: Annotated[str, Field(title="Env Var")]
     prompt: Annotated[str, Field(title="Prompt")]

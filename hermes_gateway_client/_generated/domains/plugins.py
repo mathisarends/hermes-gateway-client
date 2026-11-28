@@ -1,34 +1,42 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    PluginCatalogLookupParams,
+    PluginCatalogLookupResult,
+    PluginsListParams,
+    PluginsListResult,
+    PluginsManageParams,
+    PluginsManageResult,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class PluginsAPI(Namespace):
+class PluginsAPI(RpcNamespace):
     async def catalog_lookup(
-        self, params: models.PluginCatalogLookupParams, *, timeout: float = 30
-    ) -> models.PluginCatalogLookupResult:
-        return cast(
-            models.PluginCatalogLookupResult,
-            await self._invoke("plugins.catalog.lookup", params, timeout),
+        self, params: PluginCatalogLookupParams, *, timeout: float = 30
+    ) -> PluginCatalogLookupResult:
+        """One curated plugin-catalog entry by name, from the backend's live
+        catalog (cached, with the in-tree fallback and kill list); backs
+        hermes://plugin/install?catalog= deep links."""
+        return await self._call(
+            "plugins.catalog.lookup", params, PluginCatalogLookupResult, timeout=timeout
         )
 
     async def list(
-        self, params: models.PluginsListParams, *, timeout: float = 30
-    ) -> models.PluginsListResult:
-        return cast(
-            models.PluginsListResult,
-            await self._invoke("plugins.list", params, timeout),
+        self, params: PluginsListParams | None = None, *, timeout: float = 30
+    ) -> PluginsListResult:
+        """Loaded plugin manager entries (legacy flat view); the Plugins Hub uses
+        plugins.manage list."""
+        return await self._call(
+            "plugins.list", params, PluginsListResult, timeout=timeout
         )
 
     async def manage(
-        self, params: models.PluginsManageParams, *, timeout: float = 30
-    ) -> models.PluginsManageResult:
-        return cast(
-            models.PluginsManageResult,
-            await self._invoke("plugins.manage", params, timeout),
+        self, params: PluginsManageParams | None = None, *, timeout: float = 30
+    ) -> PluginsManageResult:
+        """Plugins Hub backend: list installed plugins, toggle, git-install, re-pin
+        a catalog install, or remove a user install."""
+        return await self._call(
+            "plugins.manage", params, PluginsManageResult, timeout=timeout
         )

@@ -11,36 +11,28 @@ from .shared import UndoRollbackHint
 
 
 class RollbackCheckpoint(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     hash: Annotated[str, Field(title="Hash")] = ""
     timestamp: Annotated[str, Field(title="Timestamp")] = ""
     message: Annotated[str, Field(title="Message")] = ""
 
 
 class RollbackDiffParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     hash: Annotated[str, Field(title="Hash")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class RollbackDiffResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     stat: Annotated[str, Field(title="Stat")] = ""
     diff: Annotated[str, Field(title="Diff")] = ""
     rendered: Annotated[str | None, Field(title="Rendered")] = None
 
 
 class RollbackListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     undo_since: Annotated[float | None, Field(title="Undo Since")] = None
@@ -48,9 +40,7 @@ class RollbackListParams(BaseModel):
 
 
 class RollbackRestoreParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     hash: Annotated[str, Field(title="Hash")]
     file_path: Annotated[str | None, Field(title="File Path")] = None
@@ -59,9 +49,7 @@ class RollbackRestoreParams(BaseModel):
 
 
 class RollbackRestoreResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     success: Annotated[bool, Field(title="Success")]
     restored_to: Annotated[str | None, Field(title="Restored To")] = None
     reason: Annotated[str | None, Field(title="Reason")] = None
@@ -81,17 +69,13 @@ class RollbackRestoreResult(BaseModel):
 
 
 class RollbackSessionDiffParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class RollbackSessionDiffResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     success: Annotated[bool, Field(title="Success")] = False
     stat: Annotated[str, Field(title="Stat")] = ""
@@ -102,9 +86,7 @@ class RollbackSessionDiffResult(BaseModel):
 
 
 class RollbackListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     checkpoints: Annotated[
         list[RollbackCheckpoint] | MISSING, Field(title="Checkpoints")

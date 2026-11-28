@@ -1,50 +1,57 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    BillingPendingChangeResult,
+    ProfileParams,
+    SubscriptionChangeParams,
+    SubscriptionPreviewParams,
+    SubscriptionPreviewResult,
+    SubscriptionStateResult,
+    SubscriptionUpgradeParams,
+    SubscriptionUpgradeResult,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class SubscriptionAPI(Namespace):
+class SubscriptionAPI(RpcNamespace):
     async def change(
-        self, params: models.SubscriptionChangeParams, *, timeout: float = 30
-    ) -> models.BillingPendingChangeResult:
-        return cast(
-            models.BillingPendingChangeResult,
-            await self._invoke("subscription.change", params, timeout),
+        self, params: SubscriptionChangeParams | None = None, *, timeout: float = 30
+    ) -> BillingPendingChangeResult:
+        """Schedule a downgrade / same-price change or a period-end cancellation."""
+        return await self._call(
+            "subscription.change", params, BillingPendingChangeResult, timeout=timeout
         )
 
     async def preview(
-        self, params: models.SubscriptionPreviewParams, *, timeout: float = 30
-    ) -> models.SubscriptionPreviewResult:
-        return cast(
-            models.SubscriptionPreviewResult,
-            await self._invoke("subscription.preview", params, timeout),
+        self, params: SubscriptionPreviewParams | None = None, *, timeout: float = 30
+    ) -> SubscriptionPreviewResult:
+        """Chargeless quote of what a plan change would do (billing:manage)."""
+        return await self._call(
+            "subscription.preview", params, SubscriptionPreviewResult, timeout=timeout
         )
 
     async def resume(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.BillingPendingChangeResult:
-        return cast(
-            models.BillingPendingChangeResult,
-            await self._invoke("subscription.resume", params, timeout),
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> BillingPendingChangeResult:
+        """Clear a scheduled downgrade / cancellation (re-enables recurring spend)."""
+        return await self._call(
+            "subscription.resume", params, BillingPendingChangeResult, timeout=timeout
         )
 
     async def state(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.SubscriptionStateResult:
-        return cast(
-            models.SubscriptionStateResult,
-            await self._invoke("subscription.state", params, timeout),
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> SubscriptionStateResult:
+        """Current plan, tier catalog and usage for the picker; fail-open when
+        logged out."""
+        return await self._call(
+            "subscription.state", params, SubscriptionStateResult, timeout=timeout
         )
 
     async def upgrade(
-        self, params: models.SubscriptionUpgradeParams, *, timeout: float = 30
-    ) -> models.SubscriptionUpgradeResult:
-        return cast(
-            models.SubscriptionUpgradeResult,
-            await self._invoke("subscription.upgrade", params, timeout),
+        self, params: SubscriptionUpgradeParams | None = None, *, timeout: float = 30
+    ) -> SubscriptionUpgradeResult:
+        """Prorate, charge and flip the plan (billing:manage, idempotent)."""
+        return await self._call(
+            "subscription.upgrade", params, SubscriptionUpgradeResult, timeout=timeout
         )

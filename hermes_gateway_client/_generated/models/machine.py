@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class MachineInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     os_family: Annotated[str | None, Field(title="Os Family")] = None
     os_release: Annotated[str | None, Field(title="Os Release")] = None
     native_arch: Annotated[str | None, Field(title="Native Arch")] = None
@@ -23,15 +21,11 @@ class MachineInfo(BaseModel):
 
 
 class Params(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
 
 
 class MachineFactsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     machine: MachineInfo
     machine_kind: Annotated[str, Field(title="Machine Kind")]
     has_nvidia_gpu: Annotated[bool, Field(title="Has Nvidia Gpu")]

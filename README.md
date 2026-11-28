@@ -2,40 +2,58 @@
 
 An unofficial async Python client for the Hermes Agent WebSocket gateway. The OpenRPC contract defines the typed methods, events, and server requests. The client requires Python 3.11 or later, Pydantic v2, and `websockets`. To install it from this checkout, run `pip install .`.
 
-## Connecting and registering handlers
+## Run a conversation
 
-Pass the URL and subprotocols from `hermes gateway attach --json` to `Connection`. Each connection attempt requires a fresh ticket.
+Pass a `Connection` with the URL and subprotocols from `hermes gateway attach --json`, or an async provider that returns a fresh `Connection`. Each connection consumes its ticket.
 
 ```python
+import asyncio
+from collections.abc import Awaitable, Callable
+
 from hermes_gateway_client import Connection, HermesGatewayClient
-from hermes_gateway_client.models import (
-    ApprovalRequestParams, ApprovalResult, MessageDeltaPayload, PingParams,
+from hermes_gateway_client.events import (
+    ApprovalRequest,
+    ClarifyRequest,
+    MessageDelta,
+    ToolStart,
 )
 
 
-def setup(client: HermesGatewayClient) -> None:
-    @client.handle("approval")
-    async def approve(req: ApprovalRequestParams) -> ApprovalResult:
-        return ApprovalResult(choice="deny")
+async def chat(provider: Callable[[], Awaitable[Connection]]) -> None:
+    async with HermesGatewayClient.connect(provider) as client:
+        session = await client.sessions.create(cwd="/workspace")
 
-    @client.on("message.delta")
-    async def delta(event: MessageDeltaPayload) -> None:
-        print(event.text or "", end="")
+        async with session.prompt("How is AAPL doing?") as turn:
+            async for event in turn:
+                match event:
+                    case MessageDelta(payload=p):
+                        print(p.text or "", end="", flush=True)
+                    case ToolStart(payload=p):
+                        print(f"\n[{p.name}]")
+                    case ApprovalRequest() as req:
+                        choice = await asyncio.to_thread(
+                            input, f"Allow {req.payload.command} once? [y/N] "
+                        )
+                        await req.respond("once" if choice.lower() == "y" else "deny")
+                    case ClarifyRequest() as req:
+                        answers = {
+                            q.qid: await asyncio.to_thread(input, q.question + " ")
+                            for q in req.payload.questions
+                        }
+                        await req.respond(answers=answers)
 
-
-async def run(url: str, protocols: list[str]) -> None:
-    async with HermesGatewayClient.connect(Connection(url, protocols), setup=setup) as client:
-        pong = await client.ping(PingParams(), timeout=10)
-        print(client.dialect, pong.pong)
+        print(turn.result.usage)
 ```
 
-Register server request handlers in `setup`. It runs after the client receives `gateway.ready` and before it calls `client.capabilities`. The client sends `server_requests` as a boolean, set to `true` when at least one handler is registered. The server's response is available as `client.capabilities`. To identify the client in a second capabilities call, pass `identity` to `connect`.
+A turn subscribes before submitting the prompt and ends on its own `message.complete`. Its `result` is the validated `MessageCompletePayload`, including usage and the final status. Separate sessions can stream concurrently. If you leave a turn early, the gateway can keep running it. The session accepts another prompt once the previous completion arrives.
 
-When the gateway advertises heartbeat support, the client sends `gateway.ping` every 15 seconds. It closes the connection after 45 seconds without a response.
+## Events and gateway methods
 
-`client.ready.session_authority` determines the dialect. For example, `client.approval.respond` takes `ApprovalRespondParams` in the legacy dialect and `CanonicalApprovalParams` in the canonical dialect. A method such as `session.events.since` is available as `client.session.events_since`. Use `await client.call(method, params)` for plugin RPCs.
+`hermes_gateway_client.events.GatewayEvent` is a Pydantic union discriminated by `type`. All 80 variants have a named `EventType` member, a typed payload and session metadata. For example, `EventType.CONNECTION_UPDATE.value` is `"connection.update"`. Use `client.events()` to iterate over known notifications across the connection. A prompt yields `TurnEvent`, which also includes answerable approval and clarification requests. Pass an async `on_event` callback to `connect` for raw envelopes, including unknown event types.
 
-`client.on(name)(handler)`, `client.handle(name)(handler)`, and `client.on_any(handler)` each return a function you can call to unsubscribe. An `on_any` handler receives the full event parameters, including `type`, `payload`, and an optional `session_id`. To consume known events as validated payloads, use `async for payload in client.events()`. The stream starts when iteration begins. Each event buffer holds up to `queue_size` events (256 by default). If event processing stalls for 30 seconds, the client closes the connection.
+The client advertises server-request support during the handshake. Approvals and questions for an active turn go to its iterator. For other requests, pass the optional typed `handlers` mapping to `connect`. The gateway's handshake response is available as `client.capabilities` and its initial settings as `client.ready`. Pass `identity` to identify the client in a second capabilities call. When heartbeat support is advertised, the client pings every 15 seconds and closes the connection after 45 seconds without a response.
+
+The generated RPC namespaces expose the entire contract. For example, use `await client.agents.list()` to list background processes or `await client.session.events_since(params)` for replay. Methods accept a per-call `timeout`. Import request and result models from `hermes_gateway_client.models`. The negotiated `client.dialect` determines which schema applies to direct calls. Use `await client.call(method, params)` for plugin RPCs.
 
 ## Errors and retries
 
@@ -53,11 +71,16 @@ If the outcome is unknown, retry only idempotent requests. Pass a synchronous `o
 ## Development
 
 ```console
+uv run pre-commit install
+uv run pre-commit run --all-files
+uvx --python 3.12 --from smelt-cli==0.18.0 smelt check --fail-on warning
 uv run pytest
 uv run mypy hermes_gateway_client
-uv run --extra codegen hermes-gateway-codegen
+uv run --extra codegen hermes-gateway-codegen --check
 ```
 
-The generator uses Hermes commit `5db6268e3ecb67fc1ff5a0d9be905228612ec519` by default. To generate from another revision, pass `--version TAG_OR_SHA`. To use a downloaded contract, pass `--contract FILE` and its corresponding `--version`. Each generated file records the SHA-256 hash of the original contract bytes. [Pinned OpenRPC contract](https://github.com/NousResearch/hermes-agent/blob/5db6268e3ecb67fc1ff5a0d9be905228612ec519/apps/shared/src/gateway-contract.openrpc.json)
+Generated calls live in `hermes_gateway_client/_generated/domains/`, with one module per RPC namespace. The sibling `models/` package groups Pydantic classes by namespace and places shared types in `shared.py`. Ruff checks and formats both generated and handwritten Python. Smelt enforces the package boundaries, import graph and discriminator conventions across the SDK. Smelt runs on a separate Python 3.12 interpreter so the client can still run on Python 3.11.
+
+Run `hermes-gateway-codegen` without `--check` to update the generated sources. The generator uses Hermes commit `5db6268e3ecb67fc1ff5a0d9be905228612ec519` by default. To generate from another revision, pass `--version TAG_OR_SHA`. To use a downloaded contract, pass `--contract FILE` and its corresponding `--version`. Each generated file records the SHA-256 hash of the original contract bytes. [Pinned OpenRPC contract](https://github.com/NousResearch/hermes-agent/blob/5db6268e3ecb67fc1ff5a0d9be905228612ec519/apps/shared/src/gateway-contract.openrpc.json)
 
 `hermes_gateway_client.testing.FakeGateway` provides a single in-memory connection for tests. Pass `fake.connection` and `transport_factory=fake.open` to `connect`. Use `await fake.receive()` to read the next frame sent by the client, including the handshake request. Use `fake.event`, `fake.request`, and `fake.respond` to send events, requests, and responses from the gateway.

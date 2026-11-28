@@ -11,9 +11,7 @@ from .shared import Usage
 
 
 class BillingBlock(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     provider: Annotated[str, Field(title="Provider")]
     provider_label: Annotated[str, Field(title="Provider Label")]
     model: Annotated[str, Field(title="Model")]
@@ -24,9 +22,7 @@ class BillingBlock(BaseModel):
 
 
 class MessageDeltaPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str | None, Field(title="Text")]
     rendered: Annotated[str | None, Field(title="Rendered")] = None
     verbose: Annotated[bool | None, Field(title="Verbose")] = None
@@ -36,9 +32,7 @@ class MessageDeltaPayload(BaseModel):
 
 
 class MessageInterimPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str, Field(title="Text")]
     already_streamed: Annotated[bool, Field(title="Already Streamed")]
     turn_id: Annotated[str | None, Field(title="Turn Id")] = None
@@ -46,9 +40,7 @@ class MessageInterimPayload(BaseModel):
 
 
 class MessageReactParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     row_id: Annotated[int | None, Field(title="Row Id")] = None
@@ -58,9 +50,7 @@ class MessageReactParams(BaseModel):
 
 
 class MessageReaction(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     emoji: Annotated[str, Field(title="Emoji")]
     author: Annotated[str, Field(title="Author")]
     at: Annotated[float | None, Field(title="At")] = None
@@ -68,18 +58,14 @@ class MessageReaction(BaseModel):
 
 
 class MessageReactionPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     row_id: Annotated[int, Field(title="Row Id")]
     reactions: Annotated[list[MessageReaction], Field(title="Reactions")]
     role: Annotated[str, Field(title="Role")]
 
 
 class MessageStartPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     display_kind: Annotated[str | None, Field(title="Display Kind")] = None
     display_text: Annotated[str | None, Field(title="Display Text")] = None
     notification_category: Annotated[
@@ -90,9 +76,7 @@ class MessageStartPayload(BaseModel):
 
 
 class PersistedTurn(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     row_ids: Annotated[list[int], Field(title="Row Ids")]
     complete: Annotated[bool, Field(title="Complete")]
     user_row_id: Annotated[int | None, Field(title="User Row Id")] = None
@@ -115,16 +99,12 @@ class TurnStatus(RootModel[Literal["complete", "error", "interrupted"]]):
 
 
 class UsageLimitCredits(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     action: Annotated[str, Field(title="Action")]
 
 
 class UsageLimitSuggestion(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     model: Annotated[str, Field(title="Model")]
     label: Annotated[str, Field(title="Label")]
     note: Annotated[str, Field(title="Note")]
@@ -132,17 +112,13 @@ class UsageLimitSuggestion(BaseModel):
 
 
 class MessageReactResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     row_id: Annotated[int, Field(title="Row Id")]
     reactions: Annotated[list[MessageReaction], Field(title="Reactions")]
 
 
 class UsageLimit(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     gauge_id: Annotated[str, Field(title="Gauge Id")]
     scope: Annotated[str, Field(title="Scope")]
     limit_name: Annotated[str, Field(title="Limit Name")]
@@ -156,9 +132,7 @@ class UsageLimit(BaseModel):
 
 
 class ErrorSurface(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     layer: Annotated[str, Field(title="Layer")]
     code: Annotated[str, Field(title="Code")]
     retryable: Annotated[bool, Field(title="Retryable")]
@@ -169,9 +143,7 @@ class ErrorSurface(BaseModel):
 
 
 class MessageCompletePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str | Any, Field(title="Text")] = ""
     usage: Usage | None = None
     status: Literal["complete", "error", "interrupted"] | None = None

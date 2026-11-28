@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class CompletePathParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     word: Annotated[str | None, Field(title="Word")] = None
     cwd: Annotated[str | None, Field(title="Cwd")] = None
@@ -20,18 +18,14 @@ class CompletePathParams(BaseModel):
 
 
 class CompleteSlashParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     text: Annotated[str | None, Field(title="Text")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class CompletionItem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str, Field(title="Text")]
     display: Annotated[str, Field(title="Display")] = ""
     meta: Annotated[str, Field(title="Meta")] = ""
@@ -39,15 +33,11 @@ class CompletionItem(BaseModel):
 
 
 class CompletionItemsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     items: Annotated[list[CompletionItem] | MISSING, Field(title="Items")] = MISSING
 
 
 class CompleteSlashResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     items: Annotated[list[CompletionItem] | MISSING, Field(title="Items")] = MISSING
     replace_from: Annotated[int | None, Field(title="Replace From")] = None

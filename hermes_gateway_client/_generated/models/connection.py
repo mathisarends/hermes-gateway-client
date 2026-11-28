@@ -31,9 +31,7 @@ class ConnectionAnswerStatus(RootModel[Literal["approved", "skipped"]]):
 
 
 class ConnectionAnswerTarget(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     name: Annotated[str, Field(title="Name")]
     status: Annotated[
         Literal["approved", "skipped"],
@@ -47,17 +45,13 @@ class ConnectionAnswerTarget(BaseModel):
 
 
 class ConnectionRespondResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[Literal["ok"], Field(title="Status")]
     settled: Annotated[bool, Field(title="Settled")]
 
 
 class ConnectionAnswer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     targets: Annotated[
         list[ConnectionAnswerTarget] | MISSING, Field(title="Targets")
     ] = MISSING
@@ -68,9 +62,7 @@ class ConnectionAnswer(BaseModel):
 
 
 class ConnectionRespondParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     owner: Annotated[
         SessionOwner | AccountOwner, Field(discriminator="type", title="Owner")
@@ -80,9 +72,7 @@ class ConnectionRespondParams(BaseModel):
 
 
 class ConnectionUpdatePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     op_id: Annotated[str, Field(title="Op Id")]
     seq: Annotated[int, Field(title="Seq")]
     deadline_at: Annotated[float, Field(title="Deadline At")]

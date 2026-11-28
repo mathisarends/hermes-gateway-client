@@ -10,16 +10,12 @@ from ._missing import MISSING
 
 
 class ActiveIdResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     active_id: Annotated[str | None, Field(title="Active Id")] = None
 
 
 class DiscoveredRepo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     root: Annotated[str, Field(title="Root")]
     label: Annotated[str, Field(title="Label")] = ""
     sessions: Annotated[int, Field(title="Sessions")] = 0
@@ -27,9 +23,7 @@ class DiscoveredRepo(BaseModel):
 
 
 class ProjectFolder(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     path: Annotated[str, Field(title="Path")]
     label: Annotated[str | None, Field(title="Label")] = None
     is_primary: Annotated[bool, Field(title="Is Primary")] = False
@@ -37,26 +31,20 @@ class ProjectFolder(BaseModel):
 
 
 class ProjectFolderParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
     path: Annotated[str, Field(title="Path")]
 
 
 class ProjectIdParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
 
 
 class ProjectInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     slug: Annotated[str, Field(title="Slug")]
     name: Annotated[str, Field(title="Name")]
@@ -71,16 +59,12 @@ class ProjectInfo(BaseModel):
 
 
 class ProjectResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     project: ProjectInfo
 
 
 class ProjectTreeSession(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     title: Annotated[str | None, Field(title="Title")] = None
     preview: Annotated[str | None, Field(title="Preview")] = None
@@ -118,9 +102,7 @@ class ProjectTreeSession(BaseModel):
 
 
 class ProjectsAddFolderParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
     path: Annotated[str, Field(title="Path")]
@@ -129,18 +111,14 @@ class ProjectsAddFolderParams(BaseModel):
 
 
 class ProjectsArchiveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
     restore: Annotated[bool, Field(title="Restore")] = False
 
 
 class ProjectsCreateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
     folders: Annotated[list[str] | None, Field(title="Folders")] = None
@@ -154,68 +132,52 @@ class ProjectsCreateParams(BaseModel):
 
 
 class ProjectsDiscoverReposParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     scan: Annotated[bool, Field(title="Scan")] = False
 
 
 class ProjectsForCwdParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     cwd: Annotated[str | None, Field(title="Cwd")] = None
 
 
 class ProjectsForCwdResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     project: ProjectInfo | None = None
     cwd: Annotated[str, Field(title="Cwd")]
     branch: Annotated[str, Field(title="Branch")] = ""
 
 
 class ProjectsPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     projects: Annotated[list[ProjectInfo], Field(title="Projects")]
     active_id: Annotated[str | None, Field(title="Active Id")] = None
 
 
 class ProjectsProjectSessionsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     project_id: Annotated[str, Field(title="Project Id")]
     session_limit: Annotated[int | None, Field(title="Session Limit")] = None
 
 
 class ProjectsSetActiveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str | None, Field(title="Id")] = None
 
 
 class ProjectsTreeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     preview_limit: Annotated[int | None, Field(title="Preview Limit")] = None
     session_limit: Annotated[int | None, Field(title="Session Limit")] = None
 
 
 class ProjectsUpdateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
     name: Annotated[str | None, Field(title="Name")] = None
@@ -226,26 +188,20 @@ class ProjectsUpdateParams(BaseModel):
 
 
 class RecordRepoItem(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     root: Annotated[str, Field(title="Root")]
     label: Annotated[str | None, Field(title="Label")] = None
 
 
 class RepoDiscoveryPolicy(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     roots: Annotated[list[str], Field(title="Roots")]
     exclude_paths: Annotated[list[str], Field(title="Exclude Paths")]
 
 
 class RepoDiscoveryPolicyParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     enabled: Annotated[bool | None, Field(title="Enabled")] = None
     roots: Annotated[list[str] | None, Field(title="Roots")] = None
     exclude_paths: Annotated[list[str] | None, Field(title="Exclude Paths")] = None
@@ -257,16 +213,12 @@ class RepoDiscoveryPolicyParams(BaseModel):
 
 
 class OptionalProjectResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     project: ProjectInfo | None = None
 
 
 class ProjectTreeLane(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     label: Annotated[str, Field(title="Label")]
     path: Annotated[str | None, Field(title="Path")] = None
@@ -279,9 +231,7 @@ class ProjectTreeLane(BaseModel):
 
 
 class ProjectTreeRepo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     label: Annotated[str, Field(title="Label")]
     path: Annotated[str | None, Field(title="Path")] = None
@@ -290,35 +240,27 @@ class ProjectTreeRepo(BaseModel):
 
 
 class ProjectsDiscoverReposResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     repos: Annotated[list[DiscoveredRepo], Field(title="Repos")]
     discovery_policy: RepoDiscoveryPolicy | None = None
 
 
 class ProjectsRecordReposParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     repos: Annotated[list[RecordRepoItem | str] | None, Field(title="Repos")] = None
     discovery_policy: RepoDiscoveryPolicyParams | None = None
 
 
 class ProjectsRecordReposResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     repos: Annotated[list[DiscoveredRepo], Field(title="Repos")]
     discovery_policy: RepoDiscoveryPolicy | None = None
     accepted: Annotated[bool, Field(title="Accepted")]
 
 
 class ProjectTreeNode(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     label: Annotated[str, Field(title="Label")]
     path: Annotated[str | None, Field(title="Path")] = None
@@ -338,16 +280,12 @@ class ProjectTreeNode(BaseModel):
 
 
 class ProjectsProjectSessionsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     project: ProjectTreeNode | None = None
 
 
 class ProjectsTreeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     projects: Annotated[list[ProjectTreeNode], Field(title="Projects")]
     active_id: Annotated[str | None, Field(title="Active Id")] = None
     scoped_session_ids: Annotated[

@@ -1,97 +1,128 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    McpCatalogResult,
+    McpOauthCallbackParams,
+    McpOauthCallbackResult,
+    McpOauthCancelResult,
+    McpOauthFlowParams,
+    McpOauthPollResult,
+    McpOauthStartParams,
+    McpOauthStartResult,
+    McpServerNameParams,
+    McpServersAddParams,
+    McpServersAddResult,
+    McpServersListResult,
+    McpServersRemoveResult,
+    McpServersSetApiKeyParams,
+    McpServersSetApiKeyResult,
+    McpServersStatusResult,
+    McpServersTestResult,
+    ProfileParams,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class McpAPI(Namespace):
+class McpAPI(RpcNamespace):
     async def catalog(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.McpCatalogResult:
-        return cast(
-            models.McpCatalogResult, await self._invoke("mcp.catalog", params, timeout)
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> McpCatalogResult:
+        """Curated MCP presets with per-profile installed/enabled state and the env
+        keys each needs."""
+        return await self._call(
+            "mcp.catalog", params, McpCatalogResult, timeout=timeout
         )
 
     async def servers_add(
-        self, params: models.McpServersAddParams, *, timeout: float = 30
-    ) -> models.McpServersAddResult:
-        return cast(
-            models.McpServersAddResult,
-            await self._invoke("mcp.servers.add", params, timeout),
+        self, params: McpServersAddParams, *, timeout: float = 30
+    ) -> McpServersAddResult:
+        """Add a server to the profile's config from a catalog preset and/or an
+        explicit config."""
+        return await self._call(
+            "mcp.servers.add", params, McpServersAddResult, timeout=timeout
         )
 
     async def servers_list(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.McpServersListResult:
-        return cast(
-            models.McpServersListResult,
-            await self._invoke("mcp.servers.list", params, timeout),
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> McpServersListResult:
+        """Configured MCP servers for the (scoped) profile, secrets redacted to
+        env-key names."""
+        return await self._call(
+            "mcp.servers.list", params, McpServersListResult, timeout=timeout
         )
 
     async def servers_oauth_callback(
-        self, params: models.McpOauthCallbackParams, *, timeout: float = 30
-    ) -> models.McpOauthCallbackResult:
-        return cast(
-            models.McpOauthCallbackResult,
-            await self._invoke("mcp.servers.oauth.callback", params, timeout),
+        self, params: McpOauthCallbackParams, *, timeout: float = 30
+    ) -> McpOauthCallbackResult:
+        """Relay a client-captured redirect into a client_redirect_uri flow."""
+        return await self._call(
+            "mcp.servers.oauth.callback",
+            params,
+            McpOauthCallbackResult,
+            timeout=timeout,
         )
 
     async def servers_oauth_cancel(
-        self, params: models.McpOauthFlowParams, *, timeout: float = 30
-    ) -> models.McpOauthCancelResult:
-        return cast(
-            models.McpOauthCancelResult,
-            await self._invoke("mcp.servers.oauth.cancel", params, timeout),
+        self, params: McpOauthFlowParams, *, timeout: float = 30
+    ) -> McpOauthCancelResult:
+        """Cancel a flow owned by the resolved profile, waking its callback worker."""
+        return await self._call(
+            "mcp.servers.oauth.cancel", params, McpOauthCancelResult, timeout=timeout
         )
 
     async def servers_oauth_poll(
-        self, params: models.McpOauthFlowParams, *, timeout: float = 30
-    ) -> models.McpOauthPollResult:
-        return cast(
-            models.McpOauthPollResult,
-            await self._invoke("mcp.servers.oauth.poll", params, timeout),
+        self, params: McpOauthFlowParams, *, timeout: float = 30
+    ) -> McpOauthPollResult:
+        """Poll a flow; approved persists tokens for the profile and returns the
+        probed tools."""
+        return await self._call(
+            "mcp.servers.oauth.poll", params, McpOauthPollResult, timeout=timeout
         )
 
     async def servers_oauth_start(
-        self, params: models.McpOauthStartParams, *, timeout: float = 30
-    ) -> models.McpOauthStartResult:
-        return cast(
-            models.McpOauthStartResult,
-            await self._invoke("mcp.servers.oauth.start", params, timeout),
+        self, params: McpOauthStartParams, *, timeout: float = 30
+    ) -> McpOauthStartResult:
+        """Begin a PKCE OAuth flow; the client opens auth_url and polls
+        mcp.servers.oauth.poll."""
+        return await self._call(
+            "mcp.servers.oauth.start", params, McpOauthStartResult, timeout=timeout
         )
 
     async def servers_remove(
-        self, params: models.McpServerNameParams, *, timeout: float = 30
-    ) -> models.McpServersRemoveResult:
-        return cast(
-            models.McpServersRemoveResult,
-            await self._invoke("mcp.servers.remove", params, timeout),
+        self, params: McpServerNameParams, *, timeout: float = 30
+    ) -> McpServersRemoveResult:
+        """Drop a server from the profile's config.yaml."""
+        return await self._call(
+            "mcp.servers.remove", params, McpServersRemoveResult, timeout=timeout
         )
 
     async def servers_set_api_key(
-        self, params: models.McpServersSetApiKeyParams, *, timeout: float = 30
-    ) -> models.McpServersSetApiKeyResult:
-        return cast(
-            models.McpServersSetApiKeyResult,
-            await self._invoke("mcp.servers.set_api_key", params, timeout),
+        self, params: McpServersSetApiKeyParams, *, timeout: float = 30
+    ) -> McpServersSetApiKeyResult:
+        """Store a credential in the profile's .env and reference it from the
+        server config (header or env)."""
+        return await self._call(
+            "mcp.servers.set_api_key",
+            params,
+            McpServersSetApiKeyResult,
+            timeout=timeout,
         )
 
     async def servers_status(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.McpServersStatusResult:
-        return cast(
-            models.McpServersStatusResult,
-            await self._invoke("mcp.servers.status", params, timeout),
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> McpServersStatusResult:
+        """Cached runtime state per configured server; never connects, probes, or
+        starts auth."""
+        return await self._call(
+            "mcp.servers.status", params, McpServersStatusResult, timeout=timeout
         )
 
     async def servers_test(
-        self, params: models.McpServerNameParams, *, timeout: float = 30
-    ) -> models.McpServersTestResult:
-        return cast(
-            models.McpServersTestResult,
-            await self._invoke("mcp.servers.test", params, timeout),
+        self, params: McpServerNameParams, *, timeout: float = 30
+    ) -> McpServersTestResult:
+        """Connect, list tools, disconnect — an OAuth server with no token on disk
+        is reported as not ok."""
+        return await self._call(
+            "mcp.servers.test", params, McpServersTestResult, timeout=timeout
         )

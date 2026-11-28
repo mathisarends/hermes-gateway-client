@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class ThemeApplyRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     accent: Annotated[str | None, Field(title="Accent")] = None
     mode: Literal["light", "dark", "system"] | None = None
@@ -22,9 +20,7 @@ class ThemeMode(RootModel[Literal["light", "dark", "system"]]):
 
 
 class ThemePickRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     picker: Annotated[Literal["accent", "layout"], Field(title="ThemePicker")]
 
@@ -34,18 +30,14 @@ class ThemePicker(RootModel[Literal["accent", "layout"]]):
 
 
 class ThemeValues(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     accent: Annotated[str | None, Field(title="Accent")] = None
     mode: Literal["light", "dark", "system"] | None = None
     layout: Annotated[str | None, Field(title="Layout")] = None
 
 
 class ThemePickResult(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     picked: ThemeValues | None = None
     said: Annotated[str | None, Field(title="Said")] = None
     cancelled: Annotated[bool | None, Field(title="Cancelled")] = None

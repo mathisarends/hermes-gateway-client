@@ -8,16 +8,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class NotificationClearPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     key: Annotated[str, Field(title="Key")]
 
 
 class NotificationShowPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str, Field(title="Text")]
     level: Annotated[str, Field(title="Level")]
     kind: Annotated[str, Field(title="Kind")]

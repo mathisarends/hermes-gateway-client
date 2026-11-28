@@ -8,15 +8,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class AgentPrintPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str, Field(title="Text")]
 
 
 class TerminalOutputPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     process_id: Annotated[str, Field(title="Process Id")]
     chunk: Annotated[str, Field(title="Chunk")]

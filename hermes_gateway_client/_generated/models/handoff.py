@@ -8,35 +8,27 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class HandoffFailParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     error: Annotated[str | None, Field(title="Error")] = None
 
 
 class HandoffFailResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     failed: Annotated[bool, Field(title="Failed")]
     state: Annotated[str, Field(title="State")]
 
 
 class HandoffRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     platform: Annotated[str, Field(title="Platform")]
 
 
 class HandoffRequestResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     queued: Annotated[bool, Field(title="Queued")]
     session_key: Annotated[str, Field(title="Session Key")]
     platform: Annotated[str, Field(title="Platform")]
@@ -44,9 +36,7 @@ class HandoffRequestResult(BaseModel):
 
 
 class HandoffStateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     state: Annotated[str, Field(title="State")]
     platform: Annotated[str, Field(title="Platform")]
     error: Annotated[str, Field(title="Error")]

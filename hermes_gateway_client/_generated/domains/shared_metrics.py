@@ -1,107 +1,139 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    OkResult,
+    ProfileParams,
+    SharedMetricsConsentResult,
+    SharedMetricsDesktopDailyParams,
+    SharedMetricsDesktopDailyResult,
+    SharedMetricsDesktopDislikeParams,
+    SharedMetricsDesktopFeatureUseParams,
+    SharedMetricsDesktopFrictionParams,
+    SharedMetricsDesktopLongFramesParams,
+    SharedMetricsDesktopOnboardingParams,
+    SharedMetricsSetParams,
+    SharedMetricsSlashCommandParams,
+    SharedMetricsSlashCommandResult,
+    SharedMetricsStartupLatencyParams,
+    SharedMetricsStartupLatencyResult,
+    SharedMetricsUpdateRunParams,
+    SharedMetricsUpdateRunResult,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class SharedMetricsAPI(Namespace):
+class SharedMetricsAPI(RpcNamespace):
     async def desktop_daily(
-        self, params: models.SharedMetricsDesktopDailyParams, *, timeout: float = 30
-    ) -> models.SharedMetricsDesktopDailyResult:
-        return cast(
-            models.SharedMetricsDesktopDailyResult,
-            await self._invoke("shared_metrics.desktop_daily", params, timeout),
+        self, params: SharedMetricsDesktopDailyParams, *, timeout: float = 30
+    ) -> SharedMetricsDesktopDailyResult:
+        """Record one finished Desktop day (mode use + button presses);
+        recorded=false keeps it for a retry."""
+        return await self._call(
+            "shared_metrics.desktop_daily",
+            params,
+            SharedMetricsDesktopDailyResult,
+            timeout=timeout,
         )
 
     async def desktop_dislike(
-        self, params: models.SharedMetricsDesktopDislikeParams, *, timeout: float = 30
-    ) -> models.OkResult:
-        return cast(
-            models.OkResult,
-            await self._invoke("shared_metrics.desktop_dislike", params, timeout),
+        self, params: SharedMetricsDesktopDislikeParams, *, timeout: float = 30
+    ) -> OkResult:
+        """Count one Desktop dislike signal (fire-and-forget; capped per signal per
+        day; a no-op unless on)."""
+        return await self._call(
+            "shared_metrics.desktop_dislike", params, OkResult, timeout=timeout
         )
 
     async def desktop_feature_use(
-        self,
-        params: models.SharedMetricsDesktopFeatureUseParams,
-        *,
-        timeout: float = 30,
-    ) -> models.OkResult:
-        return cast(
-            models.OkResult,
-            await self._invoke("shared_metrics.desktop_feature_use", params, timeout),
+        self, params: SharedMetricsDesktopFeatureUseParams, *, timeout: float = 30
+    ) -> OkResult:
+        """Count one Desktop area used today (fire-and-forget; once per area per
+        UTC day; a no-op unless on)."""
+        return await self._call(
+            "shared_metrics.desktop_feature_use", params, OkResult, timeout=timeout
         )
 
     async def desktop_friction(
-        self, params: models.SharedMetricsDesktopFrictionParams, *, timeout: float = 30
-    ) -> models.OkResult:
-        return cast(
-            models.OkResult,
-            await self._invoke("shared_metrics.desktop_friction", params, timeout),
+        self, params: SharedMetricsDesktopFrictionParams, *, timeout: float = 30
+    ) -> OkResult:
+        """Count one Desktop friction event (fire-and-forget; capped per day; a no-
+        op unless on)."""
+        return await self._call(
+            "shared_metrics.desktop_friction", params, OkResult, timeout=timeout
         )
 
     async def desktop_long_frames(
-        self,
-        params: models.SharedMetricsDesktopLongFramesParams,
-        *,
-        timeout: float = 30,
-    ) -> models.SharedMetricsDesktopDailyResult:
-        return cast(
-            models.SharedMetricsDesktopDailyResult,
-            await self._invoke("shared_metrics.desktop_long_frames", params, timeout),
+        self, params: SharedMetricsDesktopLongFramesParams, *, timeout: float = 30
+    ) -> SharedMetricsDesktopDailyResult:
+        """Record one finished Desktop day's long-frame histogram (uncapped);
+        recorded=false keeps it for a retry."""
+        return await self._call(
+            "shared_metrics.desktop_long_frames",
+            params,
+            SharedMetricsDesktopDailyResult,
+            timeout=timeout,
         )
 
     async def desktop_onboarding(
-        self,
-        params: models.SharedMetricsDesktopOnboardingParams,
-        *,
-        timeout: float = 30,
-    ) -> models.OkResult:
-        return cast(
-            models.OkResult,
-            await self._invoke("shared_metrics.desktop_onboarding", params, timeout),
+        self, params: SharedMetricsDesktopOnboardingParams, *, timeout: float = 30
+    ) -> OkResult:
+        """Count one Desktop first-run step transition (fire-and-forget; once per
+        step+event; a no-op unless on)."""
+        return await self._call(
+            "shared_metrics.desktop_onboarding", params, OkResult, timeout=timeout
         )
 
     async def set(
-        self, params: models.SharedMetricsSetParams, *, timeout: float = 30
-    ) -> models.SharedMetricsConsentResult:
-        return cast(
-            models.SharedMetricsConsentResult,
-            await self._invoke("shared_metrics.set", params, timeout),
+        self, params: SharedMetricsSetParams, *, timeout: float = 30
+    ) -> SharedMetricsConsentResult:
+        """Write both shared-metrics opt-ins at once (send requires collection) and
+        reconcile consent windows."""
+        return await self._call(
+            "shared_metrics.set", params, SharedMetricsConsentResult, timeout=timeout
         )
 
     async def slash_command(
-        self, params: models.SharedMetricsSlashCommandParams, *, timeout: float = 30
-    ) -> models.SharedMetricsSlashCommandResult:
-        return cast(
-            models.SharedMetricsSlashCommandResult,
-            await self._invoke("shared_metrics.slash_command", params, timeout),
+        self, params: SharedMetricsSlashCommandParams, *, timeout: float = 30
+    ) -> SharedMetricsSlashCommandResult:
+        """Count one user-typed slash command (fire-and-forget; a no-op unless
+        shared metrics are on)."""
+        return await self._call(
+            "shared_metrics.slash_command",
+            params,
+            SharedMetricsSlashCommandResult,
+            timeout=timeout,
         )
 
     async def startup_latency(
-        self, params: models.SharedMetricsStartupLatencyParams, *, timeout: float = 30
-    ) -> models.SharedMetricsStartupLatencyResult:
-        return cast(
-            models.SharedMetricsStartupLatencyResult,
-            await self._invoke("shared_metrics.startup_latency", params, timeout),
+        self, params: SharedMetricsStartupLatencyParams, *, timeout: float = 30
+    ) -> SharedMetricsStartupLatencyResult:
+        """Record one client launch-to-ready latency (fire-and-forget; a no-op
+        unless shared metrics are on)."""
+        return await self._call(
+            "shared_metrics.startup_latency",
+            params,
+            SharedMetricsStartupLatencyResult,
+            timeout=timeout,
         )
 
     async def status(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.SharedMetricsConsentResult:
-        return cast(
-            models.SharedMetricsConsentResult,
-            await self._invoke("shared_metrics.status", params, timeout),
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> SharedMetricsConsentResult:
+        """Pure read of the focused profile's shared-metrics opt-ins (collection,
+        upload, answered)."""
+        return await self._call(
+            "shared_metrics.status", params, SharedMetricsConsentResult, timeout=timeout
         )
 
     async def update_run(
-        self, params: models.SharedMetricsUpdateRunParams, *, timeout: float = 30
-    ) -> models.SharedMetricsUpdateRunResult:
-        return cast(
-            models.SharedMetricsUpdateRunResult,
-            await self._invoke("shared_metrics.update_run", params, timeout),
+        self, params: SharedMetricsUpdateRunParams, *, timeout: float = 30
+    ) -> SharedMetricsUpdateRunResult:
+        """Count one Desktop packaged self-update outcome (fire-and-forget; a no-op
+        unless shared metrics are on)."""
+        return await self._call(
+            "shared_metrics.update_run",
+            params,
+            SharedMetricsUpdateRunResult,
+            timeout=timeout,
         )

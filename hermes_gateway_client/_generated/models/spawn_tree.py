@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class SpawnTreeEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     path: Annotated[str, Field(title="Path")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     started_at: Annotated[float | None, Field(title="Started At")] = None
@@ -22,9 +20,7 @@ class SpawnTreeEntry(BaseModel):
 
 
 class SpawnTreeListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     cross_session: Annotated[bool, Field(title="Cross Session")] = False
@@ -32,24 +28,18 @@ class SpawnTreeListParams(BaseModel):
 
 
 class SpawnTreeListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     entries: Annotated[list[SpawnTreeEntry], Field(title="Entries")]
 
 
 class SpawnTreeLoadParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     path: Annotated[str, Field(title="Path")]
 
 
 class SpawnTreeLoadResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     started_at: Annotated[float | None, Field(title="Started At")] = None
     finished_at: Annotated[float | None, Field(title="Finished At")] = None
@@ -60,9 +50,7 @@ class SpawnTreeLoadResult(BaseModel):
 
 
 class SpawnTreeSaveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     subagents: Annotated[list[dict[str, Any]], Field(title="Subagents")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -72,8 +60,6 @@ class SpawnTreeSaveParams(BaseModel):
 
 
 class SpawnTreeSaveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     path: Annotated[str, Field(title="Path")]
     session_id: Annotated[str, Field(title="Session Id")]

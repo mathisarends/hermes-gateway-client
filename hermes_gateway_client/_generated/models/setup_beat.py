@@ -21,17 +21,13 @@ class SetupBeat(
 
 
 class SetupBuildAnswer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     build: Annotated[str, Field(title="Build")]
     label: Annotated[str | None, Field(title="Label")] = None
 
 
 class SetupConnectorsAnswer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     connected: Annotated[list[str], Field(title="Connected")]
     newly_connected: Annotated[list[str] | MISSING, Field(title="Newly Connected")] = (
         MISSING
@@ -39,90 +35,66 @@ class SetupConnectorsAnswer(BaseModel):
 
 
 class SetupConnectorsCard(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     suggested: Annotated[list[str], Field(title="Suggested")]
 
 
 class SetupLayoutAnswer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     layout: Annotated[str, Field(title="Layout")]
 
 
 class SetupNameAnswer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     name: Annotated[str, Field(title="Name")]
 
 
 class SetupNameCard(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     suggested: Annotated[str | None, Field(title="Suggested")] = None
 
 
 class SetupOption(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     label: Annotated[str, Field(title="Label")]
 
 
 class SetupOptionsCard(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     options: Annotated[list[SetupOption], Field(title="Options")]
 
 
 class SetupPluginsAnswer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     installed: Annotated[list[str], Field(title="Installed")]
     label: Annotated[str | None, Field(title="Label")] = None
 
 
 class SetupPluginsCard(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     plugins: Annotated[list[str], Field(title="Plugins")]
 
 
 class SetupThemeAnswer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     accent: Annotated[str | None, Field(title="Accent")] = None
     mode: Annotated[str | None, Field(title="Mode")] = None
 
 
 class SetupThemeCard(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     picker: Annotated[str, Field(title="Picker")]
 
 
 class SetupTourAnswer(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     tour: Annotated[str, Field(title="Tour")]
     label: Annotated[str | None, Field(title="Label")] = None
 
 
 class SetupBeatRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     beat: Annotated[
         Literal["name", "theme", "layout", "connectors", "plugins", "tour", "build"],
@@ -141,9 +113,7 @@ class SetupBeatRequestParams(BaseModel):
 
 
 class SetupBeatResult(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     answer: Annotated[
         SetupNameAnswer
         | SetupThemeAnswer

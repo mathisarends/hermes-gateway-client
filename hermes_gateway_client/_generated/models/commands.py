@@ -14,9 +14,7 @@ class ArgumentMode(RootModel[Literal["options", "text", "mixed"]]):
 
 
 class CommandCatalogMeta(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     argument_mode: Literal["options", "text", "mixed"] | None = None
     desktop: Annotated[str | None, Field(title="Desktop")] = None
     desktop_subcommands: Annotated[
@@ -25,33 +23,25 @@ class CommandCatalogMeta(BaseModel):
 
 
 class CommandCategory(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     pairs: Annotated[list[list[str]] | MISSING, Field(title="Pairs")] = MISSING
 
 
 class CommandsCatalogParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SkillCatalogEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     usage: Annotated[int, Field(title="Usage")] = 0
     origin: Annotated[str, Field(title="Origin")] = "local"
 
 
 class CommandsCatalogResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     pairs: Annotated[list[list[str]] | MISSING, Field(title="Pairs")] = MISSING
     sub: Annotated[dict[str, list[str]] | MISSING, Field(title="Sub")] = MISSING
     canon: Annotated[dict[str, str] | MISSING, Field(title="Canon")] = MISSING

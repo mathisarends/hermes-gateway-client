@@ -1,71 +1,84 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    ProfileParams,
+    VaultAddParams,
+    VaultAddResult,
+    VaultListResult,
+    VaultLockParams,
+    VaultLockResult,
+    VaultPreviewFillParams,
+    VaultPreviewFillResult,
+    VaultRemoveParams,
+    VaultRemoveResult,
+    VaultSourceSetParams,
+    VaultSourceSetResult,
+    VaultSourcesResult,
+    VaultUnlockParams,
+    VaultUnlockResult,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class VaultAPI(Namespace):
+class VaultAPI(RpcNamespace):
     async def add(
-        self, params: models.VaultAddParams, *, timeout: float = 30
-    ) -> models.VaultAddResult:
-        return cast(
-            models.VaultAddResult, await self._invoke("vault.add", params, timeout)
-        )
+        self, params: VaultAddParams | None = None, *, timeout: float = 30
+    ) -> VaultAddResult:
+        """Add a login / payment / address item to the local vault."""
+        return await self._call("vault.add", params, VaultAddResult, timeout=timeout)
 
     async def list(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.VaultListResult:
-        return cast(
-            models.VaultListResult, await self._invoke("vault.list", params, timeout)
-        )
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> VaultListResult:
+        """Metadata-only listing across the local vault and every unlocked password
+        manager."""
+        return await self._call("vault.list", params, VaultListResult, timeout=timeout)
 
     async def lock(
-        self, params: models.VaultLockParams, *, timeout: float = 30
-    ) -> models.VaultLockResult:
-        return cast(
-            models.VaultLockResult, await self._invoke("vault.lock", params, timeout)
-        )
+        self, params: VaultLockParams | None = None, *, timeout: float = 30
+    ) -> VaultLockResult:
+        """Forget a manager's session token (every manager when no name is given)."""
+        return await self._call("vault.lock", params, VaultLockResult, timeout=timeout)
 
     async def preview_fill(
-        self, params: models.VaultPreviewFillParams, *, timeout: float = 30
-    ) -> models.VaultPreviewFillResult:
-        return cast(
-            models.VaultPreviewFillResult,
-            await self._invoke("vault.preview.fill", params, timeout),
+        self, params: VaultPreviewFillParams, *, timeout: float = 30
+    ) -> VaultPreviewFillResult:
+        """Fill a saved login into the in-app browser tab the renderer pinned
+        (never submits)."""
+        return await self._call(
+            "vault.preview.fill", params, VaultPreviewFillResult, timeout=timeout
         )
 
     async def remove(
-        self, params: models.VaultRemoveParams, *, timeout: float = 30
-    ) -> models.VaultRemoveResult:
-        return cast(
-            models.VaultRemoveResult,
-            await self._invoke("vault.remove", params, timeout),
+        self, params: VaultRemoveParams | None = None, *, timeout: float = 30
+    ) -> VaultRemoveResult:
+        """Remove a local vault item by id."""
+        return await self._call(
+            "vault.remove", params, VaultRemoveResult, timeout=timeout
         )
 
     async def source_set(
-        self, params: models.VaultSourceSetParams, *, timeout: float = 30
-    ) -> models.VaultSourceSetResult:
-        return cast(
-            models.VaultSourceSetResult,
-            await self._invoke("vault.source.set", params, timeout),
+        self, params: VaultSourceSetParams | None = None, *, timeout: float = 30
+    ) -> VaultSourceSetResult:
+        """Enable or disable an external password manager (disabling also locks
+        it)."""
+        return await self._call(
+            "vault.source.set", params, VaultSourceSetResult, timeout=timeout
         )
 
     async def sources(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.VaultSourcesResult:
-        return cast(
-            models.VaultSourcesResult,
-            await self._invoke("vault.sources", params, timeout),
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> VaultSourcesResult:
+        """Status of every login source (local vault + detected password managers)."""
+        return await self._call(
+            "vault.sources", params, VaultSourcesResult, timeout=timeout
         )
 
     async def unlock(
-        self, params: models.VaultUnlockParams, *, timeout: float = 30
-    ) -> models.VaultUnlockResult:
-        return cast(
-            models.VaultUnlockResult,
-            await self._invoke("vault.unlock", params, timeout),
+        self, params: VaultUnlockParams | None = None, *, timeout: float = 30
+    ) -> VaultUnlockResult:
+        """Unlock a password manager for this session with its master password."""
+        return await self._call(
+            "vault.unlock", params, VaultUnlockResult, timeout=timeout
         )

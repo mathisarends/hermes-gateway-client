@@ -147,6 +147,7 @@ from .connectors import (
     ConnectorAccountStatus,
     ConnectorCatalogRow,
     ConnectorChange,
+    ConnectorChangeType,
     ConnectorPolicyAllowBody,
     ConnectorPolicyDenyAllBody,
     ConnectorPolicyDenyBody,
@@ -157,6 +158,7 @@ from .connectors import (
     ConnectorPolicyGetResult,
     ConnectorPolicyLayer,
     ConnectorPolicyLayerKind,
+    ConnectorPolicyMode,
     ConnectorPolicySetParams,
     ConnectorPolicySetResult,
     ConnectorPolicyTags,
@@ -222,6 +224,7 @@ from .free_tier import (
     FreeTierChallengePayload,
     FreeTierChallengeResult,
     FreeTierChallengeResultParams,
+    FreeTierChallengeType,
     FreeTierClaimNudgeParams,
     FreeTierClaimNudgeResult,
     FreeTierProvisionResult,
@@ -754,6 +757,7 @@ from .session import (
     TranscriptMessage,
     UndoIntent,
     WaitBarrierTarget,
+    WaitBarrierType,
     WaitBarrierUntil,
 )
 from .setup import (
@@ -812,6 +816,7 @@ from .shared import (
     InstallPhase,
     McpServerStatus,
     OkResult,
+    OwnerType,
     PendingApproval,
     PlanGauge,
     PlanUsage,
@@ -1009,6 +1014,11 @@ from .worker import (
 )
 
 __all__ = [
+    "ConnectorChangeType",
+    "ConnectorPolicyMode",
+    "FreeTierChallengeType",
+    "WaitBarrierType",
+    "OwnerType",
     "A2aForwardParams",
     "A2aForwardResult",
     "AccountOwner",

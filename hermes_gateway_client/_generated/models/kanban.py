@@ -10,9 +10,7 @@ from .shared import AdmissionStatus
 
 
 class KanbanRunParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     board: Annotated[str, Field(title="Board")]
     task_id: Annotated[str, Field(title="Task Id")]
     run_id: Annotated[int, Field(title="Run Id")]
@@ -21,8 +19,6 @@ class KanbanRunParams(BaseModel):
 
 
 class KanbanRunResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     receipt: AdmissionStatus

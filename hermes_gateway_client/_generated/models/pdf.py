@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class PdfAttachParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     path: Annotated[str | None, Field(title="Path")] = None
@@ -22,9 +20,7 @@ class PdfAttachParams(BaseModel):
 
 
 class PdfPage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str | None, Field(title="Name")] = None
     width: Annotated[int | None, Field(title="Width")] = None
     height: Annotated[int | None, Field(title="Height")] = None
@@ -34,9 +30,7 @@ class PdfPage(BaseModel):
 
 
 class PdfAttachResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     attached: Annotated[bool, Field(title="Attached")]
     filename: Annotated[str, Field(title="Filename")]
     pages_attached: Annotated[int, Field(title="Pages Attached")]

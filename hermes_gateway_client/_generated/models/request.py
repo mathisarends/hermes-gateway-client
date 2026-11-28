@@ -8,25 +8,19 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class RequestAnswerParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     id: Annotated[str, Field(title="Id")]
     result: Annotated[dict[str, Any], Field(title="Result")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class RequestAnswerResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[Literal["ok", "expired"], Field(title="ClarifyLockStatus")]
 
 
 class RequestCancelPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     method: Annotated[str, Field(title="Method")]
     reason: Annotated[str, Field(title="Reason")]

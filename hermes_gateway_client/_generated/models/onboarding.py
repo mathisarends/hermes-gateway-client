@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class OnboardingEndedPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     run_id: Annotated[str, Field(title="Run Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     outcome: Annotated[
@@ -31,9 +29,7 @@ class OnboardingOutcome(RootModel[Literal["done", "skipped", "replaced", "delete
 
 
 class OnboardingRunStateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     run: Annotated[bool, Field(title="Run")]
     eligible: Annotated[bool, Field(title="Eligible")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -41,32 +37,24 @@ class OnboardingRunStateResult(BaseModel):
 
 
 class OnboardingSetRunParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     run: Annotated[bool, Field(title="Run")]
     mark_profile_offered: Annotated[bool, Field(title="Mark Profile Offered")] = False
 
 
 class OnboardingSkipParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class OnboardingSkipResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     skipped: Annotated[bool, Field(title="Skipped")]
 
 
 class OnboardingStartParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     rerun: Annotated[bool, Field(title="Rerun")] = False
     fresh_launch: Annotated[bool, Field(title="Fresh Launch")] = False
     assume_fresh: Annotated[bool, Field(title="Assume Fresh")] = False
@@ -77,9 +65,7 @@ class OnboardingStartParams(BaseModel):
 
 
 class OnboardingStartResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     resumed: Annotated[bool, Field(title="Resumed")]
@@ -87,7 +73,5 @@ class OnboardingStartResult(BaseModel):
 
 
 class OnboardingStateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     assume_fresh: Annotated[bool, Field(title="Assume Fresh")] = False

@@ -8,16 +8,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class MoaAggregatingPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     aggregator: Annotated[str, Field(title="Aggregator")]
 
 
 class MoaPhasePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     phase: Annotated[str, Field(title="Phase")]
     refs_done: Annotated[int | None, Field(title="Refs Done")] = None
     refs_total: Annotated[int | None, Field(title="Refs Total")] = None
@@ -25,18 +21,14 @@ class MoaPhasePayload(BaseModel):
 
 
 class MoaProgressPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     label: Annotated[str, Field(title="Label")]
     refs_done: Annotated[int, Field(title="Refs Done")]
     refs_total: Annotated[int, Field(title="Refs Total")]
 
 
 class MoaReferencePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     label: Annotated[str, Field(title="Label")]
     text: Annotated[str, Field(title="Text")]
     index: Annotated[int | None, Field(title="Index")] = None

@@ -11,9 +11,7 @@ from .shared import SessionLiveInfo
 
 
 class CanonicalConfigSetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     key: Annotated[str, Field(title="Key")]
@@ -25,9 +23,7 @@ class CanonicalConfigSetParams(BaseModel):
 
 
 class ConfigGetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     key: Annotated[str, Field(title="Key")]
     cwd: Annotated[str | None, Field(title="Cwd")] = None
@@ -35,9 +31,7 @@ class ConfigGetParams(BaseModel):
 
 
 class ConfigProviderRef(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     label: Annotated[str, Field(title="Label")]
     aliases: Annotated[list[str] | MISSING, Field(title="Aliases")] = MISSING
@@ -45,17 +39,13 @@ class ConfigProviderRef(BaseModel):
 
 
 class ConfigSection(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     title: Annotated[str, Field(title="Title")]
     rows: Annotated[list[list[str]] | MISSING, Field(title="Rows")] = MISSING
 
 
 class ConfigSetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     key: Annotated[str, Field(title="Key")]
     value: Annotated[Any, Field(title="Value")] = ""
@@ -67,25 +57,19 @@ class ConfigSetParams(BaseModel):
 
 
 class ConfigShowParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class ConfigShowResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sections: Annotated[list[ConfigSection] | MISSING, Field(title="Sections")] = (
         MISSING
     )
 
 
 class CanonicalConfigGetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     value: Annotated[str | None, Field(title="Value")] = None
     display: Annotated[str | None, Field(title="Display")] = None
     tool_progress: Annotated[str | None, Field(title="Tool Progress")] = None
@@ -110,9 +94,7 @@ class CanonicalConfigGetResult(BaseModel):
 
 
 class ConfigGetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     value: Annotated[str | None, Field(title="Value")] = None
     display: Annotated[str | None, Field(title="Display")] = None
     tool_progress: Annotated[str | None, Field(title="Tool Progress")] = None
@@ -131,9 +113,7 @@ class ConfigGetResult(BaseModel):
 
 
 class ConfigSetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     key: Annotated[str, Field(title="Key")]
     value: Annotated[str | bool | None, Field(title="Value")] = None
     warning: Annotated[str | None, Field(title="Warning")] = None

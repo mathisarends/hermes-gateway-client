@@ -1,50 +1,64 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    AttachedImageResult,
+    CanonicalAttachedImageResult,
+    ImageAttachBytesParams,
+    ImageAttachParams,
+    ImageDetachParams,
+    ImageDetachResult,
+    ImageGenerateParams,
+    ImageGenerateResult,
+    ImageRenderParams,
+    ImageRenderResult,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class ImageAPI(Namespace):
+class ImageAPI(RpcNamespace):
     async def attach(
-        self, params: models.ImageAttachParams, *, timeout: float = 30
-    ) -> models.AttachedImageResult:
-        return cast(
-            models.AttachedImageResult,
-            await self._invoke("image.attach", params, timeout),
+        self, params: ImageAttachParams, *, timeout: float = 30
+    ) -> AttachedImageResult:
+        """Queue a gateway-visible image file for the next turn."""
+        return await self._call(
+            "image.attach", params, AttachedImageResult, timeout=timeout
         )
 
     async def attach_bytes(
-        self, params: models.ImageAttachBytesParams, *, timeout: float = 30
-    ) -> models.AttachedImageResult | models.CanonicalAttachedImageResult:
-        return cast(
-            models.AttachedImageResult | models.CanonicalAttachedImageResult,
-            await self._invoke("image.attach_bytes", params, timeout),
+        self, params: ImageAttachBytesParams, *, timeout: float = 30
+    ) -> AttachedImageResult | CanonicalAttachedImageResult:
+        """Queue an image uploaded as base64 (remote client); reply mirrors
+        image.attach."""
+        return await self._call(
+            "image.attach_bytes",
+            params,
+            (AttachedImageResult, CanonicalAttachedImageResult),
+            timeout=timeout,
         )
 
     async def detach(
-        self, params: models.ImageDetachParams, *, timeout: float = 30
-    ) -> models.ImageDetachResult:
-        return cast(
-            models.ImageDetachResult,
-            await self._invoke("image.detach", params, timeout),
+        self, params: ImageDetachParams, *, timeout: float = 30
+    ) -> ImageDetachResult:
+        """Drop a queued image before the turn is sent."""
+        return await self._call(
+            "image.detach", params, ImageDetachResult, timeout=timeout
         )
 
     async def generate(
-        self, params: models.ImageGenerateParams, *, timeout: float = 30
-    ) -> models.ImageGenerateResult:
-        return cast(
-            models.ImageGenerateResult,
-            await self._invoke("image.generate", params, timeout),
+        self, params: ImageGenerateParams | None = None, *, timeout: float = 30
+    ) -> ImageGenerateResult:
+        """Generate an image through the tool's provider dispatcher and hand the
+        renderer a data URL."""
+        return await self._call(
+            "image.generate", params, ImageGenerateResult, timeout=timeout
         )
 
     async def render(
-        self, params: models.ImageRenderParams, *, timeout: float = 30
-    ) -> models.ImageRenderResult:
-        return cast(
-            models.ImageRenderResult,
-            await self._invoke("image.render", params, timeout),
+        self, params: ImageRenderParams, *, timeout: float = 30
+    ) -> ImageRenderResult:
+        """Lay out a local image for an inline terminal preview (kitty placeholders
+        or half-blocks)."""
+        return await self._call(
+            "image.render", params, ImageRenderResult, timeout=timeout
         )

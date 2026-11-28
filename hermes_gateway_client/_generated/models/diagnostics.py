@@ -8,18 +8,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DiagnosticsShareNousParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     error_context: Annotated[str | None, Field(title="Error Context")] = None
     extra_files: Annotated[dict[str, str] | None, Field(title="Extra Files")] = None
     log_lines: Annotated[int | None, Field(title="Log Lines")] = None
 
 
 class DiagnosticsShareNousResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     view_url: Annotated[str | None, Field(title="View Url")] = None
     upload_id: Annotated[str | None, Field(title="Upload Id")] = None

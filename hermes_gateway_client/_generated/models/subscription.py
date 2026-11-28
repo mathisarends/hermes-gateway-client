@@ -10,9 +10,7 @@ from .shared import PlanUsage, UsageModel
 
 
 class BillingPendingChangeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     error: Annotated[str | None, Field(title="Error")] = None
     message: Annotated[str | None, Field(title="Message")] = None
@@ -25,9 +23,7 @@ class BillingPendingChangeResult(BaseModel):
 
 
 class CurrentSubscription(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     tier_id: Annotated[str | None, Field(title="Tier Id")] = None
     tier_name: Annotated[str | None, Field(title="Tier Name")] = None
     monthly_credits: Annotated[str | None, Field(title="Monthly Credits")] = None
@@ -61,9 +57,7 @@ class SubscriptionChangeEffect(
 
 
 class SubscriptionChangeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (
         None
@@ -76,9 +70,7 @@ class SubscriptionContext(RootModel[Literal["personal", "team"]]):
 
 
 class SubscriptionPreviewParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (
         None
@@ -86,9 +78,7 @@ class SubscriptionPreviewParams(BaseModel):
 
 
 class SubscriptionPreviewResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     error: Annotated[str | None, Field(title="Error")] = None
     message: Annotated[str | None, Field(title="Message")] = None
@@ -114,9 +104,7 @@ class SubscriptionPreviewResult(BaseModel):
 
 
 class SubscriptionTierOption(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     tier_id: Annotated[str, Field(title="Tier Id")]
     name: Annotated[str, Field(title="Name")]
     tier_order: Annotated[int, Field(title="Tier Order")]
@@ -127,9 +115,7 @@ class SubscriptionTierOption(BaseModel):
 
 
 class SubscriptionUpgradeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     subscription_type_id: Annotated[str | None, Field(title="Subscription Type Id")] = (
         None
@@ -138,9 +124,7 @@ class SubscriptionUpgradeParams(BaseModel):
 
 
 class SubscriptionUpgradeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     error: Annotated[str | None, Field(title="Error")] = None
     message: Annotated[str | None, Field(title="Message")] = None
@@ -158,9 +142,7 @@ class SubscriptionUpgradeResult(BaseModel):
 
 
 class SubscriptionStateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     logged_in: Annotated[bool, Field(title="Logged In")]
     is_admin: Annotated[bool | None, Field(title="Is Admin")] = None

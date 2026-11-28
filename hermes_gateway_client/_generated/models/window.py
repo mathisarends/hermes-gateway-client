@@ -8,7 +8,5 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class EmptyRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]

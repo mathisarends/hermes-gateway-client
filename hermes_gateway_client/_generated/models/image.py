@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class CanonicalAttachedImageResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str | None, Field(title="Name")] = None
     width: Annotated[int | None, Field(title="Width")] = None
     height: Annotated[int | None, Field(title="Height")] = None
@@ -26,9 +24,7 @@ class CanonicalAttachedImageResult(BaseModel):
 
 
 class ImageAttachBytesParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     content_base64: Annotated[str | None, Field(title="Content Base64")] = None
@@ -38,35 +34,27 @@ class ImageAttachBytesParams(BaseModel):
 
 
 class ImageAttachParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     path: Annotated[str, Field(title="Path")]
 
 
 class ImageDetachParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     path: Annotated[str, Field(title="Path")]
 
 
 class ImageDetachResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     detached: Annotated[bool, Field(title="Detached")]
     count: Annotated[int, Field(title="Count")]
 
 
 class ImageGenerateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     prompt: Annotated[str | None, Field(title="Prompt")] = None
     aspect_ratio: Annotated[str | None, Field(title="Aspect Ratio")] = None
     probe: Annotated[Any, Field(title="Probe")] = None
@@ -74,9 +62,7 @@ class ImageGenerateParams(BaseModel):
 
 
 class ImageGenerateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     available: Annotated[bool, Field(title="Available")]
     success: Annotated[bool | None, Field(title="Success")] = None
     image: Annotated[str | None, Field(title="Image")] = None
@@ -85,9 +71,7 @@ class ImageGenerateResult(BaseModel):
 
 
 class ImageRenderParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     path: Annotated[str, Field(title="Path")]
     cols: Annotated[int, Field(title="Cols")]
     rows: Annotated[int, Field(title="Rows")]
@@ -98,9 +82,7 @@ class ImageRenderParams(BaseModel):
 
 
 class ImageRenderResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     mode: Annotated[Literal["kitty", "unicode", "off"], Field(title="Mode")]
     cols: Annotated[int | None, Field(title="Cols")] = None
     rows: Annotated[int | None, Field(title="Rows")] = None

@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ActiveSubagent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     subagent_id: Annotated[str, Field(title="Subagent Id")]
     parent_id: Annotated[str | None, Field(title="Parent Id")] = None
     depth: Annotated[int | None, Field(title="Depth")] = None
@@ -26,24 +24,18 @@ class ActiveSubagent(BaseModel):
 
 
 class DelegationPauseParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     paused: Annotated[bool, Field(title="Paused")] = True
 
 
 class DelegationPauseResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     paused: Annotated[bool, Field(title="Paused")]
 
 
 class DelegationStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     active: Annotated[list[ActiveSubagent], Field(title="Active")]
     paused: Annotated[bool, Field(title="Paused")]
     max_spawn_depth: Annotated[int, Field(title="Max Spawn Depth")]

@@ -11,7 +11,8 @@ import tempfile
 from pathlib import Path
 
 from .contract import Operation, Table, read_contract
-from .render import facade, registry, subscriptions
+from .discriminators import name_tags
+from .render import event_types, facade, registry
 
 HEADER = "# DO NOT EDIT. Generated from Hermes "
 SENTINEL_IMPORT = "from pydantic.experimental.missing_sentinel import MISSING"
@@ -63,6 +64,7 @@ def _models(schema: dict, workspace: Path, output: Path) -> set[str]:
     )
 
     emitted: set[str] = set()
+    tag_exports: dict[str, list[str]] = {}
     for module in sorted(output.glob("*.py")):
         source = module.read_text(encoding="utf-8")
         names = [
@@ -76,11 +78,25 @@ def _models(schema: dict, workspace: Path, output: Path) -> set[str]:
             )
         emitted.update(names)
         # Keep a single provenance header, shared by all generated modules.
-        source = source[source.index("from __future__") :]
+        source, tags = name_tags(source[source.index("from __future__") :])
+        if tags:
+            tag_exports[module.stem] = tags
         module.write_text(
             source.replace(SENTINEL_IMPORT, "from ._missing import MISSING"),
             encoding="utf-8",
         )
+    index = output / "__init__.py"
+    source = index.read_text(encoding="utf-8")
+    exports = [
+        f"from .{module} import {', '.join(names)}"
+        for module, names in tag_exports.items()
+    ]
+    extra = ", ".join(repr(name) for names in tag_exports.values() for name in names)
+    if extra:
+        source = source.replace(
+            "__all__ = [", "\n".join(exports) + f"\n__all__ = [{extra},", 1
+        )
+        index.write_text(source, encoding="utf-8")
     (output / "_missing.py").write_text(SENTINEL_COMPAT, encoding="utf-8")
     return emitted
 
@@ -96,7 +112,12 @@ def _resolve(tables: dict[str, Table], emitted: set[str]) -> dict[str, Table]:
 
     return {
         key: {
-            name: Operation(model(op.params), model(op.result) if op.result else None)
+            name: Operation(
+                model(op.params),
+                model(op.result) if op.result else None,
+                op.summary,
+                op.optional_params,
+            )
             for name, op in table.items()
         }
         for key, table in tables.items()
@@ -115,7 +136,7 @@ def _render(raw: bytes, version: str, workspace: Path) -> Path:
         {
             "__init__.py": '"""Generated Hermes gateway bindings."""',
             "registry.py": registry(tables, version, digest),
-            "events.py": subscriptions(
+            "events.py": event_types(
                 tables["NOTIFICATIONS"], tables["SERVER_REQUESTS"]
             ),
         }
@@ -132,7 +153,15 @@ def _render(raw: bytes, version: str, workspace: Path) -> Path:
         )
     # Use fixed settings even when invoked from another project's checkout.
     ruff = [sys.executable, "-m", "ruff"]
-    options = ["--isolated", "--target-version", "py311"]
+    options = [
+        "--isolated",
+        "--target-version",
+        "py311",
+        "--config",
+        "format.skip-magic-trailing-comma=true",
+        "--config",
+        "lint.isort.split-on-trailing-comma=false",
+    ]
     subprocess.run(
         [*ruff, "check", *options, "--select", "I,F401", "--fix", str(tree)], check=True
     )

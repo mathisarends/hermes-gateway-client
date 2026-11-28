@@ -2,6 +2,7 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
@@ -9,17 +10,25 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 from .shared import AccountOwner, ConnectionOperationTarget, SessionOwner
 
 
+class ConnectorChangeType(StrEnum):
+    CONNECTOR = "connector"
+    TOOLS = "tools"
+
+
+class ConnectorPolicyMode(StrEnum):
+    ALLOW = "allow"
+    DENY = "deny"
+    DENY_ALL = "deny-all"
+    UNRESTRICTED = "unrestricted"
+
+
 class ConnectionWakeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[Literal["ok"], Field(title="Status")]
 
 
 class ConnectorAccountRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     connection_id: Annotated[str, Field(title="Connection Id")]
     connector: Annotated[str, Field(title="Connector")]
     status: Annotated[
@@ -49,50 +58,38 @@ class Connector(RootModel[str]):
 
 
 class ConnectorAccountsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     connector: Annotated[Connector | None, Field(title="Connector")] = None
 
 
 class ConnectorAccountsRemoveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     connection_id: Annotated[str, Field(min_length=1, title="Connection Id")]
 
 
 class ConnectorAccountsRemoveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     connection_id: Annotated[str, Field(title="Connection Id")]
     connector: Annotated[str, Field(title="Connector")]
     status: Annotated[Literal["removed"], Field(title="Status")]
 
 
 class ConnectorAccountsRenameParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     connection_id: Annotated[str, Field(min_length=1, title="Connection Id")]
     alias: Annotated[str, Field(pattern="^[a-z0-9][a-z0-9-]{0,31}$", title="Alias")]
 
 
 class ConnectorAccountsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     accounts: Annotated[list[ConnectorAccountRow], Field(title="Accounts")]
 
 
 class ConnectorCatalogRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     slug: Annotated[str, Field(title="Slug")]
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")]
@@ -101,39 +98,31 @@ class ConnectorCatalogRow(BaseModel):
 
 
 class ConnectorChange(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Annotated[Literal["connector"], Field(title="Type")]
+    model_config = ConfigDict(extra="forbid")
+    type: Annotated[Literal[ConnectorChangeType.CONNECTOR], Field(title="Type")]
     connector: Annotated[str, Field(title="Connector")]
     enabled: Annotated[bool, Field(title="Enabled")]
 
 
 class ConnectorPolicyDenyAllBody(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    mode: Annotated[Literal["deny-all"], Field(title="Mode")]
+    model_config = ConfigDict(extra="allow")
+    mode: Annotated[Literal[ConnectorPolicyMode.DENY_ALL], Field(title="Mode")]
 
 
 class ConnectorPolicyEffectiveDenyAll(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     version: Annotated[Literal[1], Field(title="Version")]
     revision: Annotated[str, Field(title="Revision")]
     issued_at_ms: Annotated[int, Field(title="Issued At Ms")]
-    mode: Annotated[Literal["deny-all"], Field(title="Mode")]
+    mode: Annotated[Literal[ConnectorPolicyMode.DENY_ALL], Field(title="Mode")]
 
 
 class ConnectorPolicyEffectiveUnrestricted(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     version: Annotated[Literal[1], Field(title="Version")]
     revision: Annotated[str, Field(title="Revision")]
     issued_at_ms: Annotated[int, Field(title="Issued At Ms")]
-    mode: Annotated[Literal["unrestricted"], Field(title="Mode")]
+    mode: Annotated[Literal[ConnectorPolicyMode.UNRESTRICTED], Field(title="Mode")]
 
 
 class ConnectorPolicyLayerKind(RootModel[Literal["org", "role", "member"]]):
@@ -143,24 +132,18 @@ class ConnectorPolicyLayerKind(RootModel[Literal["org", "role", "member"]]):
 
 
 class ConnectorPolicyTags(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enable: Annotated[list[str] | None, Field(title="Enable")] = None
     disable: Annotated[list[str] | None, Field(title="Disable")] = None
 
 
 class ConnectorPolicyUnrestrictedBody(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    mode: Annotated[Literal["unrestricted"], Field(title="Mode")]
+    model_config = ConfigDict(extra="allow")
+    mode: Annotated[Literal[ConnectorPolicyMode.UNRESTRICTED], Field(title="Mode")]
 
 
 class ConnectorRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     connector: Annotated[str, Field(title="Connector")]
     enabled: Annotated[bool, Field(title="Enabled")]
     connected: Annotated[bool, Field(title="Connected")]
@@ -182,9 +165,7 @@ class ConnectorToolFacet(
 
 
 class ConnectorToolRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     slug: Annotated[str, Field(title="Slug")]
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")]
@@ -199,18 +180,14 @@ class ConnectorToolRow(BaseModel):
 
 
 class ConnectorToolsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     slug: Annotated[str, Field(title="Slug")]
     refresh: Annotated[bool, Field(title="Refresh")] = False
 
 
 class ConnectorToolsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     connector: Annotated[str, Field(title="Connector")]
     toolkit_version: Annotated[str, Field(title="Toolkit Version")]
     etag: Annotated[str, Field(title="Etag")]
@@ -229,9 +206,7 @@ class ConnectorToolsSource(RootModel[Literal["cache", "network", "revalidated"]]
 
 
 class ConnectorsCatalogResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     connectors: Annotated[list[ConnectorCatalogRow], Field(title="Connectors")]
 
 
@@ -244,18 +219,14 @@ class ConnectionId(RootModel[str]):
 
 
 class ConnectorsListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     available: Annotated[bool, Field(title="Available")]
     connectors: Annotated[list[ConnectorRow], Field(title="Connectors")]
 
 
 class ToolsChange(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Annotated[Literal["tools"], Field(title="Type")]
+    model_config = ConfigDict(extra="forbid")
+    type: Annotated[Literal[ConnectorChangeType.TOOLS], Field(title="Type")]
     connector: Annotated[str, Field(title="Connector")]
     disabled_tools: Annotated[list[str], Field(max_length=2000, title="Disabled Tools")]
 
@@ -265,9 +236,7 @@ class Connector1(RootModel[str]):
 
 
 class ConnectionOperationParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     owner: Annotated[
         SessionOwner | AccountOwner, Field(discriminator="type", title="Owner")
@@ -276,55 +245,45 @@ class ConnectionOperationParams(BaseModel):
 
 
 class ConnectorPolicyAllowBody(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    mode: Annotated[Literal["allow"], Field(title="Mode")]
+    model_config = ConfigDict(extra="allow")
+    mode: Annotated[Literal[ConnectorPolicyMode.ALLOW], Field(title="Mode")]
     connectors: Annotated[list[str], Field(title="Connectors")]
     tools: Annotated[dict[str, list[str]], Field(title="Tools")]
     tags: ConnectorPolicyTags | None = None
 
 
 class ConnectorPolicyDenyBody(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    mode: Annotated[Literal["deny"], Field(title="Mode")]
+    model_config = ConfigDict(extra="allow")
+    mode: Annotated[Literal[ConnectorPolicyMode.DENY], Field(title="Mode")]
     disabled_connectors: Annotated[list[str], Field(title="Disabled Connectors")]
     tools: Annotated[dict[str, list[str]], Field(title="Tools")]
     tags: ConnectorPolicyTags | None = None
 
 
 class ConnectorPolicyEffectiveAllow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     version: Annotated[Literal[1], Field(title="Version")]
     revision: Annotated[str, Field(title="Revision")]
     issued_at_ms: Annotated[int, Field(title="Issued At Ms")]
-    mode: Annotated[Literal["allow"], Field(title="Mode")]
+    mode: Annotated[Literal[ConnectorPolicyMode.ALLOW], Field(title="Mode")]
     connectors: Annotated[list[str], Field(title="Connectors")]
     tools: Annotated[dict[str, list[str]], Field(title="Tools")]
     tags: ConnectorPolicyTags | None = None
 
 
 class ConnectorPolicyEffectiveDeny(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     version: Annotated[Literal[1], Field(title="Version")]
     revision: Annotated[str, Field(title="Revision")]
     issued_at_ms: Annotated[int, Field(title="Issued At Ms")]
-    mode: Annotated[Literal["deny"], Field(title="Mode")]
+    mode: Annotated[Literal[ConnectorPolicyMode.DENY], Field(title="Mode")]
     disabled_connectors: Annotated[list[str], Field(title="Disabled Connectors")]
     tools: Annotated[dict[str, list[str]], Field(title="Tools")]
     tags: ConnectorPolicyTags | None = None
 
 
 class ConnectorPolicyLayer(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[
         Literal["org", "role", "member"], Field(title="ConnectorPolicyLayerKind")
     ]
@@ -339,9 +298,7 @@ class ConnectorPolicyLayer(BaseModel):
 
 
 class ConnectorPolicySetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     change: Annotated[
         ToolsChange | ConnectorChange, Field(discriminator="type", title="Change")
@@ -352,9 +309,7 @@ class ConnectorPolicySetParams(BaseModel):
 
 
 class ConnectorPolicySetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     revision: Annotated[str, Field(title="Revision")]
     effective: Annotated[
         ConnectorPolicyEffectiveUnrestricted
@@ -366,9 +321,7 @@ class ConnectorPolicySetResult(BaseModel):
 
 
 class ConnectorsConnectParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     owner: Annotated[
         SessionOwner | AccountOwner, Field(discriminator="type", title="Owner")
@@ -380,9 +333,7 @@ class ConnectorsConnectParams(BaseModel):
 
 
 class ConnectorsConnectResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     op_id: Annotated[str, Field(title="Op Id")]
     seq: Annotated[int, Field(title="Seq")]
     deadline_at: Annotated[float, Field(title="Deadline At")]
@@ -399,9 +350,7 @@ class ConnectorsConnectResult(BaseModel):
 
 
 class ConnectorsListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     owner: Annotated[
         SessionOwner | AccountOwner, Field(discriminator="type", title="Owner")
@@ -409,9 +358,7 @@ class ConnectorsListParams(BaseModel):
 
 
 class ConnectionOperationStatus(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     op_id: Annotated[str, Field(title="Op Id")]
     seq: Annotated[int, Field(title="Seq")]
     deadline_at: Annotated[float, Field(title="Deadline At")]
@@ -424,9 +371,7 @@ class ConnectionOperationStatus(BaseModel):
 
 
 class ConnectorPolicyGetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     layers: Annotated[list[ConnectorPolicyLayer], Field(title="Layers")]
     effective: Annotated[
         ConnectorPolicyEffectiveUnrestricted

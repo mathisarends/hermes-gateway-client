@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class SetupReadyPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     provider_configured: Annotated[bool, Field(title="Provider Configured")]
     inference_provider: Annotated[str, Field(title="Inference Provider")]
     free_tier_account: Annotated[bool, Field(title="Free Tier Account")]
@@ -25,17 +23,13 @@ class SetupReadyPayload(BaseModel):
 
 
 class SetupRuntimeCheckParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     provider: Annotated[str | None, Field(title="Provider")] = None
 
 
 class SetupRuntimeCheckResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     provider: Annotated[str | None, Field(title="Provider")] = None
     model: Annotated[str | None, Field(title="Model")] = None
@@ -47,9 +41,7 @@ class SetupRuntimeCheckResult(BaseModel):
 
 
 class SetupStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     provider_configured: Annotated[bool | None, Field(title="Provider Configured")] = (
         None
     )

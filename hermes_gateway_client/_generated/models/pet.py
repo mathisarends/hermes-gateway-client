@@ -10,24 +10,18 @@ from ._missing import MISSING
 
 
 class PetCancelParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     token: Annotated[str | None, Field(title="Token")] = None
 
 
 class PetCancelResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
 
 
 class PetCellsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     state: Annotated[str | None, Field(title="State")] = None
     cols: Annotated[int | None, Field(title="Cols")] = None
@@ -38,9 +32,7 @@ class PetCellsParams(BaseModel):
 
 
 class PetCellsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     slug: Annotated[str | None, Field(title="Slug")] = None
     displayName: Annotated[str | None, Field(title="Displayname")] = None
@@ -59,9 +51,7 @@ class PetCellsResult(BaseModel):
 
 
 class PetChangedPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     slug: Annotated[str | None, Field(title="Slug")] = None
     displayName: Annotated[str | None, Field(title="Displayname")] = None
@@ -72,26 +62,20 @@ class PetChangedPayload(BaseModel):
 
 
 class PetDraft(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     index: Annotated[int, Field(title="Index")]
     dataUri: Annotated[str, Field(title="Datauri")]
 
 
 class PetExportResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     filename: Annotated[str, Field(title="Filename")]
     zipBase64: Annotated[str, Field(title="Zipbase64")]
 
 
 class PetGalleryEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     slug: Annotated[str, Field(title="Slug")]
     displayName: Annotated[str, Field(title="Displayname")]
     installed: Annotated[bool, Field(title="Installed")]
@@ -101,35 +85,27 @@ class PetGalleryEntry(BaseModel):
 
 
 class PetGalleryParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     localOnly: Annotated[bool, Field(title="Localonly")] = False
 
 
 class PetGalleryResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     active: Annotated[str, Field(title="Active")] = ""
     pets: Annotated[list[PetGalleryEntry] | MISSING, Field(title="Pets")] = MISSING
 
 
 class PetGenProvider(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     label: Annotated[str, Field(title="Label")]
     default: Annotated[bool, Field(title="Default")]
 
 
 class PetGenerateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     prompt: Annotated[str | None, Field(title="Prompt")] = None
     referenceImage: Annotated[str | None, Field(title="Referenceimage")] = None
@@ -139,9 +115,7 @@ class PetGenerateParams(BaseModel):
 
 
 class PetGenerateProgressPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     token: Annotated[str, Field(title="Token")]
     count: Annotated[int, Field(title="Count")]
     index: Annotated[int | None, Field(title="Index")] = None
@@ -149,26 +123,20 @@ class PetGenerateProgressPayload(BaseModel):
 
 
 class PetGenerateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     token: Annotated[str, Field(title="Token")]
     drafts: Annotated[list[PetDraft], Field(title="Drafts")]
 
 
 class PetGenerateStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     available: Annotated[bool, Field(title="Available")]
     providers: Annotated[list[PetGenProvider], Field(title="Providers")]
 
 
 class PetHatchParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     token: Annotated[str, Field(title="Token")]
     name: Annotated[str, Field(title="Name")]
@@ -181,9 +149,7 @@ class PetHatchParams(BaseModel):
 
 
 class PetHatchProgressPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     event: Annotated[str, Field(title="Event")]
     detail: Annotated[str | None, Field(title="Detail")] = None
     state: Annotated[str | None, Field(title="State")] = None
@@ -192,9 +158,7 @@ class PetHatchProgressPayload(BaseModel):
 
 
 class PetInfoMetaResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     slug: Annotated[str | None, Field(title="Slug")] = None
     displayName: Annotated[str | None, Field(title="Displayname")] = None
@@ -205,17 +169,13 @@ class PetInfoMetaResult(BaseModel):
 
 
 class PetInfoParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     knownRevision: Annotated[str | None, Field(title="Knownrevision")] = None
 
 
 class PetInfoResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     slug: Annotated[str | None, Field(title="Slug")] = None
     displayName: Annotated[str | None, Field(title="Displayname")] = None
@@ -238,51 +198,39 @@ class PetInfoResult(BaseModel):
 
 
 class PetRenameParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     slug: Annotated[str, Field(title="Slug")]
     name: Annotated[str, Field(title="Name")]
 
 
 class PetScaleParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     scale: Annotated[Any, Field(title="Scale")] = None
 
 
 class PetScaleResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     scale: Annotated[float, Field(title="Scale")]
 
 
 class PetSlugParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     slug: Annotated[str, Field(title="Slug")]
 
 
 class PetSlugResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     slug: Annotated[str, Field(title="Slug")]
     displayName: Annotated[str | None, Field(title="Displayname")] = None
 
 
 class PetSpritePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     slug: Annotated[str | None, Field(title="Slug")] = None
     displayName: Annotated[str | None, Field(title="Displayname")] = None
     mime: Annotated[str | None, Field(title="Mime")] = None
@@ -301,27 +249,21 @@ class PetSpritePayload(BaseModel):
 
 
 class PetThumbParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     slug: Annotated[str, Field(title="Slug")]
     url: Annotated[str | None, Field(title="Url")] = None
 
 
 class PetThumbResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     slug: Annotated[str, Field(title="Slug")]
     dataUri: Annotated[str | None, Field(title="Datauri")] = None
 
 
 class PetHatchResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     slug: Annotated[str, Field(title="Slug")]
     displayName: Annotated[str, Field(title="Displayname")]

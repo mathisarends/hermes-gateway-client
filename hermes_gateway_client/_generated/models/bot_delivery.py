@@ -8,16 +8,12 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class BotDeliveryListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class BotDeliveryRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     delivery_id: Annotated[str, Field(title="Delivery Id")]
     target: Annotated[str, Field(title="Target")]
     target_handle: Annotated[str, Field(title="Target Handle")]
@@ -42,8 +38,6 @@ class BotDeliveryState(
 
 
 class BotDeliveryListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sender: Annotated[str, Field(title="Sender")]
     deliveries: Annotated[list[BotDeliveryRow], Field(title="Deliveries")]

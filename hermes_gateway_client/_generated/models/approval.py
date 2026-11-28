@@ -15,9 +15,7 @@ class ApprovalAccessLevel(RootModel[Literal["read", "read_write"]]):
 
 
 class ApprovalCancelledPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     stored_session_id: Annotated[str, Field(title="Stored Session Id")]
     reason: Annotated[str, Field(title="Reason")]
@@ -32,33 +30,25 @@ class ApprovalKind(RootModel[Literal["command", "access", "network"]]):
 
 
 class ApprovalPendingParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class ApprovalReceivedParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     request_id: Annotated[str, Field(title="Request Id")]
 
 
 class ApprovalReceivedResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     acknowledged: Annotated[bool, Field(title="Acknowledged")]
 
 
 class ApprovalRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     request_id: Annotated[str, Field(title="Request Id")]
     command: Annotated[str, Field(title="Command")] = ""
@@ -81,9 +71,7 @@ class ApprovalRequestParams(BaseModel):
 
 
 class ApprovalRespondParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     choice: Annotated[str | None, Field(title="Choice")] = None
@@ -93,16 +81,12 @@ class ApprovalRespondParams(BaseModel):
 
 
 class ApprovalRespondResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     resolved: Annotated[int, Field(title="Resolved")]
 
 
 class ApprovalResult(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     choice: Annotated[
         Literal["once", "session", "always", "deny"], Field(title="ApprovalChoice")
     ]
@@ -111,9 +95,7 @@ class ApprovalResult(BaseModel):
 
 
 class CanonicalApprovalParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     execution_generation: Annotated[int, Field(title="Execution Generation")]
@@ -122,7 +104,5 @@ class CanonicalApprovalParams(BaseModel):
 
 
 class ApprovalPendingResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     approvals: Annotated[list[PendingApproval], Field(title="Approvals")]

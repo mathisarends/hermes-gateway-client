@@ -8,24 +8,18 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class ReloadEnvParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class ReloadEnvResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     updated: Annotated[int, Field(title="Updated")]
 
 
 class ReloadMcpParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     confirm: Annotated[bool, Field(title="Confirm")] = False
     always: Annotated[bool, Field(title="Always")] = False
@@ -33,9 +27,7 @@ class ReloadMcpParams(BaseModel):
 
 
 class ReloadMcpResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[
         Literal["confirm_required", "reloaded"], Field(title="ReloadMcpStatus")
     ]

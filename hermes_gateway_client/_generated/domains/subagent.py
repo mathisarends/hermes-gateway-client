@@ -1,50 +1,61 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    ProfileParams,
+    SessionParams,
+    SubagentIdParams,
+    SubagentInterruptResult,
+    SubagentListResult,
+    SubagentRosterResult,
+    SubagentSteerParams,
+    SubagentSteerResult,
+    SubagentTailResult,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class SubagentAPI(Namespace):
+class SubagentAPI(RpcNamespace):
     async def interrupt(
-        self, params: models.SubagentIdParams, *, timeout: float = 30
-    ) -> models.SubagentInterruptResult:
-        return cast(
-            models.SubagentInterruptResult,
-            await self._invoke("subagent.interrupt", params, timeout),
+        self, params: SubagentIdParams, *, timeout: float = 30
+    ) -> SubagentInterruptResult:
+        """Hard-interrupt one owned child; ``found`` is false when it already
+        finished."""
+        return await self._call(
+            "subagent.interrupt", params, SubagentInterruptResult, timeout=timeout
         )
 
     async def list(
-        self, params: models.SessionParams, *, timeout: float = 30
-    ) -> models.SubagentListResult:
-        return cast(
-            models.SubagentListResult,
-            await self._invoke("subagent.list", params, timeout),
+        self, params: SessionParams, *, timeout: float = 30
+    ) -> SubagentListResult:
+        """Live children owned by this session (other sessions' children never
+        leak)."""
+        return await self._call(
+            "subagent.list", params, SubagentListResult, timeout=timeout
         )
 
     async def roster(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.SubagentRosterResult:
-        return cast(
-            models.SubagentRosterResult,
-            await self._invoke("subagent.roster", params, timeout),
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> SubagentRosterResult:
+        """Per-conversation counts of live delegated children and running
+        background processes, limited to conversations stored in the named
+        profile (launch profile when omitted). Needs no attached session."""
+        return await self._call(
+            "subagent.roster", params, SubagentRosterResult, timeout=timeout
         )
 
     async def steer(
-        self, params: models.SubagentSteerParams, *, timeout: float = 30
-    ) -> models.SubagentSteerResult:
-        return cast(
-            models.SubagentSteerResult,
-            await self._invoke("subagent.steer", params, timeout),
+        self, params: SubagentSteerParams, *, timeout: float = 30
+    ) -> SubagentSteerResult:
+        """Queue steering text into a live delegated child owned by this session."""
+        return await self._call(
+            "subagent.steer", params, SubagentSteerResult, timeout=timeout
         )
 
     async def tail(
-        self, params: models.SubagentIdParams, *, timeout: float = 30
-    ) -> models.SubagentTailResult:
-        return cast(
-            models.SubagentTailResult,
-            await self._invoke("subagent.tail", params, timeout),
+        self, params: SubagentIdParams, *, timeout: float = 30
+    ) -> SubagentTailResult:
+        """Last 16KB of an owned child's live transcript."""
+        return await self._call(
+            "subagent.tail", params, SubagentTailResult, timeout=timeout
         )

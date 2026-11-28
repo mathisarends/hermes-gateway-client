@@ -10,26 +10,20 @@ from .shared import AdmissionStatus, CanonicalSessionRef, CanonicalVoiceStopped
 
 
 class CanonicalAttachment(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     path: Annotated[str, Field(title="Path")]
     mime: Annotated[str, Field(title="Mime")]
 
 
 class CanonicalModelOverride(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     model: Annotated[str, Field(title="Model")]
     provider: Annotated[str | None, Field(title="Provider")] = None
     reasoning: Annotated[str | None, Field(title="Reasoning")] = None
 
 
 class CanonicalReplaceQueuedParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
@@ -45,18 +39,14 @@ class CanonicalReplaceQueuedParams(BaseModel):
 
 
 class CanonicalSteerQueuedParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
 
 
 class CanonicalTurnAuthor(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     id: Annotated[str | None, Field(title="Id")] = None
     name: Annotated[str | None, Field(title="Name")] = None
     is_bot: Annotated[bool, Field(title="Is Bot")] = False
@@ -64,26 +54,20 @@ class CanonicalTurnAuthor(BaseModel):
 
 
 class PromptCancelParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
 
 
 class PromptReceiptParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
     include_result: Annotated[bool | None, Field(title="Include Result")] = None
 
 
 class PromptReceiptResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     admission_id: Annotated[str, Field(title="Admission Id")]
     ref: CanonicalSessionRef
     sequence: Annotated[int, Field(title="Sequence")]
@@ -98,18 +82,14 @@ class PromptReceiptResult(BaseModel):
 
 
 class PromptResolveUnknownParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
     execution_generation: Annotated[int, Field(title="Execution Generation")]
 
 
 class PromptSubmitParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     text: Annotated[Any, Field(title="Text")] = ""
@@ -142,9 +122,7 @@ class PromptSubmitParams(BaseModel):
 
 
 class PromptSubmitResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Literal["streaming", "queued", "steered", "redirected"] | None = None
     voice_stopped: Annotated[bool | None, Field(title="Voice Stopped")] = None
     user_row_id: Annotated[int | None, Field(title="User Row Id")] = None
@@ -169,18 +147,14 @@ class PromptSubmitStatus(
 
 
 class SideAgentParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
     text: Annotated[str, Field(title="Text")]
 
 
 class CanonicalSubmitParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str, Field(title="Session Id")]
     text: Annotated[str, Field(title="Text")]

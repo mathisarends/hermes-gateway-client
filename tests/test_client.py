@@ -44,7 +44,7 @@ async def test_canonical_and_concurrent_calls():
         assert client.dialect == "canonical"
         assert client.ready.replay_epoch == "test"
         assert "approval" in client.capabilities.server_requests
-        assert (await received(gateway))["params"] == {"server_requests": False}
+        assert (await received(gateway))["params"] == {"server_requests": True}
         params = CanonicalApprovalParams(
             session_id="s", execution_generation=1, prompt_id="p", choice="deny"
         )
@@ -66,29 +66,26 @@ async def test_handlers_cancellation_and_raw_events():
     cancelled = asyncio.Event()
     errors = []
 
-    def setup(client):
-        @client.handle("approval")
-        async def approve(req: ApprovalRequestParams) -> ApprovalResult:
-            if req.request_id == "fail":
-                raise RuntimeError("handler failed")
-            if req.request_id == "cancel":
-                entered.set()
-                try:
-                    await asyncio.Future()
-                finally:
-                    cancelled.set()
-            assert req.model_extra == {"new": True}
-            # A server request handler can itself make an RPC.
-            assert await client.call("plugin.example.get", {}) == 1
-            return ApprovalResult(choice="deny")
+    async def approve(req: ApprovalRequestParams) -> ApprovalResult:
+        if req.request_id == "fail":
+            raise RuntimeError("handler failed")
+        if req.request_id == "cancel":
+            entered.set()
+            try:
+                await asyncio.Future()
+            finally:
+                cancelled.set()
+        assert req.model_extra == {"new": True}
+        # A server request handler can itself make an RPC.
+        assert await client.call("plugin.example.get", {}) == 1
+        return ApprovalResult(choice="deny")
 
-        @client.on("message.delta")
-        async def broken(event: MessageDeltaPayload) -> None:
-            raise ValueError("listener failed")
-
-        client.on_any(seen.put)
-
-    async with connect(gateway, setup=setup, on_error=errors.append) as client:
+    async with connect(
+        gateway,
+        handlers={"approval": approve},
+        on_event=seen.put,
+        on_error=errors.append,
+    ) as client:
         assert (await received(gateway))["params"] == {"server_requests": True}
         assert (await seen.get())["type"] == "gateway.ready"
         gateway.request(
@@ -115,22 +112,20 @@ async def test_handlers_cancellation_and_raw_events():
         assert (await received(gateway))["error"]["code"] == -32601
         assert (await seen.get())["type"] == "request.cancel"
 
-        typed = asyncio.Queue()
-        remove = client.on("message.delta")(typed.put)
+        stream = client.events()
+        next_event = asyncio.create_task(anext(stream))
         gateway.event("message.delta", {"text": "hi", "extension": 2}, session_id="s")
         assert (await seen.get())["session_id"] == "s"
-        delta = await asyncio.wait_for(typed.get(), 1)
+        delta = (await asyncio.wait_for(next_event, 1)).payload
         assert isinstance(delta, MessageDeltaPayload) and delta.model_extra == {
             "extension": 2
         }
-        remove()
-        remove()
+        await stream.aclose()
         gateway.event("message.delta", {"text": "again"})
         gateway.event("message.delta", {"text": []})
         gateway.event("plugin.future", {"value": 9})
         for name in ["message.delta", "message.delta", "plugin.future"]:
             assert (await asyncio.wait_for(seen.get(), 1))["type"] == name
-        assert typed.empty()
         assert isinstance(errors[0], RuntimeError)
         assert isinstance(errors[-1], GatewayProtocolError)
         assert isinstance(errors[-1].validation_error, ValidationError)
@@ -193,7 +188,9 @@ async def test_iterator_and_heartbeat(monkeypatch):
         stream = client.events()
         delta = asyncio.create_task(anext(stream))
         gateway.event("message.delta", {"text": "yes"})
-        assert isinstance(await asyncio.wait_for(delta, 1), MessageDeltaPayload)
+        assert isinstance(
+            (await asyncio.wait_for(delta, 1)).payload, MessageDeltaPayload
+        )
         assert (await received(gateway))["method"] == "gateway.ping"
         assert isinstance(
             await asyncio.wait_for(errors.get(), 1), GatewayDisconnectedError

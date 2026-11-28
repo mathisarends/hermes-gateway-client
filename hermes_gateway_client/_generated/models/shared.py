@@ -2,6 +2,7 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
@@ -9,11 +10,14 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 from ._missing import MISSING
 
 
+class OwnerType(StrEnum):
+    ACCOUNT = "account"
+    SESSION = "session"
+
+
 class AccountOwner(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Annotated[Literal["account"], Field(title="Type")]
+    model_config = ConfigDict(extra="forbid")
+    type: Annotated[Literal[OwnerType.ACCOUNT], Field(title="Type")]
 
 
 class ApprovalChoice(RootModel[Literal["once", "session", "always", "deny"]]):
@@ -23,9 +27,7 @@ class ApprovalChoice(RootModel[Literal["once", "session", "always", "deny"]]):
 
 
 class AttachedImageResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str | None, Field(title="Name")] = None
     width: Annotated[int | None, Field(title="Width")] = None
     height: Annotated[int | None, Field(title="Height")] = None
@@ -40,26 +42,20 @@ class AttachedImageResult(BaseModel):
 
 
 class CanonicalClientIdentity(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     name: Annotated[str, Field(title="Name")]
     version: Annotated[str | None, Field(title="Version")] = None
     kind: Annotated[str | None, Field(title="Kind")] = None
 
 
 class CanonicalSessionRef(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profile_id: Annotated[str, Field(title="Profile Id")]
     session_id: Annotated[str, Field(title="Session Id")]
 
 
 class CanonicalVoiceStopped(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     voice_stopped: Annotated[Literal[True], Field(title="Voice Stopped")]
 
 
@@ -76,18 +72,14 @@ class CatalogAppState(
 
 
 class CatalogApproved(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     force: Annotated[bool, Field(title="Force")]
     enable: Annotated[bool, Field(title="Enable")]
     ref: Annotated[str | None, Field(title="Ref")] = None
 
 
 class CatalogScan(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[
         Literal["passed", "warnings", "failed"], Field(title="CatalogScanStatus")
     ]
@@ -101,9 +93,7 @@ class CatalogScanStatus(RootModel[Literal["passed", "warnings", "failed"]]):
 
 
 class CatalogServerError(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     error: Annotated[str, Field(title="Error")]
 
@@ -115,9 +105,7 @@ class CatalogTier(RootModel[Literal["official", "verified", "community"]]):
 
 
 class ChangeSignalPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
 
 
 class ClarifyLockStatus(RootModel[Literal["ok", "expired"]]):
@@ -125,9 +113,7 @@ class ClarifyLockStatus(RootModel[Literal["ok", "expired"]]):
 
 
 class ConnectionDisplay(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     suggested: Annotated[list[str], Field(title="Suggested")]
 
 
@@ -153,9 +139,7 @@ class ConnectionTargetAction(
 
 
 class ConnectionTargetEnvField(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     required: Annotated[bool, Field(title="Required")]
     secret: Annotated[bool, Field(title="Secret")]
@@ -171,9 +155,7 @@ class ConnectionTargetKind(RootModel[Literal["connector", "mcp", "plugin", "skil
 
 
 class ConnectionTargetLaunch(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[
         Literal["remote", "stdio"], Field(title="ConnectionTargetLaunchKind")
     ]
@@ -243,9 +225,7 @@ class InstallPhase(
 
 
 class McpServerStatus(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")] = ""
     status: Annotated[str | None, Field(title="Status")] = None
     tool_count: Annotated[int | None, Field(title="Tool Count")] = None
@@ -253,16 +233,12 @@ class McpServerStatus(BaseModel):
 
 
 class OkResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")] = True
 
 
 class PendingApproval(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     request_id: Annotated[str | None, Field(title="Request Id")] = None
     command: Annotated[str | None, Field(title="Command")] = None
     description: Annotated[str | None, Field(title="Description")] = None
@@ -276,9 +252,7 @@ class PendingApproval(BaseModel):
 
 
 class PlanGauge(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     label: Annotated[str, Field(title="Label")]
     used_bp: Annotated[int, Field(title="Used Bp")]
@@ -286,9 +260,7 @@ class PlanGauge(BaseModel):
 
 
 class PlanUsageGauge(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     label: Annotated[str, Field(title="Label")]
     left_fraction: Annotated[float, Field(title="Left Fraction")]
     style: Annotated[str, Field(title="Style")]
@@ -298,23 +270,17 @@ class PlanUsageGauge(BaseModel):
 
 
 class PluginRpcParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 
 
 class ProfileParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class ProjectRef(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     slug: Annotated[str, Field(title="Slug")]
     name: Annotated[str, Field(title="Name")]
@@ -322,51 +288,39 @@ class ProjectRef(BaseModel):
 
 
 class PromptResponseResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[Literal["resolved", "already_resolved"], Field(title="Status")]
     prompt_id: Annotated[str, Field(title="Prompt Id")]
 
 
 class ReadRangeRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     start: Annotated[int | None, Field(title="Start")] = None
     count: Annotated[int | None, Field(title="Count")] = None
 
 
 class SessionOwner(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Annotated[Literal["session"], Field(title="Type")]
+    model_config = ConfigDict(extra="forbid")
+    type: Annotated[Literal[OwnerType.SESSION], Field(title="Type")]
     session_id: Annotated[str, Field(min_length=1, title="Session Id")]
 
 
 class SessionParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SideAgentCompletePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     task_id: Annotated[str, Field(title="Task Id")]
     text: Annotated[str, Field(title="Text")]
     question: Annotated[str | None, Field(title="Question")] = None
 
 
 class SkinPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")] = ""
     description: Annotated[str, Field(title="Description")] = ""
     colors: Annotated[dict[str, str] | MISSING, Field(title="Colors")] = MISSING
@@ -384,25 +338,19 @@ class SkinPayload(BaseModel):
 
 
 class StreamDeltaPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str, Field(title="Text")]
     rendered: Annotated[str | None, Field(title="Rendered")] = None
     verbose: Annotated[bool | None, Field(title="Verbose")] = None
 
 
 class TaskIdResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     task_id: Annotated[str, Field(title="Task Id")]
 
 
 class ToolLabel(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[
         Literal["connector", "mcp", "tool"],
         Field(
@@ -429,9 +377,7 @@ class ToolLabelKind(RootModel[Literal["connector", "mcp", "tool"]]):
 
 
 class ToolsetRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")]
     tool_count: Annotated[int, Field(title="Tool Count")]
@@ -440,24 +386,18 @@ class ToolsetRow(BaseModel):
 
 
 class ToolsetsListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     toolsets: Annotated[list[ToolsetRow], Field(title="Toolsets")]
 
 
 class UndoRollbackHint(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     files: Annotated[list[str] | MISSING, Field(title="Files")] = MISSING
     text: Annotated[str, Field(title="Text")]
 
 
 class Usage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     model: Annotated[str, Field(title="Model")] = ""
     input: Annotated[int, Field(title="Input")] = 0
     output: Annotated[int, Field(title="Output")] = 0
@@ -487,9 +427,7 @@ class Usage(BaseModel):
 
 
 class UsageBar(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[Literal["plan", "topup"], Field(title="UsageBarKind")]
     remaining_display: Annotated[str, Field(title="Remaining Display")]
     total_display: Annotated[str, Field(title="Total Display")]
@@ -503,9 +441,7 @@ class UsageBarKind(RootModel[Literal["plan", "topup"]]):
 
 
 class UsageModel(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool | None, Field(title="Ok")] = None
     available: Annotated[bool, Field(title="Available")]
     status: Annotated[str | None, Field(title="Status")] = None
@@ -527,16 +463,12 @@ class UsageModel(BaseModel):
 
 
 class ValueResult(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     value: Annotated[str, Field(title="Value")]
 
 
 class FieldSessionScoped(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 
 
@@ -599,9 +531,7 @@ class ConnectorErrorReason(
 
 
 class AdmissionStatus(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     admission_id: Annotated[str, Field(title="Admission Id")]
     ref: CanonicalSessionRef
     sequence: Annotated[int, Field(title="Sequence")]
@@ -614,9 +544,7 @@ class AdmissionStatus(BaseModel):
 
 
 class ConnectionOperationTarget(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     kind: Annotated[
         Literal["connector", "mcp", "plugin", "skill"],
@@ -682,9 +610,7 @@ class ConnectionOperationTarget(BaseModel):
 
 
 class ConnectionRequestPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     op_id: Annotated[str, Field(title="Op Id")]
     seq: Annotated[int, Field(title="Seq")]
     deadline_at: Annotated[float, Field(title="Deadline At")]
@@ -695,9 +621,7 @@ class ConnectionRequestPayload(BaseModel):
 
 
 class PlanUsage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     kind: Annotated[str, Field(title="Kind")]
     plan: Annotated[str | None, Field(title="Plan")] = None
     gauges: Annotated[list[PlanUsageGauge] | MISSING, Field(title="Gauges")] = MISSING
@@ -715,9 +639,7 @@ class PlanUsage(BaseModel):
 
 
 class SessionLiveInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     model: Annotated[str, Field(title="Model")] = ""
     provider: Annotated[str, Field(title="Provider")] = ""
     reasoning_effort: Annotated[str, Field(title="Reasoning Effort")] = ""

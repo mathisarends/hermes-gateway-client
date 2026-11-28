@@ -18,9 +18,7 @@ class TourPreset(RootModel[Literal["quick", "full"]]):
 
 
 class TourStep(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     selector: Annotated[str | None, Field(title="Selector")] = None
     title: Annotated[str | None, Field(title="Title")] = None
     text: Annotated[str | None, Field(title="Text")] = None
@@ -28,9 +26,7 @@ class TourStep(BaseModel):
 
 
 class TourRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     action: Annotated[str, Field(title="Action")]
     surface: Annotated[str | None, Field(title="Surface")] = None

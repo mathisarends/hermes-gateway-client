@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class SharedMetricsConsentResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     send: Annotated[bool, Field(title="Send")]
     decided: Annotated[bool, Field(title="Decided")]
@@ -20,25 +18,19 @@ class SharedMetricsConsentResult(BaseModel):
 
 
 class SharedMetricsDesktopActionDay(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     action: Annotated[str, Field(title="Action")]
     via: Annotated[Literal["click", "menu", "palette", "shortcut"], Field(title="Via")]
     count: Annotated[int, Field(title="Count")]
 
 
 class SharedMetricsDesktopDailyResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     recorded: Annotated[bool, Field(title="Recorded")]
 
 
 class SharedMetricsDesktopDislikeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     signal: Annotated[str, Field(title="Signal")]
     target: Annotated[str, Field(title="Target")] = ""
@@ -46,26 +38,20 @@ class SharedMetricsDesktopDislikeParams(BaseModel):
 
 
 class SharedMetricsDesktopFeatureUseParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     area: Annotated[str, Field(title="Area")]
 
 
 class SharedMetricsDesktopFrictionParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     kind: Annotated[str, Field(title="Kind")]
     detail: Annotated[str, Field(title="Detail")]
 
 
 class SharedMetricsDesktopLongFrameCount(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     bucket: Annotated[
         Literal["50ms_to_100ms", "100ms_to_250ms", "250ms_to_1s", "1s_to_5s", "gte_5s"],
         Field(title="Bucket"),
@@ -74,9 +60,7 @@ class SharedMetricsDesktopLongFrameCount(BaseModel):
 
 
 class SharedMetricsDesktopLongFramesParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     day: Annotated[str, Field(title="Day")]
     frames: Annotated[
@@ -86,27 +70,21 @@ class SharedMetricsDesktopLongFramesParams(BaseModel):
 
 
 class SharedMetricsDesktopModeDay(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     mode: Annotated[Literal["bots", "sessions"], Field(title="Mode")]
     active_ms: Annotated[float, Field(title="Active Ms")] = 0
     messages_sent: Annotated[int, Field(title="Messages Sent")] = 0
 
 
 class SharedMetricsDesktopOnboardingParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     step: Annotated[str, Field(title="Step")]
     event: Annotated[str, Field(title="Event")]
 
 
 class SharedMetricsSetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     enabled: Annotated[bool, Field(title="Enabled")]
     send: Annotated[bool, Field(title="Send")] = False
@@ -114,25 +92,19 @@ class SharedMetricsSetParams(BaseModel):
 
 
 class SharedMetricsSlashCommandParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     command: Annotated[str, Field(title="Command")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 
 
 class SharedMetricsSlashCommandResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
 
 
 class SharedMetricsStartupLatencyParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     elapsed_ms: Annotated[float, Field(title="Elapsed Ms")]
     surface: Annotated[
@@ -142,16 +114,12 @@ class SharedMetricsStartupLatencyParams(BaseModel):
 
 
 class SharedMetricsStartupLatencyResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
 
 
 class SharedMetricsUpdateRunParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     outcome: Annotated[str, Field(title="Outcome")]
     failed_stage: Annotated[str | None, Field(title="Failed Stage")] = None
@@ -161,16 +129,12 @@ class SharedMetricsUpdateRunParams(BaseModel):
 
 
 class SharedMetricsUpdateRunResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
 
 
 class SharedMetricsDesktopDailyParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     day: Annotated[str, Field(title="Day")]
     bot_count: Annotated[int, Field(title="Bot Count")] = 0

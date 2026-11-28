@@ -1,42 +1,52 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    RollbackDiffParams,
+    RollbackDiffResult,
+    RollbackListParams,
+    RollbackListResult,
+    RollbackRestoreParams,
+    RollbackRestoreResult,
+    RollbackSessionDiffParams,
+    RollbackSessionDiffResult,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class RollbackAPI(Namespace):
+class RollbackAPI(RpcNamespace):
     async def diff(
-        self, params: models.RollbackDiffParams, *, timeout: float = 30
-    ) -> models.RollbackDiffResult:
-        return cast(
-            models.RollbackDiffResult,
-            await self._invoke("rollback.diff", params, timeout),
+        self, params: RollbackDiffParams, *, timeout: float = 30
+    ) -> RollbackDiffResult:
+        """Diff between a checkpoint and the working tree, with an ANSI rendering
+        sized to the TUI."""
+        return await self._call(
+            "rollback.diff", params, RollbackDiffResult, timeout=timeout
         )
 
     async def list(
-        self, params: models.RollbackListParams, *, timeout: float = 30
-    ) -> models.RollbackListResult:
-        return cast(
-            models.RollbackListResult,
-            await self._invoke("rollback.list", params, timeout),
+        self, params: RollbackListParams, *, timeout: float = 30
+    ) -> RollbackListResult:
+        """Checkpoints for the session's cwd; ``enabled: false`` when checkpointing
+        is off."""
+        return await self._call(
+            "rollback.list", params, RollbackListResult, timeout=timeout
         )
 
     async def restore(
-        self, params: models.RollbackRestoreParams, *, timeout: float = 30
-    ) -> models.RollbackRestoreResult:
-        return cast(
-            models.RollbackRestoreResult,
-            await self._invoke("rollback.restore", params, timeout),
+        self, params: RollbackRestoreParams, *, timeout: float = 30
+    ) -> RollbackRestoreResult:
+        """Restore the working tree (or one file) to a checkpoint by hash or
+        1-based index."""
+        return await self._call(
+            "rollback.restore", params, RollbackRestoreResult, timeout=timeout
         )
 
     async def session_diff(
-        self, params: models.RollbackSessionDiffParams, *, timeout: float = 30
-    ) -> models.RollbackSessionDiffResult:
-        return cast(
-            models.RollbackSessionDiffResult,
-            await self._invoke("rollback.session_diff", params, timeout),
+        self, params: RollbackSessionDiffParams, *, timeout: float = 30
+    ) -> RollbackSessionDiffResult:
+        """The classic CLI's /diff session: everything changed since the session's
+        earliest retained checkpoint, as data for its terminal renderer."""
+        return await self._call(
+            "rollback.session_diff", params, RollbackSessionDiffResult, timeout=timeout
         )

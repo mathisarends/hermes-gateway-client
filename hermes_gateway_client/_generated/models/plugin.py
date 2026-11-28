@@ -10,17 +10,13 @@ from ._missing import MISSING
 
 
 class PluginCardDirectivePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     attrs: Annotated[dict[str, str] | MISSING, Field(title="Attrs")] = MISSING
 
 
 class PluginCardPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     plugin_id: Annotated[str, Field(title="Plugin Id")]
     card_id: Annotated[str, Field(title="Card Id")]
     text: Annotated[str, Field(title="Text")]

@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class CommandDispatchParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     name: Annotated[str, Field(title="Name")]
     arg: Annotated[str | None, Field(title="Arg")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
@@ -18,9 +16,7 @@ class CommandDispatchParams(BaseModel):
 
 
 class CommandDispatchResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     type: Annotated[
         Literal["exec", "alias", "plugin", "send", "skill", "prefill"],
         Field(
@@ -38,9 +34,7 @@ class CommandDispatchResult(BaseModel):
 
 
 class CommandObserveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     name: Annotated[str, Field(title="Name")]
     arg: Annotated[str | None, Field(title="Arg")] = None
@@ -48,24 +42,18 @@ class CommandObserveParams(BaseModel):
 
 
 class CommandObserveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     queued: Annotated[bool, Field(title="Queued")]
 
 
 class CommandResolveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     name: Annotated[str | None, Field(title="Name")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class CommandResolveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     canonical: Annotated[str, Field(title="Canonical")]
     description: Annotated[str, Field(title="Description")]
     category: Annotated[str, Field(title="Category")]

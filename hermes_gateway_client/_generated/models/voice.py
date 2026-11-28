@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class VoicePartialPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str, Field(title="Text")]
 
 
@@ -19,9 +17,7 @@ class VoiceRecordAction(RootModel[Literal["start", "stop"]]):
 
 
 class VoiceRecordParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     action: Annotated[Literal["start", "stop"], Field(title="VoiceRecordAction")] = (
         "start"
     )
@@ -30,9 +26,7 @@ class VoiceRecordParams(BaseModel):
 
 
 class VoiceRecordResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[
         Literal["recording", "stopped", "busy"], Field(title="VoiceRecordStatus")
     ]
@@ -46,9 +40,7 @@ class VoiceRecordStatus(RootModel[Literal["recording", "stopped", "busy"]]):
 
 
 class VoiceStatusPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     state: Annotated[str, Field(title="State")]
 
 
@@ -59,9 +51,7 @@ class VoiceToggleAction(RootModel[Literal["status", "on", "off", "tts"]]):
 
 
 class VoiceToggleParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["status", "on", "off", "tts"], Field(title="VoiceToggleAction")
     ] = "status"
@@ -69,9 +59,7 @@ class VoiceToggleParams(BaseModel):
 
 
 class VoiceToggleResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     enabled: Annotated[bool, Field(title="Enabled")]
     record_key: Annotated[str, Field(title="Record Key")]
     tts: Annotated[bool, Field(title="Tts")]
@@ -83,9 +71,7 @@ class VoiceToggleResult(BaseModel):
 
 
 class VoiceTranscriptPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str | None, Field(title="Text")] = None
     stop_phrase: Annotated[bool | None, Field(title="Stop Phrase")] = None
     typed: Annotated[bool | None, Field(title="Typed")] = None
@@ -93,21 +79,15 @@ class VoiceTranscriptPayload(BaseModel):
 
 
 class VoiceTtsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     text: Annotated[str, Field(title="Text")]
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class VoiceTtsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[str, Field(title="Status")]
 
 
 class VoiceInterruptedPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")

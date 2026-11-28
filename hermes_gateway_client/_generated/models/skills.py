@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class SkillBrowseItem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")] = ""
     description: Annotated[str, Field(title="Description")] = ""
     source: Annotated[str, Field(title="Source")] = ""
@@ -21,25 +19,19 @@ class SkillBrowseItem(BaseModel):
 
 
 class SkillCommandRef(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")] = ""
 
 
 class SkillHubHit(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")]
 
 
 class SkillInspectInfo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str | None, Field(title="Name")] = None
     description: Annotated[str | None, Field(title="Description")] = None
     source: Annotated[str | None, Field(title="Source")] = None
@@ -58,9 +50,7 @@ class SkillsAction(
 
 
 class SkillsManageParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     action: Annotated[
         Literal["list", "search", "install", "browse", "inspect"],
@@ -72,9 +62,7 @@ class SkillsManageParams(BaseModel):
 
 
 class SkillsManageResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     skills: Annotated[dict[str, list[str]] | None, Field(title="Skills")] = None
     results: Annotated[list[SkillHubHit] | None, Field(title="Results")] = None
     installed: Annotated[bool | None, Field(title="Installed")] = None
@@ -87,9 +75,7 @@ class SkillsManageResult(BaseModel):
 
 
 class SkillsReloadDiff(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     added: Annotated[list[SkillCommandRef] | MISSING, Field(title="Added")] = MISSING
     removed: Annotated[list[SkillCommandRef] | MISSING, Field(title="Removed")] = (
         MISSING
@@ -100,16 +86,12 @@ class SkillsReloadDiff(BaseModel):
 
 
 class SkillsReloadParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SkillsReloadResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     output: Annotated[str, Field(title="Output")]
     result: SkillsReloadDiff

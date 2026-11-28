@@ -8,8 +8,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class TodoUpdatedPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     todos: Annotated[list[Any], Field(title="Todos")]
     revision: Annotated[int, Field(title="Revision")]

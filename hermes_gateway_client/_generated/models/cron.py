@@ -16,24 +16,18 @@ class CronAction(RootModel[Literal["list", "add", "remove", "pause", "resume"]])
 
 
 class CronAdmissionParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
 
 
 class CronCancelResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
 
 
 class CronJobRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     job_id: Annotated[str, Field(title="Job Id")]
     name: Annotated[str, Field(title="Name")] = ""
     skill: Annotated[str | None, Field(title="Skill")] = None
@@ -76,9 +70,7 @@ class CronJobRow(BaseModel):
 
 
 class CronManageParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["list", "add", "remove", "pause", "resume"], Field(title="CronAction")
     ] = "list"
@@ -95,27 +87,21 @@ class CronManageParams(BaseModel):
 
 
 class CronRemovedJob(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     name: Annotated[str, Field(title="Name")] = ""
     schedule: Annotated[str | None, Field(title="Schedule")] = None
 
 
 class CronRunParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     job_id: Annotated[str, Field(title="Job Id")]
     request_id: Annotated[str, Field(title="Request Id")]
     extra_prompt: Annotated[str | None, Field(title="Extra Prompt")]
 
 
 class CronStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[str, Field(title="Status")]
     result: Annotated[list[Any] | None, Field(title="Result")]
     job_flags: Annotated[dict[str, Any] | None, Field(title="Job Flags")] = None
@@ -123,17 +109,13 @@ class CronStatusResult(BaseModel):
 
 
 class CronSubmitResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     admission_id: Annotated[str, Field(title="Admission Id")]
 
 
 class CronManageResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     success: Annotated[bool | None, Field(title="Success")] = None
     error: Annotated[str | None, Field(title="Error")] = None
     count: Annotated[int | None, Field(title="Count")] = None

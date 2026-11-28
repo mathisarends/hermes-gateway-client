@@ -2,23 +2,24 @@
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class FreeTierChallengeType(StrEnum):
+    BROWSER = "browser"
+
+
 class FreeTierAckNoticeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     acked: Annotated[bool, Field(title="Acked")]
 
 
 class FreeTierChallengePayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Annotated[Literal["browser"], Field(title="Type")]
+    model_config = ConfigDict(extra="allow")
+    type: Annotated[Literal[FreeTierChallengeType.BROWSER], Field(title="Type")]
     url: Annotated[str, Field(title="Url")]
     required: Annotated[bool, Field(title="Required")]
     expires_in: Annotated[int, Field(title="Expires In")]
@@ -27,16 +28,12 @@ class FreeTierChallengePayload(BaseModel):
 
 
 class FreeTierChallengeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     accepted: Annotated[bool, Field(title="Accepted")]
 
 
 class FreeTierChallengeResultParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     url: Annotated[str, Field(title="Url")]
     attempt: Annotated[int, Field(title="Attempt")] = 0
@@ -49,24 +46,18 @@ class FreeTierChallengeResultParams(BaseModel):
 
 
 class FreeTierClaimNudgeParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     kind: Annotated[Literal["trial", "connector"], Field(title="Kind")] = "trial"
 
 
 class FreeTierClaimNudgeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     claimed: Annotated[bool, Field(title="Claimed")]
 
 
 class FreeTierProvisionResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     has_guest: Annotated[bool, Field(title="Has Guest")]
     enabled: Annotated[bool, Field(title="Enabled")]
     error: Annotated[str | None, Field(title="Error")] = None
@@ -76,9 +67,7 @@ class FreeTierProvisionResult(BaseModel):
 
 
 class FreeTierStatusResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     has_guest: Annotated[bool, Field(title="Has Guest")]
     enabled: Annotated[bool, Field(title="Enabled")]
     available: Annotated[bool, Field(title="Available")]

@@ -18,16 +18,12 @@ class BatteryCategory(RootModel[Literal["good", "warn", "bad", "critical", "dim"
 
 
 class SystemBatteryParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class SystemBatteryResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     available: Annotated[bool, Field(title="Available")]
     percent: Annotated[int | None, Field(title="Percent")] = None
     plugged: Annotated[bool | None, Field(title="Plugged")] = None

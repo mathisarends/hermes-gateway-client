@@ -17,6 +17,7 @@ architecture:
     contract:
       modules:
         - hermes_gateway_client._generated
+        - hermes_gateway_client.rpc
         - hermes_gateway_client.models
     generator:
       modules: [hermes_gateway_client.codegen]
@@ -26,8 +27,12 @@ architecture:
     testing:
       modules: [hermes_gateway_client.testing]
       may_depend_on: [transport, channel, contract]
+style:
+  str_enum_values: explicit
 rules:
+  modeling/str-enum-value-convention: warning
   architecture/layer-boundary: error
   architecture/import-cycle: error
   architecture/uncovered-source: error
   architecture/shared-imports-feature: error
+  modeling/prefer-str-enum-discriminator: warning

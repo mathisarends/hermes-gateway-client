@@ -1,26 +1,30 @@
 # DO NOT EDIT. Generated from Hermes 5db6268e3ecb67fc1ff5a0d9be905228612ec519
 # Contract SHA-256: 958d300a402aa050a1b44769ce2e9828a18ce1b1c4414692a24c16de31164608
-from __future__ import annotations
 
-from typing import cast
+from hermes_gateway_client.models import (
+    ProfileParams,
+    SetupRuntimeCheckParams,
+    SetupRuntimeCheckResult,
+    SetupStatusResult,
+)
+from hermes_gateway_client.rpc import RpcNamespace
 
-from .. import models
-from ._base import Namespace
 
-
-class SetupAPI(Namespace):
+class SetupAPI(RpcNamespace):
     async def runtime_check(
-        self, params: models.SetupRuntimeCheckParams, *, timeout: float = 30
-    ) -> models.SetupRuntimeCheckResult:
-        return cast(
-            models.SetupRuntimeCheckResult,
-            await self._invoke("setup.runtime_check", params, timeout),
+        self, params: SetupRuntimeCheckParams | None = None, *, timeout: float = 30
+    ) -> SetupRuntimeCheckResult:
+        """Strict provider check through the same runtime resolution the agent uses
+        on session creation."""
+        return await self._call(
+            "setup.runtime_check", params, SetupRuntimeCheckResult, timeout=timeout
         )
 
     async def status(
-        self, params: models.ProfileParams, *, timeout: float = 30
-    ) -> models.SetupStatusResult:
-        return cast(
-            models.SetupStatusResult,
-            await self._invoke("setup.status", params, timeout),
+        self, params: ProfileParams | None = None, *, timeout: float = 30
+    ) -> SetupStatusResult:
+        """Loose provider check: is ANY provider auth state discoverable for the
+        (launch or named) profile."""
+        return await self._call(
+            "setup.status", params, SetupStatusResult, timeout=timeout
         )

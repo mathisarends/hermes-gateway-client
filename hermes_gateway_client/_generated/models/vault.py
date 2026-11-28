@@ -10,9 +10,7 @@ from ._missing import MISSING
 
 
 class VaultAddParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     kind: Literal["login", "payment", "address"] | None = None
     label: Annotated[str | None, Field(title="Label")] = None
@@ -21,25 +19,19 @@ class VaultAddParams(BaseModel):
 
 
 class VaultAddResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
 
 
 class VaultCodeRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     site: Annotated[str | None, Field(title="Site")] = None
     hint: Annotated[str | None, Field(title="Hint")] = None
 
 
 class VaultItem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     kind: Annotated[str, Field(title="Kind")]
     label: Annotated[str, Field(title="Label")]
@@ -57,40 +49,30 @@ class VaultKind(RootModel[Literal["login", "payment", "address"]]):
 
 
 class VaultListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     items: Annotated[list[VaultItem] | MISSING, Field(title="Items")] = MISSING
 
 
 class VaultLockParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
 
 
 class VaultLockResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     locked: Annotated[bool, Field(title="Locked")] = True
 
 
 class VaultPreviewFillParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     handle: Annotated[str, Field(title="Handle")]
     target: Annotated[str, Field(title="Target")]
 
 
 class VaultPreviewFillResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     success: Annotated[bool, Field(title="Success")]
     filled_fields: Annotated[int | None, Field(title="Filled Fields")] = None
     origin: Annotated[str | None, Field(title="Origin")] = None
@@ -99,33 +81,25 @@ class VaultPreviewFillResult(BaseModel):
 
 
 class VaultRemoveParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str | None, Field(title="Id")] = None
 
 
 class VaultRemoveResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     removed: Annotated[bool, Field(title="Removed")]
 
 
 class VaultSaveLoginRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     origin: Annotated[str, Field(title="Origin")]
     site: Annotated[str, Field(title="Site")]
 
 
 class VaultSource(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     display_name: Annotated[str, Field(title="Display Name")]
     enabled: Annotated[bool, Field(title="Enabled")]
@@ -135,50 +109,38 @@ class VaultSource(BaseModel):
 
 
 class VaultSourceSetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
     enabled: Annotated[bool | None, Field(title="Enabled")] = None
 
 
 class VaultSourceSetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     enabled: Annotated[bool, Field(title="Enabled")]
 
 
 class VaultSourcesResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     sources: Annotated[list[VaultSource] | MISSING, Field(title="Sources")] = MISSING
 
 
 class VaultUnlockParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
     password: Annotated[str | None, Field(title="Password")] = None
 
 
 class VaultUnlockRequestParams(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     session_id: Annotated[str, Field(title="Session Id")]
     backend: Annotated[str, Field(title="Backend")]
     display_name: Annotated[str, Field(title="Display Name")]
 
 
 class VaultUnlockResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     unlocked: Annotated[bool, Field(title="Unlocked")] = True

@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class LlmOneshotParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     template: Annotated[str | None, Field(title="Template")] = None
     instructions: Annotated[str | None, Field(title="Instructions")] = None
@@ -23,7 +21,5 @@ class LlmOneshotParams(BaseModel):
 
 
 class LlmOneshotResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     text: Annotated[str, Field(title="Text")]

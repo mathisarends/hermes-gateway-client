@@ -11,9 +11,7 @@ from .shared import PlanUsage
 
 
 class ModelCapabilities(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     fast: Annotated[bool, Field(title="Fast")]
     ultrafast: Annotated[bool, Field(title="Ultrafast")] = False
     daybreak: Annotated[bool, Field(title="Daybreak")] = False
@@ -24,26 +22,20 @@ class ModelCapabilities(BaseModel):
 
 
 class ModelDisconnectParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     slug: Annotated[str, Field(title="Slug")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 
 
 class ModelDisconnectResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     slug: Annotated[str, Field(title="Slug")]
     name: Annotated[str, Field(title="Name")]
     disconnected: Annotated[bool, Field(title="Disconnected")]
 
 
 class ModelOptionsParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     session_id: Annotated[str | None, Field(title="Session Id")] = None
     explicit_only: Annotated[bool, Field(title="Explicit Only")] = False
@@ -52,9 +44,7 @@ class ModelOptionsParams(BaseModel):
 
 
 class ModelPricing(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     input: Annotated[str, Field(title="Input")]
     output: Annotated[str, Field(title="Output")]
     cache: Annotated[str | None, Field(title="Cache")] = None
@@ -65,27 +55,21 @@ class ModelPricing(BaseModel):
 
 
 class ModelSaveKeyParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     slug: Annotated[str, Field(title="Slug")]
     api_key: Annotated[str, Field(title="Api Key")]
     session_id: Annotated[str | None, Field(title="Session Id")] = None
 
 
 class ProviderLimit(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     scope: Annotated[Literal["account", "models"], Field(title="Scope")]
     resets_at: Annotated[str | None, Field(title="Resets At")] = None
     models: Annotated[dict[str, str] | None, Field(title="Models")] = None
 
 
 class ProviderUsageWindow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     label: Annotated[str, Field(title="Label")]
     used_percent: Annotated[float, Field(title="Used Percent")]
     resets_at: Annotated[str | None, Field(title="Resets At")] = None
@@ -93,9 +77,7 @@ class ProviderUsageWindow(BaseModel):
 
 
 class ProviderUsageAccount(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     label: Annotated[str, Field(title="Label")] = ""
     windows: Annotated[list[ProviderUsageWindow] | MISSING, Field(title="Windows")] = (
@@ -108,9 +90,7 @@ class ProviderUsageAccount(BaseModel):
 
 
 class ProviderUsage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     windows: Annotated[list[ProviderUsageWindow] | MISSING, Field(title="Windows")] = (
         MISSING
     )
@@ -120,9 +100,7 @@ class ProviderUsage(BaseModel):
 
 
 class ModelOptionProvider(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     slug: Annotated[str, Field(title="Slug")]
     name: Annotated[str, Field(title="Name")]
     models: Annotated[list[str] | MISSING, Field(title="Models")] = MISSING
@@ -155,16 +133,12 @@ class ModelOptionProvider(BaseModel):
 
 
 class ModelOptionsResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     providers: Annotated[list[ModelOptionProvider], Field(title="Providers")]
     model: Annotated[str, Field(title="Model")] = ""
     provider: Annotated[str, Field(title="Provider")] = ""
 
 
 class ModelSaveKeyResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     provider: ModelOptionProvider

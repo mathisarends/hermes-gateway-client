@@ -8,9 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class BotRelayDeliverParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     id: Annotated[str, Field(title="Id")]
     profile: Annotated[str, Field(title="Profile")]
     message: Annotated[str, Field(title="Message")]
@@ -20,9 +18,7 @@ class BotRelayDeliverParams(BaseModel):
 
 
 class BotRelayDeliverResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     status: Annotated[str, Field(title="Status")]
     delivery_id: Annotated[str, Field(title="Delivery Id")]
     profile_home: Annotated[str, Field(title="Profile Home")]
@@ -42,16 +38,12 @@ class BotRelayDeliverResult(BaseModel):
 
 
 class BotRelayOutboxDrainParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
 
 
 class BotRelayReplyParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
     reply: Annotated[str | None, Field(title="Reply")] = None
@@ -60,25 +52,19 @@ class BotRelayReplyParams(BaseModel):
 
 
 class BotRelayRosterSyncResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     count: Annotated[int, Field(title="Count")]
 
 
 class CanonicalBotCancelParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     id: Annotated[str, Field(title="Id")]
     author_id: Annotated[str | None, Field(title="Author Id")] = None
 
 
 class CanonicalBotCancelResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     delivery_id: Annotated[str, Field(title="Delivery Id")]
     status: Annotated[
         Literal["cancelled", "stopping", "finished"], Field(title="Status")
@@ -87,9 +73,7 @@ class CanonicalBotCancelResult(BaseModel):
 
 
 class CanonicalBotDeliverParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     message: Annotated[str, Field(title="Message")]
     id: Annotated[str, Field(title="Id")]
@@ -101,9 +85,7 @@ class CanonicalBotDeliverParams(BaseModel):
 
 
 class RelayAgentRow(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     handle: Annotated[str | None, Field(title="Handle")] = None
     connection_id: Annotated[str | None, Field(title="Connection Id")] = None
@@ -114,9 +96,7 @@ class RelayAgentRow(BaseModel):
 
 
 class RelayEnvelope(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     created_at: Annotated[int | float, Field(title="Created At")]
     from_profile: Annotated[str, Field(title="From Profile")]
@@ -128,15 +108,11 @@ class RelayEnvelope(BaseModel):
 
 
 class BotRelayOutboxDrainResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     envelopes: Annotated[list[RelayEnvelope], Field(title="Envelopes")]
 
 
 class BotRelayRosterSyncParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     agents: Annotated[list[RelayAgentRow] | None, Field(title="Agents")] = None

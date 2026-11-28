@@ -10,34 +10,26 @@ from ._missing import MISSING
 
 
 class CanonicalProfilesParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     include_sessions: Annotated[bool, Field(title="Include Sessions")] = True
 
 
 class CapabilityEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     enabled: Annotated[bool, Field(title="Enabled")] = True
 
 
 class McpServerEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     enabled: Annotated[bool, Field(title="Enabled")] = True
     transport: Annotated[str, Field(title="Transport")] = "stdio"
 
 
 class ProfileCanonicalSession(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     resolved_id: Annotated[str, Field(title="Resolved Id")]
     root_title: Annotated[str, Field(title="Root Title")] = ""
@@ -50,9 +42,7 @@ class ProfileCanonicalSession(BaseModel):
 
 
 class ProfileCreateReceipt(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     path: Annotated[str, Field(title="Path")]
     display_path: Annotated[str, Field(title="Display Path")]
     launch_label: Annotated[str, Field(title="Launch Label")]
@@ -71,9 +61,7 @@ class ProfileCreateReceipt(BaseModel):
 
 
 class ProfileMirrored(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     env: Annotated[bool, Field(title="Env")] = False
     auth: Annotated[bool | Literal["shared"], Field(title="Auth")] = False
     model_inherited: Annotated[bool, Field(title="Model Inherited")] = False
@@ -81,25 +69,19 @@ class ProfileMirrored(BaseModel):
 
 
 class ProfileModelPin(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     provider: Annotated[str, Field(title="Provider")] = ""
     default: Annotated[str, Field(title="Default")] = ""
 
 
 class ProfileNameParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
 
 
 class ProfileSessionPreview(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     title: Annotated[str, Field(title="Title")] = ""
     preview: Annotated[str, Field(title="Preview")] = ""
@@ -110,9 +92,7 @@ class ProfileSessionPreview(BaseModel):
 
 
 class ProfileWorkerSession(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     id: Annotated[str, Field(title="Id")]
     source: Annotated[str, Field(title="Source")] = ""
     title: Annotated[str, Field(title="Title")] = ""
@@ -120,9 +100,7 @@ class ProfileWorkerSession(BaseModel):
 
 
 class ProfilesConfigureParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
     ui_meta: Annotated[dict[str, Any] | None, Field(title="Ui Meta")] = None
@@ -146,9 +124,7 @@ class ProfilesConfigureParams(BaseModel):
 
 
 class ProfilesCreateParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str | None, Field(title="Description")] = None
@@ -170,9 +146,7 @@ class ProfilesCreateParams(BaseModel):
 
 
 class ProfilesCreateResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")] = True
     name: Annotated[str, Field(title="Name")]
     path: Annotated[str, Field(title="Path")]
@@ -184,18 +158,14 @@ class ProfilesCreateResult(BaseModel):
 
 
 class ProfilesGetAssetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
     asset: Annotated[str | None, Field(title="Asset")] = None
 
 
 class ProfilesGetAssetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     found: Annotated[bool, Field(title="Found")]
     mime: Annotated[str | None, Field(title="Mime")] = None
     size: Annotated[int | None, Field(title="Size")] = None
@@ -203,9 +173,7 @@ class ProfilesGetAssetResult(BaseModel):
 
 
 class ProfilesListParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     include_sessions: Annotated[bool | str | None, Field(title="Include Sessions")] = (
         None
@@ -213,9 +181,7 @@ class ProfilesListParams(BaseModel):
 
 
 class ProfilesSetAssetParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     profile: Annotated[str | None, Field(title="Profile")] = None
     name: Annotated[str | None, Field(title="Name")] = None
     asset: Annotated[str | None, Field(title="Asset")] = None
@@ -224,9 +190,7 @@ class ProfilesSetAssetParams(BaseModel):
 
 
 class ProfilesSetAssetResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")] = True
     asset: Annotated[str, Field(title="Asset")]
     size: Annotated[int, Field(title="Size")] = 0
@@ -234,9 +198,7 @@ class ProfilesSetAssetResult(BaseModel):
 
 
 class ToolsetEntry(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     enabled: Annotated[bool, Field(title="Enabled")] = True
     label: Annotated[str, Field(title="Label")] = ""
@@ -245,17 +207,13 @@ class ToolsetEntry(BaseModel):
 
 
 class UiMetaConflict(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     expected: Annotated[Any, Field(title="Expected")] = None
     actual: Annotated[int, Field(title="Actual")] = 0
 
 
 class CanonicalProfileRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     path: Annotated[str, Field(title="Path")]
     is_default: Annotated[bool, Field(title="Is Default")] = False
@@ -278,18 +236,14 @@ class CanonicalProfileRow(BaseModel):
 
 
 class CanonicalProfilesResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profiles: Annotated[list[CanonicalProfileRow], Field(title="Profiles")]
     bot_mode_protocol: Annotated[bool, Field(title="Bot Mode Protocol")] = True
     install_id: Annotated[str, Field(title="Install Id")] = ""
 
 
 class ProfileRow(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     path: Annotated[str, Field(title="Path")]
     is_default: Annotated[bool, Field(title="Is Default")] = False
@@ -312,9 +266,7 @@ class ProfileRow(BaseModel):
 
 
 class ProfilesConfigureApplied(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ui_meta: Annotated[bool | None, Field(title="Ui Meta")] = None
     ui_meta_revisions: Annotated[
         dict[str, int] | None, Field(title="Ui Meta Revisions")
@@ -331,9 +283,7 @@ class ProfilesConfigureApplied(BaseModel):
 
 
 class ProfilesConfigureResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     ok: Annotated[bool, Field(title="Ok")]
     applied: ProfilesConfigureApplied
     confirm_required: Annotated[bool | None, Field(title="Confirm Required")] = None
@@ -341,9 +291,7 @@ class ProfilesConfigureResult(BaseModel):
 
 
 class ProfilesDescribeResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     name: Annotated[str, Field(title="Name")]
     description: Annotated[str, Field(title="Description")] = ""
     soul: Annotated[str, Field(title="Soul")] = ""
@@ -357,9 +305,7 @@ class ProfilesDescribeResult(BaseModel):
 
 
 class ProfilesListResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     profiles: Annotated[list[ProfileRow] | MISSING, Field(title="Profiles")] = MISSING
     bot_mode_protocol: Annotated[bool, Field(title="Bot Mode Protocol")] = True
     install_id: Annotated[str, Field(title="Install Id")] = ""

@@ -14,9 +14,7 @@ class BrowserAction(RootModel[Literal["status", "connect", "disconnect"]]):
 
 
 class BrowserManageParams(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
+    model_config = ConfigDict(extra="forbid")
     action: Annotated[
         Literal["status", "connect", "disconnect"], Field(title="BrowserAction")
     ] = "status"
@@ -26,17 +24,13 @@ class BrowserManageParams(BaseModel):
 
 
 class BrowserManageResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     connected: Annotated[bool, Field(title="Connected")]
     url: Annotated[str | None, Field(title="Url")] = None
     messages: Annotated[list[str] | None, Field(title="Messages")] = None
 
 
 class BrowserProgressPayload(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
+    model_config = ConfigDict(extra="allow")
     message: Annotated[str, Field(title="Message")]
     level: Annotated[str, Field(title="Level")]
