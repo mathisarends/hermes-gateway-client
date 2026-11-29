@@ -1,7 +1,6 @@
 """Notifications and server requests of the gateway contract."""
-from collections.abc import Awaitable, Callable
 from enum import StrEnum
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -35,12 +34,6 @@ class {{ name | class_name }}(EventEnvelope):
 {% endfor %}
 
 GatewayEvent = Annotated[{{ variants | join(" | ") }}, Field(discriminator="type")]
-
-ServerHandlers = TypedDict("ServerHandlers", {
-{% for name, op in requests | dictsort %}
-    {{ name | repr }}: Callable[[{{ op.params }}], Awaitable[{{ op.result }}]],
-{% endfor %}
-}, total=False)
 
 # The params and result model of each request the gateway may send to the client.
 SERVER_REQUESTS: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {

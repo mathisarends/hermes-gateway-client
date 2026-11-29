@@ -203,7 +203,7 @@ async def test_turn_disconnect():
     async with (
         asyncio.timeout(5),
         HermesGatewayClient.connect(
-            peer.connection, transport_factory=peer.open, on_error=lambda _exc: None
+            peer.connection, transport_factory=peer.open
         ) as client,
     ):
         await peer.receive()

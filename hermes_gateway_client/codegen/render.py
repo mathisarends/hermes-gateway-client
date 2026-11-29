@@ -92,7 +92,6 @@ def _event_sources(
             "SERVER_REQUESTS",
             "EventType",
             "GatewayEvent",
-            "ServerHandlers",
             "ServerRequestType",
         ]
     )

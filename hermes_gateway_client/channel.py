@@ -20,7 +20,7 @@ from .transport import Transport
 Frame = dict[str, Any]
 EventHandler = Callable[[Frame], Awaitable[None]]
 RequestHandler = Callable[[Frame], Awaitable[Any]]
-ErrorHandler = Callable[[Exception], None]
+EVENT_QUEUE_SIZE = 256
 HEARTBEAT_INTERVAL = 15.0
 HEARTBEAT_DEADLINE = 45.0
 
@@ -59,6 +59,13 @@ def event_params(frame: Frame) -> Frame:
     return params
 
 
+def report_error(error: Exception) -> None:
+    """Report a background failure through the event loop."""
+    asyncio.get_running_loop().call_exception_handler(
+        {"message": "Hermes gateway error", "exception": error}
+    )
+
+
 def _settle(frame: Frame, future: asyncio.Future[Frame]) -> None:
     """Resolve a pending request with the result or error of its response."""
     if "result" in frame and "error" not in frame:
@@ -87,8 +94,7 @@ class Channel:
         *,
         on_event: EventHandler,
         on_request: RequestHandler,
-        on_error: ErrorHandler,
-        queue_size: int = 256,
+        queue_size: int = EVENT_QUEUE_SIZE,
         stall_timeout: float = 30,
     ) -> None:
         if queue_size < 1:
@@ -97,7 +103,6 @@ class Channel:
         self._transport = transport
         self._on_event = on_event
         self._on_request = on_request
-        self._on_error = on_error
         self._queue: asyncio.Queue[Frame] = asyncio.Queue(queue_size)
         self._stall_timeout = stall_timeout
         self._pending: dict[int, asyncio.Future[Frame]] = {}
@@ -109,15 +114,6 @@ class Channel:
         self.closed = asyncio.Event()
         self.failure: Exception | None = None
         self._closing: asyncio.Task[None] | None = None
-
-    def report(self, error: Exception) -> None:
-        """Pass a background failure to the application's error callback."""
-        try:
-            self._on_error(error)
-        except Exception as exc:  # noqa: BLE001 -- an application callback may fail in any way
-            asyncio.get_running_loop().call_exception_handler(
-                {"message": "Gateway error callback failed", "exception": exc}
-            )
 
     def start(self, ready: Frame, *, heartbeat: bool) -> None:
         """Begin reading; the already received ready event is delivered first."""
@@ -197,7 +193,7 @@ class Channel:
             task.cancel()
         self._closing = asyncio.create_task(self._transport.close())
         if cause is not None:
-            self.report(cause)
+            report_error(cause)
 
     async def _heartbeat(self) -> None:
         clock = asyncio.get_running_loop().time
@@ -270,7 +266,7 @@ class Channel:
                 reply["error"] = {"code": exc.code, "message": exc.message}
             except Exception as exc:  # noqa: BLE001 -- a handler may fail in any way; the gateway still needs an answer
                 reply["error"] = {"code": INTERNAL_ERROR, "message": "Internal error"}
-                self.report(exc)
+                report_error(exc)
             if self._requests.get(ident) is asyncio.current_task():
                 await self._transport.send(json.dumps(reply, allow_nan=False))
         finally:
