@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import SetupRuntimeCheckParams, SetupRuntimeCheckResult, SetupStatusResult
 
@@ -29,7 +29,8 @@ class SetupMethods:
         on session creation."""
         return await self._call(
             SetupCommand.RUNTIME_CHECK,
-            Schema(SetupRuntimeCheckParams, SetupRuntimeCheckResult),
+            SetupRuntimeCheckParams,
+            SetupRuntimeCheckResult,
             timeout,
             profile=profile,
             provider=provider,
@@ -42,7 +43,8 @@ class SetupMethods:
         (launch or named) profile."""
         return await self._call(
             SetupCommand.STATUS,
-            Schema(ProfileParams, SetupStatusResult),
+            ProfileParams,
+            SetupStatusResult,
             timeout,
             profile=profile,
         )

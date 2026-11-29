@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import OkResult, ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     SharedMetricsConsentResult,
@@ -61,7 +61,8 @@ class SharedMetricsMethods:
         recorded=false keeps it for a retry."""
         return await self._call(
             SharedMetricsCommand.DESKTOP_DAILY,
-            Schema(SharedMetricsDesktopDailyParams, SharedMetricsDesktopDailyResult),
+            SharedMetricsDesktopDailyParams,
+            SharedMetricsDesktopDailyResult,
             timeout,
             day=day,
             profile=profile,
@@ -83,7 +84,8 @@ class SharedMetricsMethods:
         day; a no-op unless on)."""
         return await self._call(
             SharedMetricsCommand.DESKTOP_DISLIKE,
-            Schema(SharedMetricsDesktopDislikeParams, OkResult),
+            SharedMetricsDesktopDislikeParams,
+            OkResult,
             timeout,
             signal=signal,
             profile=profile,
@@ -98,7 +100,8 @@ class SharedMetricsMethods:
         UTC day; a no-op unless on)."""
         return await self._call(
             SharedMetricsCommand.DESKTOP_FEATURE_USE,
-            Schema(SharedMetricsDesktopFeatureUseParams, OkResult),
+            SharedMetricsDesktopFeatureUseParams,
+            OkResult,
             timeout,
             area=area,
             profile=profile,
@@ -116,7 +119,8 @@ class SharedMetricsMethods:
         op unless on)."""
         return await self._call(
             SharedMetricsCommand.DESKTOP_FRICTION,
-            Schema(SharedMetricsDesktopFrictionParams, OkResult),
+            SharedMetricsDesktopFrictionParams,
+            OkResult,
             timeout,
             kind=kind,
             detail=detail,
@@ -136,9 +140,8 @@ class SharedMetricsMethods:
         recorded=false keeps it for a retry."""
         return await self._call(
             SharedMetricsCommand.DESKTOP_LONG_FRAMES,
-            Schema(
-                SharedMetricsDesktopLongFramesParams, SharedMetricsDesktopDailyResult
-            ),
+            SharedMetricsDesktopLongFramesParams,
+            SharedMetricsDesktopDailyResult,
             timeout,
             day=day,
             profile=profile,
@@ -158,7 +161,8 @@ class SharedMetricsMethods:
         step+event; a no-op unless on)."""
         return await self._call(
             SharedMetricsCommand.DESKTOP_ONBOARDING,
-            Schema(SharedMetricsDesktopOnboardingParams, OkResult),
+            SharedMetricsDesktopOnboardingParams,
+            OkResult,
             timeout,
             step=step,
             event=event,
@@ -178,7 +182,8 @@ class SharedMetricsMethods:
         reconcile consent windows."""
         return await self._call(
             SharedMetricsCommand.SET,
-            Schema(SharedMetricsSetParams, SharedMetricsConsentResult),
+            SharedMetricsSetParams,
+            SharedMetricsConsentResult,
             timeout,
             enabled=enabled,
             profile=profile,
@@ -198,7 +203,8 @@ class SharedMetricsMethods:
         shared metrics are on)."""
         return await self._call(
             SharedMetricsCommand.SLASH_COMMAND,
-            Schema(SharedMetricsSlashCommandParams, SharedMetricsSlashCommandResult),
+            SharedMetricsSlashCommandParams,
+            SharedMetricsSlashCommandResult,
             timeout,
             command=command,
             profile=profile,
@@ -218,9 +224,8 @@ class SharedMetricsMethods:
         unless shared metrics are on)."""
         return await self._call(
             SharedMetricsCommand.STARTUP_LATENCY,
-            Schema(
-                SharedMetricsStartupLatencyParams, SharedMetricsStartupLatencyResult
-            ),
+            SharedMetricsStartupLatencyParams,
+            SharedMetricsStartupLatencyResult,
             timeout,
             elapsed_ms=elapsed_ms,
             profile=profile,
@@ -235,7 +240,8 @@ class SharedMetricsMethods:
         upload, answered)."""
         return await self._call(
             SharedMetricsCommand.STATUS,
-            Schema(ProfileParams, SharedMetricsConsentResult),
+            ProfileParams,
+            SharedMetricsConsentResult,
             timeout,
             profile=profile,
         )
@@ -255,7 +261,8 @@ class SharedMetricsMethods:
         unless shared metrics are on)."""
         return await self._call(
             SharedMetricsCommand.UPDATE_RUN,
-            Schema(SharedMetricsUpdateRunParams, SharedMetricsUpdateRunResult),
+            SharedMetricsUpdateRunParams,
+            SharedMetricsUpdateRunResult,
             timeout,
             outcome=outcome,
             profile=profile,

@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import OkResult, ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     PetCancelParams,
@@ -65,7 +65,8 @@ class PetMethods:
         """Stop an in-flight pet generate/hatch by token (idempotent)."""
         return await self._call(
             PetCommand.CANCEL,
-            Schema(PetCancelParams, PetCancelResult),
+            PetCancelParams,
+            PetCancelResult,
             timeout,
             profile=profile,
             token=token,
@@ -84,7 +85,8 @@ class PetMethods:
         """Half-block cell frames (or a kitty placement) for one pet state."""
         return await self._call(
             PetCommand.CELLS,
-            Schema(PetCellsParams, PetCellsResult),
+            PetCellsParams,
+            PetCellsResult,
             timeout,
             profile=profile,
             state=state,
@@ -98,10 +100,7 @@ class PetMethods:
     ) -> OkResult:
         """Turn the pet display off from the desktop picker."""
         return await self._call(
-            PetCommand.DISABLE,
-            Schema(ProfileParams, OkResult),
-            timeout,
-            profile=profile,
+            PetCommand.DISABLE, ProfileParams, OkResult, timeout, profile=profile
         )
 
     async def export(
@@ -110,7 +109,8 @@ class PetMethods:
         """Export an installed pet as a re-importable .zip."""
         return await self._call(
             PetCommand.EXPORT,
-            Schema(PetSlugParams, PetExportResult),
+            PetSlugParams,
+            PetExportResult,
             timeout,
             slug=slug,
             profile=profile,
@@ -127,7 +127,8 @@ class PetMethods:
         skips the remote manifest."""
         return await self._call(
             PetCommand.GALLERY,
-            Schema(PetGalleryParams, PetGalleryResult),
+            PetGalleryParams,
+            PetGalleryResult,
             timeout,
             profile=profile,
             localOnly=localOnly,
@@ -148,7 +149,8 @@ class PetMethods:
         pet.generate.progress."""
         return await self._call(
             PetCommand.GENERATE,
-            Schema(PetGenerateParams, PetGenerateResult),
+            PetGenerateParams,
+            PetGenerateResult,
             timeout,
             profile=profile,
             prompt=prompt,
@@ -165,7 +167,8 @@ class PetMethods:
         and which providers."""
         return await self._call(
             PetCommand.GENERATE_STATUS,
-            Schema(ProfileParams, PetGenerateStatusResult),
+            ProfileParams,
+            PetGenerateStatusResult,
             timeout,
             profile=profile,
         )
@@ -188,7 +191,8 @@ class PetMethods:
         pet.hatch.progress."""
         return await self._call(
             PetCommand.HATCH,
-            Schema(PetHatchParams, PetHatchResult),
+            PetHatchParams,
+            PetHatchResult,
             timeout,
             token=token,
             name=name,
@@ -212,7 +216,8 @@ class PetMethods:
         state-row taxonomy."""
         return await self._call(
             PetCommand.INFO,
-            Schema(PetInfoParams, PetInfoResult),
+            PetInfoParams,
+            PetInfoResult,
             timeout,
             profile=profile,
             knownRevision=knownRevision,
@@ -224,7 +229,8 @@ class PetMethods:
         """Cheap active-pet metadata used to avoid full payload refreshes."""
         return await self._call(
             PetCommand.INFO_META,
-            Schema(ProfileParams, PetInfoMetaResult),
+            ProfileParams,
+            PetInfoMetaResult,
             timeout,
             profile=profile,
         )
@@ -236,7 +242,8 @@ class PetMethods:
         display off."""
         return await self._call(
             PetCommand.REMOVE,
-            Schema(PetSlugParams, PetSlugResult),
+            PetSlugParams,
+            PetSlugResult,
             timeout,
             slug=slug,
             profile=profile,
@@ -254,7 +261,8 @@ class PetMethods:
         slug in config."""
         return await self._call(
             PetCommand.RENAME,
-            Schema(PetRenameParams, PetSlugResult),
+            PetRenameParams,
+            PetSlugResult,
             timeout,
             slug=slug,
             name=name,
@@ -272,7 +280,8 @@ class PetMethods:
         slider."""
         return await self._call(
             PetCommand.SCALE,
-            Schema(PetScaleParams, PetScaleResult),
+            PetScaleParams,
+            PetScaleResult,
             timeout,
             profile=profile,
             scale=scale,
@@ -285,7 +294,8 @@ class PetMethods:
         config."""
         return await self._call(
             PetCommand.SELECT,
-            Schema(PetSlugParams, PetSlugResult),
+            PetSlugParams,
+            PetSlugResult,
             timeout,
             slug=slug,
             profile=profile,
@@ -302,7 +312,8 @@ class PetMethods:
         """Idle-frame PNG data URI for the picker (desktop CSP breaks CDN <img>)."""
         return await self._call(
             PetCommand.THUMB,
-            Schema(PetThumbParams, PetThumbResult),
+            PetThumbParams,
+            PetThumbResult,
             timeout,
             slug=slug,
             profile=profile,

@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import PdfAttachParams, PdfAttachResult
 
@@ -32,7 +32,8 @@ class PdfMethods:
         """Render a PDF's pages to PNG and queue them as images for the next turn."""
         return await self._call(
             PdfCommand.ATTACH,
-            Schema(PdfAttachParams, PdfAttachResult),
+            PdfAttachParams,
+            PdfAttachResult,
             timeout,
             session_id=session_id,
             profile=profile,

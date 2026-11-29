@@ -42,7 +42,7 @@ def _imports(
 
 
 def _method_models(group: list[Method], locations: dict[str, str]) -> set[str]:
-    models = {model for rpc in group for model in rpc.models}
+    models = {model for rpc in group for model in (rpc.params, rpc.result)}
     for rpc in group:
         for field in rpc.fields:
             models.update(field.dependencies & locations.keys())
@@ -68,15 +68,14 @@ def _environment() -> Environment:
 
 
 def _method_groups(tables: dict[str, Table], tree: Path) -> dict[str, list[Method]]:
-    """Group the methods of both dialects by namespace; the root has none."""
-    methods, canonical = tables["CLIENT_METHODS"], tables["CANONICAL_METHODS"]
-    fields = parameter_fields(tree, _models(methods, canonical))
+    """Group the methods by namespace; the root has none."""
+    methods = tables["METHODS"]
+    fields = parameter_fields(tree, _models(methods))
     groups: dict[str, list[Method]] = defaultdict(list)
-    for name in sorted(methods | canonical):
+    for name, operation in sorted(methods.items()):
         namespace, dot, leaf = name.partition(".")
-        variants = (methods.get(name), canonical.get(name))
         groups[namespace if dot else ""].append(
-            method_signature(name, identifier(leaf or name), variants, fields)
+            method_signature(name, identifier(leaf or name), operation, fields)
         )
     return groups
 

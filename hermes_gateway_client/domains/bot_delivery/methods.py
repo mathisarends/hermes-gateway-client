@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import BotDeliveryListParams, BotDeliveryListResult
 
@@ -23,7 +23,8 @@ class BotDeliveryMethods:
         teammates, newest first."""
         return await self._call(
             BotDeliveryCommand.LIST,
-            Schema(BotDeliveryListParams, BotDeliveryListResult),
+            BotDeliveryListParams,
+            BotDeliveryListResult,
             timeout,
             profile=profile,
         )

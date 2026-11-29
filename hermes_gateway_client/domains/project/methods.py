@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ProjectFactsParams, ProjectFactsResult
 
@@ -26,7 +26,8 @@ class ProjectMethods:
         """Structured project facts for a cwd so UIs don't re-sniff the workspace."""
         return await self._call(
             ProjectCommand.FACTS,
-            Schema(ProjectFactsParams, ProjectFactsResult),
+            ProjectFactsParams,
+            ProjectFactsResult,
             timeout,
             profile=profile,
             cwd=cwd,

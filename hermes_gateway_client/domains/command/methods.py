@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     CommandDispatchParams,
@@ -38,7 +38,8 @@ class CommandMethods:
         structured directive."""
         return await self._call(
             CommandCommand.DISPATCH,
-            Schema(CommandDispatchParams, CommandDispatchResult),
+            CommandDispatchParams,
+            CommandDispatchResult,
             timeout,
             name=name,
             arg=arg,
@@ -60,7 +61,8 @@ class CommandMethods:
         replying (`queued` false: not fired)."""
         return await self._call(
             CommandCommand.OBSERVE,
-            CanonicalOnly(Schema(CommandObserveParams, CommandObserveResult)),
+            CommandObserveParams,
+            CommandObserveResult,
             timeout,
             session_id=session_id,
             name=name,
@@ -78,7 +80,8 @@ class CommandMethods:
         """Canonical registry command for a name or alias."""
         return await self._call(
             CommandCommand.RESOLVE,
-            Schema(CommandResolveParams, CommandResolveResult),
+            CommandResolveParams,
+            CommandResolveResult,
             timeout,
             name=name,
             profile=profile,

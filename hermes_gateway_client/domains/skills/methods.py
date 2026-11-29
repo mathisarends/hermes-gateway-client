@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     SkillsManageParams,
@@ -38,7 +38,8 @@ class SkillsMethods:
         inspect / install from the hub."""
         return await self._call(
             SkillsCommand.MANAGE,
-            Schema(SkillsManageParams, SkillsManageResult),
+            SkillsManageParams,
+            SkillsManageResult,
             timeout,
             profile=profile,
             action=action,
@@ -58,7 +59,8 @@ class SkillsMethods:
         prints."""
         return await self._call(
             SkillsCommand.RELOAD,
-            Schema(SkillsReloadParams, SkillsReloadResult),
+            SkillsReloadParams,
+            SkillsReloadResult,
             timeout,
             session_id=session_id,
             profile=profile,

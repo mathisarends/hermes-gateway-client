@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     VoiceRecordParams,
@@ -38,7 +38,8 @@ class VoiceMethods:
         event."""
         return await self._call(
             VoiceCommand.RECORD,
-            Schema(VoiceRecordParams, VoiceRecordResult),
+            VoiceRecordParams,
+            VoiceRecordResult,
             timeout,
             action=action,
             session_id=session_id,
@@ -55,7 +56,8 @@ class VoiceMethods:
         """/voice parity: report, flip voice mode on/off, or toggle speech output."""
         return await self._call(
             VoiceCommand.TOGGLE,
-            Schema(VoiceToggleParams, VoiceToggleResult),
+            VoiceToggleParams,
+            VoiceToggleResult,
             timeout,
             action=action,
             profile=profile,
@@ -67,7 +69,8 @@ class VoiceMethods:
         """Speak text through the backend TTS engine (barge-in aware)."""
         return await self._call(
             VoiceCommand.TTS,
-            Schema(VoiceTtsParams, VoiceTtsResult),
+            VoiceTtsParams,
+            VoiceTtsResult,
             timeout,
             text=text,
             profile=profile,

@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import VerificationStatusParams, VerificationStatusResult
 
@@ -29,7 +29,8 @@ class VerificationMethods:
         runs checks."""
         return await self._call(
             VerificationCommand.STATUS,
-            Schema(VerificationStatusParams, VerificationStatusResult),
+            VerificationStatusParams,
+            VerificationStatusResult,
             timeout,
             profile=profile,
             session_id=session_id,

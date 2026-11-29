@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     BillingAutoReloadParams,
@@ -46,7 +46,8 @@ class BillingMethods:
         (billing:manage)."""
         return await self._call(
             BillingCommand.AUTO_RELOAD,
-            Schema(BillingAutoReloadParams, BillingMutationResult),
+            BillingAutoReloadParams,
+            BillingMutationResult,
             timeout,
             profile=profile,
             enabled=enabled,
@@ -65,7 +66,8 @@ class BillingMethods:
         """Start a one-off top-up charge (billing:manage, idempotent)."""
         return await self._call(
             BillingCommand.CHARGE,
-            Schema(BillingChargeParams, BillingChargeResult),
+            BillingChargeParams,
+            BillingChargeResult,
             timeout,
             profile=profile,
             amount_usd=amount_usd,
@@ -82,7 +84,8 @@ class BillingMethods:
         """Poll one charge by id."""
         return await self._call(
             BillingCommand.CHARGE_STATUS,
-            Schema(BillingChargeStatusParams, BillingChargeStatusResult),
+            BillingChargeStatusParams,
+            BillingChargeStatusResult,
             timeout,
             profile=profile,
             charge_id=charge_id,
@@ -98,7 +101,8 @@ class BillingMethods:
         """Window plans: turn 'Keep going on credits' on/off (billing:manage)."""
         return await self._call(
             BillingCommand.KEEP_GOING_ON_CREDITS,
-            Schema(BillingKeepGoingOnCreditsParams, BillingMutationResult),
+            BillingKeepGoingOnCreditsParams,
+            BillingMutationResult,
             timeout,
             profile=profile,
             enabled=enabled,
@@ -111,7 +115,8 @@ class BillingMethods:
         locally without a portal call."""
         return await self._call(
             BillingCommand.STATE,
-            Schema(ProfileParams, BillingStateResult),
+            ProfileParams,
+            BillingStateResult,
             timeout,
             profile=profile,
         )
@@ -127,7 +132,8 @@ class BillingMethods:
         billing.step_up.verification."""
         return await self._call(
             BillingCommand.STEP_UP,
-            Schema(BillingStepUpParams, BillingStepUpResult),
+            BillingStepUpParams,
+            BillingStepUpResult,
             timeout,
             profile=profile,
             session_id=session_id,

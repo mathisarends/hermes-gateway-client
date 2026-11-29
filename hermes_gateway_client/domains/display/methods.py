@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     DisplayInstallResult,
@@ -45,7 +45,8 @@ class DisplayMethods:
         display.install.log/.done."""
         return await self._call(
             DisplayCommand.INSTALL,
-            Schema(ProfileParams, DisplayInstallResult),
+            ProfileParams,
+            DisplayInstallResult,
             timeout,
             profile=profile,
         )
@@ -62,7 +63,8 @@ class DisplayMethods:
         controls the screen."""
         return await self._call(
             DisplayCommand.LEASE_ACQUIRE,
-            Schema(DisplayLeaseAcquireParams, DisplayLeaseResult),
+            DisplayLeaseAcquireParams,
+            DisplayLeaseResult,
             timeout,
             viewer_id=viewer_id,
             profile=profile,
@@ -81,7 +83,8 @@ class DisplayMethods:
         holds unless force."""
         return await self._call(
             DisplayCommand.LEASE_RELEASE,
-            Schema(DisplayLeaseReleaseParams, DisplayLeaseResult),
+            DisplayLeaseReleaseParams,
+            DisplayLeaseResult,
             timeout,
             profile=profile,
             viewer_id=viewer_id,
@@ -99,7 +102,8 @@ class DisplayMethods:
         viewer id for this connection."""
         return await self._call(
             DisplayCommand.OBSERVE,
-            Schema(DisplayObserveParams, DisplayObserveResult),
+            DisplayObserveParams,
+            DisplayObserveResult,
             timeout,
             profile=profile,
             viewer_id=viewer_id,
@@ -111,10 +115,7 @@ class DisplayMethods:
         """Start this profile's Xvnc + Xfce (idempotent); blocks until the display
         is published."""
         return await self._call(
-            DisplayCommand.START,
-            Schema(ProfileParams, DisplayStatus),
-            timeout,
-            profile=profile,
+            DisplayCommand.START, ProfileParams, DisplayStatus, timeout, profile=profile
         )
 
     async def status(
@@ -123,7 +124,8 @@ class DisplayMethods:
         """Runtime + lease snapshot for this profile's screen."""
         return await self._call(
             DisplayCommand.STATUS,
-            Schema(ProfileParams, DisplayStatus),
+            ProfileParams,
+            DisplayStatus,
             timeout,
             profile=profile,
         )
@@ -139,7 +141,8 @@ class DisplayMethods:
         holds unless force."""
         return await self._call(
             DisplayCommand.STOP,
-            Schema(DisplayStopParams, DisplayStopResult),
+            DisplayStopParams,
+            DisplayStopResult,
             timeout,
             profile=profile,
             force=force,
@@ -156,7 +159,8 @@ class DisplayMethods:
         refused when none is pending."""
         return await self._call(
             DisplayCommand.SWITCHSANDBOXIMAGE,
-            Schema(DisplaySwitchSandboxImageParams, DisplaySwitchSandboxImageResult),
+            DisplaySwitchSandboxImageParams,
+            DisplaySwitchSandboxImageResult,
             timeout,
             profile=profile,
             approve=approve,
@@ -168,7 +172,8 @@ class DisplayMethods:
         """One JPEG grab of the bot's screen; read-only, never changes the lease."""
         return await self._call(
             DisplayCommand.THUMBNAIL,
-            Schema(ProfileParams, DisplayThumbnailResult),
+            ProfileParams,
+            DisplayThumbnailResult,
             timeout,
             profile=profile,
         )

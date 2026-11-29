@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import KanbanRunParams, KanbanRunResult
 
@@ -30,7 +30,8 @@ class KanbanMethods:
         task."""
         return await self._call(
             KanbanCommand.RUN,
-            CanonicalOnly(Schema(KanbanRunParams, KanbanRunResult)),
+            KanbanRunParams,
+            KanbanRunResult,
             timeout,
             board=board,
             task_id=task_id,

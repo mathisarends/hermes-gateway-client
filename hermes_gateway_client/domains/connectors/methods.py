@@ -9,7 +9,7 @@ from hermes_gateway_client.domains.models import (
     ProfileParams,
     SessionOwner,
 )
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     Alias,
@@ -69,7 +69,8 @@ class ConnectorsMethods:
         connector slug."""
         return await self._call(
             ConnectorsCommand.ACCOUNTS,
-            Schema(ConnectorAccountsParams, ConnectorAccountsResult),
+            ConnectorAccountsParams,
+            ConnectorAccountsResult,
             timeout,
             profile=profile,
             connector=connector,
@@ -85,7 +86,8 @@ class ConnectorsMethods:
         """Remove one hosted connector account owned by the scoped member."""
         return await self._call(
             ConnectorsCommand.ACCOUNTS_REMOVE,
-            Schema(ConnectorAccountsRemoveParams, ConnectorAccountsRemoveResult),
+            ConnectorAccountsRemoveParams,
+            ConnectorAccountsRemoveResult,
             timeout,
             connection_id=connection_id,
             profile=profile,
@@ -102,7 +104,8 @@ class ConnectorsMethods:
         """Name or rename one hosted connector account owned by the scoped member."""
         return await self._call(
             ConnectorsCommand.ACCOUNTS_RENAME,
-            Schema(ConnectorAccountsRenameParams, ConnectorAccountRow),
+            ConnectorAccountsRenameParams,
+            ConnectorAccountRow,
             timeout,
             connection_id=connection_id,
             alias=alias,
@@ -115,7 +118,8 @@ class ConnectorsMethods:
         """The hosted connector catalog available to the scoped member."""
         return await self._call(
             ConnectorsCommand.CATALOG,
-            Schema(ProfileParams, ConnectorsCatalogResult),
+            ProfileParams,
+            ConnectorsCatalogResult,
             timeout,
             profile=profile,
         )
@@ -135,7 +139,8 @@ class ConnectorsMethods:
         account operation."""
         return await self._call(
             ConnectorsCommand.CONNECT,
-            Schema(ConnectorsConnectParams, ConnectorsConnectResult),
+            ConnectorsConnectParams,
+            ConnectorsConnectResult,
             timeout,
             owner=owner,
             connectors=connectors,
@@ -156,7 +161,8 @@ class ConnectorsMethods:
         owner."""
         return await self._call(
             ConnectorsCommand.LIST,
-            Schema(ConnectorsListParams, ConnectorsListResult),
+            ConnectorsListParams,
+            ConnectorsListResult,
             timeout,
             owner=owner,
             profile=profile,
@@ -173,7 +179,8 @@ class ConnectorsMethods:
         """The current snapshot of one open session or account operation."""
         return await self._call(
             ConnectorsCommand.OPERATION_STATUS,
-            Schema(ConnectionOperationParams, ConnectionOperationStatus),
+            ConnectionOperationParams,
+            ConnectionOperationStatus,
             timeout,
             owner=owner,
             op_id=op_id,
@@ -192,7 +199,8 @@ class ConnectorsMethods:
         now, not at the next tick."""
         return await self._call(
             ConnectorsCommand.OPERATION_WAKE,
-            Schema(ConnectionOperationParams, ConnectionWakeResult),
+            ConnectionOperationParams,
+            ConnectionWakeResult,
             timeout,
             owner=owner,
             op_id=op_id,
@@ -205,7 +213,8 @@ class ConnectorsMethods:
         """Policy layers for the scoped member, from organization to member scope."""
         return await self._call(
             ConnectorsCommand.POLICY_GET,
-            Schema(ProfileParams, ConnectorPolicyGetResult),
+            ProfileParams,
+            ConnectorPolicyGetResult,
             timeout,
             profile=profile,
         )
@@ -221,7 +230,8 @@ class ConnectorsMethods:
         """Apply one scoped member connector or tool-list policy change."""
         return await self._call(
             ConnectorsCommand.POLICY_SET,
-            Schema(ConnectorPolicySetParams, ConnectorPolicySetResult),
+            ConnectorPolicySetParams,
+            ConnectorPolicySetResult,
             timeout,
             change=change,
             expected_revision=expected_revision,
@@ -239,7 +249,8 @@ class ConnectorsMethods:
         """The scoped profile's cached or current tool list for one connector."""
         return await self._call(
             ConnectorsCommand.TOOLS,
-            Schema(ConnectorToolsParams, ConnectorToolsResult),
+            ConnectorToolsParams,
+            ConnectorToolsResult,
             timeout,
             slug=slug,
             profile=profile,

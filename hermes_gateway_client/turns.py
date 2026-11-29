@@ -76,7 +76,7 @@ class TurnFeed:
             return item
 
     def offer_prompt(self, prompt_id: str, kind: str) -> None:
-        """Record a canonical prompt the consumer may answer."""
+        """Record a prompt the consumer may answer."""
         self._prompts[prompt_id] = kind
 
     def claim_prompt(self, prompt_id: str) -> None:

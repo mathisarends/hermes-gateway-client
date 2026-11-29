@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import FileAttachParams, FileAttachResult, StagedFileUpload
 
@@ -31,7 +31,8 @@ class FileMethods:
         @file: ref."""
         return await self._call(
             FileCommand.ATTACH,
-            Schema(FileAttachParams, FileAttachResult),
+            FileAttachParams,
+            FileAttachResult,
             timeout,
             session_id=session_id,
             profile=profile,

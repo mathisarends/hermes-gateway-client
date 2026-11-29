@@ -80,52 +80,6 @@ class PromptResolveUnknownParams(RequestParams):
     execution_generation: int
 
 
-class PromptSubmitParams(RequestParams):
-    session_id: str
-    profile: str | None = None
-    text: Any = ""
-    display_kind: str | None = None
-    interrupted: bool | None = None
-    queued: bool | None = None
-    surface: str | None = None
-    voice_context: str | None = None
-    voice_turn: bool | None = None
-    title_preview: str | None = None
-    truncate_before_user_ordinal: int | None = None
-    truncate_before_row_id: int | None = None
-    truncate_before_message_id: str | None = None
-    confirm_truncate: bool | None = None
-    confirm_empty_truncate: bool | None = None
-    confirm_deep_truncate: bool | None = None
-    rebind_survivor_row_ids: Annotated[
-        list[int] | None, Field(title="Rebind Survivor Row Ids")
-    ] = None
-
-
-class PromptSubmitResult(IncomingModel):
-    status: Literal["streaming", "queued", "steered", "redirected"] | None = None
-    voice_stopped: bool | None = None
-    user_row_id: int | None = None
-    survivor_user_row_ids: Annotated[
-        list[int | None] | None, Field(title="Survivor User Row Ids")
-    ] = None
-    survivor_row_id_map: Annotated[
-        dict[str, int | None] | None, Field(title="Survivor Row Id Map")
-    ] = None
-    turn_isolation: bool | None = None
-    admission_id: str | None = None
-    forwarded: bool | None = None
-
-
-class PromptSubmitStatus(
-    RootModel[Literal["streaming", "queued", "steered", "redirected"]]
-):
-    root: Annotated[
-        Literal["streaming", "queued", "steered", "redirected"],
-        Field(title="PromptSubmitStatus"),
-    ]
-
-
 class SideAgentParams(RequestParams):
     session_id: str
     profile: str | None = None

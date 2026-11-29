@@ -5,7 +5,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     ActiveIdResult,
@@ -69,7 +69,8 @@ class ProjectsMethods:
         """Attach a folder to a project (optionally as its primary path)."""
         return await self._call(
             ProjectsCommand.ADD_FOLDER,
-            Schema(ProjectsAddFolderParams, ProjectResult),
+            ProjectsAddFolderParams,
+            ProjectResult,
             timeout,
             id=id,
             path=path,
@@ -90,7 +91,8 @@ class ProjectsMethods:
         listing."""
         return await self._call(
             ProjectsCommand.ARCHIVE,
-            Schema(ProjectsArchiveParams, ProjectsPayload),
+            ProjectsArchiveParams,
+            ProjectsPayload,
             timeout,
             id=id,
             profile=profile,
@@ -116,7 +118,8 @@ class ProjectsMethods:
         refused (5063)."""
         return await self._call(
             ProjectsCommand.CREATE,
-            Schema(ProjectsCreateParams, OptionalProjectResult),
+            ProjectsCreateParams,
+            OptionalProjectResult,
             timeout,
             name=name,
             profile=profile,
@@ -136,7 +139,8 @@ class ProjectsMethods:
         """Delete a project and its folders; answers the full listing."""
         return await self._call(
             ProjectsCommand.DELETE,
-            Schema(ProjectIdParams, ProjectsPayload),
+            ProjectIdParams,
+            ProjectsPayload,
             timeout,
             id=id,
             profile=profile,
@@ -153,7 +157,8 @@ class ProjectsMethods:
         derived."""
         return await self._call(
             ProjectsCommand.DISCOVER_REPOS,
-            Schema(ProjectsDiscoverReposParams, ProjectsDiscoverReposResult),
+            ProjectsDiscoverReposParams,
+            ProjectsDiscoverReposResult,
             timeout,
             profile=profile,
             scan=scan,
@@ -170,7 +175,8 @@ class ProjectsMethods:
         git branch."""
         return await self._call(
             ProjectsCommand.FOR_CWD,
-            Schema(ProjectsForCwdParams, ProjectsForCwdResult),
+            ProjectsForCwdParams,
+            ProjectsForCwdResult,
             timeout,
             profile=profile,
             cwd=cwd,
@@ -182,7 +188,8 @@ class ProjectsMethods:
         """One stored project with its folders."""
         return await self._call(
             ProjectsCommand.GET,
-            Schema(ProjectIdParams, ProjectResult),
+            ProjectIdParams,
+            ProjectResult,
             timeout,
             id=id,
             profile=profile,
@@ -195,7 +202,8 @@ class ProjectsMethods:
         active."""
         return await self._call(
             ProjectsCommand.LIST,
-            Schema(ProfileParams, ProjectsPayload),
+            ProfileParams,
+            ProjectsPayload,
             timeout,
             profile=profile,
         )
@@ -212,7 +220,8 @@ class ProjectsMethods:
         projects.tree."""
         return await self._call(
             ProjectsCommand.PROJECT_SESSIONS,
-            Schema(ProjectsProjectSessionsParams, ProjectsProjectSessionsResult),
+            ProjectsProjectSessionsParams,
+            ProjectsProjectSessionsResult,
             timeout,
             project_id=project_id,
             profile=profile,
@@ -231,7 +240,8 @@ class ProjectsMethods:
         merged list."""
         return await self._call(
             ProjectsCommand.RECORD_REPOS,
-            Schema(ProjectsRecordReposParams, ProjectsRecordReposResult),
+            ProjectsRecordReposParams,
+            ProjectsRecordReposResult,
             timeout,
             profile=profile,
             repos=repos,
@@ -249,7 +259,8 @@ class ProjectsMethods:
         """Detach a folder from a project."""
         return await self._call(
             ProjectsCommand.REMOVE_FOLDER,
-            Schema(ProjectFolderParams, ProjectResult),
+            ProjectFolderParams,
+            ProjectResult,
             timeout,
             id=id,
             path=path,
@@ -266,7 +277,8 @@ class ProjectsMethods:
         """Switch (or clear) the active project for the profile."""
         return await self._call(
             ProjectsCommand.SET_ACTIVE,
-            Schema(ProjectsSetActiveParams, ActiveIdResult),
+            ProjectsSetActiveParams,
+            ActiveIdResult,
             timeout,
             profile=profile,
             id=id,
@@ -283,7 +295,8 @@ class ProjectsMethods:
         """Make one attached folder the project's primary path."""
         return await self._call(
             ProjectsCommand.SET_PRIMARY,
-            Schema(ProjectFolderParams, ProjectResult),
+            ProjectFolderParams,
+            ProjectResult,
             timeout,
             id=id,
             path=path,
@@ -302,7 +315,8 @@ class ProjectsMethods:
         per project."""
         return await self._call(
             ProjectsCommand.TREE,
-            Schema(ProjectsTreeParams, ProjectsTreeResult),
+            ProjectsTreeParams,
+            ProjectsTreeResult,
             timeout,
             profile=profile,
             preview_limit=preview_limit,
@@ -324,7 +338,8 @@ class ProjectsMethods:
         """Patch a project's display fields; answers the refreshed project."""
         return await self._call(
             ProjectsCommand.UPDATE,
-            Schema(ProjectsUpdateParams, ProjectResult),
+            ProjectsUpdateParams,
+            ProjectResult,
             timeout,
             id=id,
             profile=profile,

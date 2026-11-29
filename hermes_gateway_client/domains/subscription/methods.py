@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     BillingPendingChangeResult,
@@ -40,7 +40,8 @@ class SubscriptionMethods:
         """Schedule a downgrade / same-price change or a period-end cancellation."""
         return await self._call(
             SubscriptionCommand.CHANGE,
-            Schema(SubscriptionChangeParams, BillingPendingChangeResult),
+            SubscriptionChangeParams,
+            BillingPendingChangeResult,
             timeout,
             profile=profile,
             subscription_type_id=subscription_type_id,
@@ -57,7 +58,8 @@ class SubscriptionMethods:
         """Chargeless quote of what a plan change would do (billing:manage)."""
         return await self._call(
             SubscriptionCommand.PREVIEW,
-            Schema(SubscriptionPreviewParams, SubscriptionPreviewResult),
+            SubscriptionPreviewParams,
+            SubscriptionPreviewResult,
             timeout,
             profile=profile,
             subscription_type_id=subscription_type_id,
@@ -69,7 +71,8 @@ class SubscriptionMethods:
         """Clear a scheduled downgrade / cancellation (re-enables recurring spend)."""
         return await self._call(
             SubscriptionCommand.RESUME,
-            Schema(ProfileParams, BillingPendingChangeResult),
+            ProfileParams,
+            BillingPendingChangeResult,
             timeout,
             profile=profile,
         )
@@ -81,7 +84,8 @@ class SubscriptionMethods:
         logged out."""
         return await self._call(
             SubscriptionCommand.STATE,
-            Schema(ProfileParams, SubscriptionStateResult),
+            ProfileParams,
+            SubscriptionStateResult,
             timeout,
             profile=profile,
         )
@@ -97,7 +101,8 @@ class SubscriptionMethods:
         """Prorate, charge and flip the plan (billing:manage, idempotent)."""
         return await self._call(
             SubscriptionCommand.UPGRADE,
-            Schema(SubscriptionUpgradeParams, SubscriptionUpgradeResult),
+            SubscriptionUpgradeParams,
+            SubscriptionUpgradeResult,
             timeout,
             profile=profile,
             subscription_type_id=subscription_type_id,

@@ -5,10 +5,9 @@ from typing import Any
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import OkResult
-from hermes_gateway_client.rpc import CanonicalOnly, PerDialect, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
-    BotRelayDeliverParams,
     BotRelayDeliverResult,
     BotRelayOutboxDrainParams,
     BotRelayOutboxDrainResult,
@@ -45,7 +44,8 @@ class BotRelayMethods:
     ) -> CanonicalBotCancelResult:
         return await self._call(
             BotRelayCommand.CANCEL,
-            CanonicalOnly(Schema(CanonicalBotCancelParams, CanonicalBotCancelResult)),
+            CanonicalBotCancelParams,
+            CanonicalBotCancelResult,
             timeout,
             id=id,
             profile=profile,
@@ -55,32 +55,22 @@ class BotRelayMethods:
     async def deliver(
         self,
         *,
-        id: str,
         message: str,
+        id: str,
         profile: str | None | MISSING = MISSING,
-        from_profile: str | None | MISSING = MISSING,
-        from_handle: str | None | MISSING = MISSING,
-        from_connection: str | None | MISSING = MISSING,
         session_id: str | None | MISSING = MISSING,
         author: dict[str, Any] | None | MISSING = MISSING,
         notification_category: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> BotRelayDeliverResult:
-        """Forward an identified DM to the target profile's authority and return
-        its delivery receipt."""
         return await self._call(
             BotRelayCommand.DELIVER,
-            PerDialect(
-                legacy=Schema(BotRelayDeliverParams, BotRelayDeliverResult),
-                canonical=Schema(CanonicalBotDeliverParams, BotRelayDeliverResult),
-            ),
+            CanonicalBotDeliverParams,
+            BotRelayDeliverResult,
             timeout,
-            id=id,
             message=message,
+            id=id,
             profile=profile,
-            from_profile=from_profile,
-            from_handle=from_handle,
-            from_connection=from_connection,
             session_id=session_id,
             author=author,
             notification_category=notification_category,
@@ -93,7 +83,8 @@ class BotRelayMethods:
         gateway."""
         return await self._call(
             BotRelayCommand.OUTBOX_DRAIN,
-            Schema(BotRelayOutboxDrainParams, BotRelayOutboxDrainResult),
+            BotRelayOutboxDrainParams,
+            BotRelayOutboxDrainResult,
             timeout,
             profile=profile,
         )
@@ -112,7 +103,8 @@ class BotRelayMethods:
         side waiter resolves."""
         return await self._call(
             BotRelayCommand.REPLY,
-            Schema(BotRelayReplyParams, OkResult),
+            BotRelayReplyParams,
+            OkResult,
             timeout,
             id=id,
             profile=profile,
@@ -132,7 +124,8 @@ class BotRelayMethods:
         accepted row count."""
         return await self._call(
             BotRelayCommand.ROSTER_SYNC,
-            Schema(BotRelayRosterSyncParams, BotRelayRosterSyncResult),
+            BotRelayRosterSyncParams,
+            BotRelayRosterSyncResult,
             timeout,
             profile=profile,
             agents=agents,
@@ -151,7 +144,8 @@ class BotRelayMethods:
     ) -> BotRelayDeliverResult:
         return await self._call(
             BotRelayCommand.SETTLE,
-            CanonicalOnly(Schema(CanonicalBotDeliverParams, BotRelayDeliverResult)),
+            CanonicalBotDeliverParams,
+            BotRelayDeliverResult,
             timeout,
             message=message,
             id=id,

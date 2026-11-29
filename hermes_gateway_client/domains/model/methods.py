@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     ModelDisconnectParams,
@@ -35,7 +35,8 @@ class ModelMethods:
         """Remove every credential (env keys and OAuth state) for a provider."""
         return await self._call(
             ModelCommand.DISCONNECT,
-            Schema(ModelDisconnectParams, ModelDisconnectResult),
+            ModelDisconnectParams,
+            ModelDisconnectResult,
             timeout,
             slug=slug,
             session_id=session_id,
@@ -55,7 +56,8 @@ class ModelMethods:
         provider when given."""
         return await self._call(
             ModelCommand.OPTIONS,
-            Schema(ModelOptionsParams, ModelOptionsResult),
+            ModelOptionsParams,
+            ModelOptionsResult,
             timeout,
             profile=profile,
             session_id=session_id,
@@ -75,7 +77,8 @@ class ModelMethods:
         """Save an API key for a provider and return its refreshed inventory row."""
         return await self._call(
             ModelCommand.SAVE_KEY,
-            Schema(ModelSaveKeyParams, ModelSaveKeyResult),
+            ModelSaveKeyParams,
+            ModelSaveKeyResult,
             timeout,
             slug=slug,
             api_key=api_key,

@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import SlashExecParams, SlashExecResult
 
@@ -28,7 +28,8 @@ class SlashMethods:
         live/plugin shortcut)."""
         return await self._call(
             SlashCommand.EXEC,
-            Schema(SlashExecParams, SlashExecResult),
+            SlashExecParams,
+            SlashExecResult,
             timeout,
             session_id=session_id,
             command=command,

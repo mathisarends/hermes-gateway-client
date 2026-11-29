@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     VaultAddParams,
@@ -53,7 +53,8 @@ class VaultMethods:
         """Add a login / payment / address item to the local vault."""
         return await self._call(
             VaultCommand.ADD,
-            Schema(VaultAddParams, VaultAddResult),
+            VaultAddParams,
+            VaultAddResult,
             timeout,
             profile=profile,
             kind=kind,
@@ -68,10 +69,7 @@ class VaultMethods:
         """Metadata-only listing across the local vault and every unlocked password
         manager."""
         return await self._call(
-            VaultCommand.LIST,
-            Schema(ProfileParams, VaultListResult),
-            timeout,
-            profile=profile,
+            VaultCommand.LIST, ProfileParams, VaultListResult, timeout, profile=profile
         )
 
     async def lock(
@@ -84,7 +82,8 @@ class VaultMethods:
         """Forget a manager's session token (every manager when no name is given)."""
         return await self._call(
             VaultCommand.LOCK,
-            Schema(VaultLockParams, VaultLockResult),
+            VaultLockParams,
+            VaultLockResult,
             timeout,
             profile=profile,
             name=name,
@@ -102,7 +101,8 @@ class VaultMethods:
         (never submits)."""
         return await self._call(
             VaultCommand.PREVIEW_FILL,
-            Schema(VaultPreviewFillParams, VaultPreviewFillResult),
+            VaultPreviewFillParams,
+            VaultPreviewFillResult,
             timeout,
             handle=handle,
             target=target,
@@ -119,7 +119,8 @@ class VaultMethods:
         """Remove a local vault item by id."""
         return await self._call(
             VaultCommand.REMOVE,
-            Schema(VaultRemoveParams, VaultRemoveResult),
+            VaultRemoveParams,
+            VaultRemoveResult,
             timeout,
             profile=profile,
             id=id,
@@ -137,7 +138,8 @@ class VaultMethods:
         it)."""
         return await self._call(
             VaultCommand.SOURCE_SET,
-            Schema(VaultSourceSetParams, VaultSourceSetResult),
+            VaultSourceSetParams,
+            VaultSourceSetResult,
             timeout,
             profile=profile,
             name=name,
@@ -150,7 +152,8 @@ class VaultMethods:
         """Status of every login source (local vault + detected password managers)."""
         return await self._call(
             VaultCommand.SOURCES,
-            Schema(ProfileParams, VaultSourcesResult),
+            ProfileParams,
+            VaultSourcesResult,
             timeout,
             profile=profile,
         )
@@ -166,7 +169,8 @@ class VaultMethods:
         """Unlock a password manager for this session with its master password."""
         return await self._call(
             VaultCommand.UNLOCK,
-            Schema(VaultUnlockParams, VaultUnlockResult),
+            VaultUnlockParams,
+            VaultUnlockResult,
             timeout,
             profile=profile,
             name=name,

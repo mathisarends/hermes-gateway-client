@@ -77,7 +77,7 @@ from hermes_gateway_client.domains import (
     WorkerMethods,
 )
 from hermes_gateway_client.domains.gateway.models import PingParams, PingResult
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 
 class RootCommand(StrEnum):
@@ -162,6 +162,4 @@ class GatewayFacade:
     async def ping(self, *, timeout: float = 30) -> PingResult:
         """Cheapest liveness probe; answered on the WS reader thread even while
         every agent is mid-turn."""
-        return await self._call(
-            RootCommand.PING, Schema(PingParams, PingResult), timeout
-        )
+        return await self._call(RootCommand.PING, PingParams, PingResult, timeout)

@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import SystemBatteryParams, SystemBatteryResult
 
@@ -23,7 +23,8 @@ class SystemMethods:
         when unreadable."""
         return await self._call(
             SystemCommand.BATTERY,
-            Schema(SystemBatteryParams, SystemBatteryResult),
+            SystemBatteryParams,
+            SystemBatteryResult,
             timeout,
             profile=profile,
         )

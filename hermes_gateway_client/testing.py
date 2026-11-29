@@ -44,7 +44,6 @@ class FakeGateway:
     def __init__(
         self,
         *,
-        canonical: bool = False,
         heartbeat: bool = False,
         subprotocol: str | None = "hermes-gateway-v1",
         auto_ready: bool = True,
@@ -67,7 +66,7 @@ class FakeGateway:
                     "skin": {},
                     "change_events": True,
                     "replay_epoch": "test",
-                    "session_authority": canonical,
+                    "session_authority": True,
                     "heartbeat": heartbeat,
                 },
             )

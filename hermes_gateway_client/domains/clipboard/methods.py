@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import AttachedImageResult
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ClipboardPasteParams
 
@@ -28,7 +28,8 @@ class ClipboardMethods:
         turn."""
         return await self._call(
             ClipboardCommand.PASTE,
-            Schema(ClipboardPasteParams, AttachedImageResult),
+            ClipboardPasteParams,
+            AttachedImageResult,
             timeout,
             session_id=session_id,
             profile=profile,

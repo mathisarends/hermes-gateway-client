@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     ProcessKillParams,
@@ -37,7 +37,8 @@ class ProcessMethods:
         output snapshot."""
         return await self._call(
             ProcessCommand.KILL,
-            Schema(ProcessKillParams, ProcessKillResult),
+            ProcessKillParams,
+            ProcessKillResult,
             timeout,
             session_id=session_id,
             process_id=process_id,
@@ -55,7 +56,8 @@ class ProcessMethods:
         poll)."""
         return await self._call(
             ProcessCommand.LIST,
-            Schema(ProcessListParams, ProcessListResult),
+            ProcessListParams,
+            ProcessListResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -73,7 +75,8 @@ class ProcessMethods:
         it holds. Answers the count killed."""
         return await self._call(
             ProcessCommand.STOP,
-            Schema(ProcessStopParams, ProcessStopResult),
+            ProcessStopParams,
+            ProcessStopResult,
             timeout,
             session_id=session_id,
             profile=profile,

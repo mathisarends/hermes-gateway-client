@@ -25,6 +25,7 @@ def test_chat_streams_an_answer(run):
 
 def test_rpc_calls_typed_and_untyped_methods(run):
     output = run(str(EXAMPLES / "rpc.py"))
+    assert "gateway: " in output
     assert "alive: True" in output
     assert "session: " in output
     assert "raw ping: {'ok': True}" in output

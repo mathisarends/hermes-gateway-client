@@ -3,9 +3,10 @@
 import json
 from typing import Any
 
+from .contract import METHODS, operations
+
 _SECTIONS = {
-    "methods": "Methods",
-    "x-canonical-methods": "Canonical methods",
+    METHODS: "Methods",
     "x-server-requests": "Server requests",
     "x-notifications": "Events",
 }
@@ -27,14 +28,14 @@ def contract_changes(before: bytes, after: bytes) -> list[str]:
 
 def _operations(contract: dict, section: str) -> dict[str, dict[str, Any]]:
     schemas = contract["components"]["schemas"]
-    operations = {}
-    for method in contract.get(section, []):
+    expanded = {}
+    for method in operations(contract, section):
         result = method.get("result")
-        operations[method["name"]] = {
+        expanded[method["name"]] = {
             "params": _expand(method["params"][0]["schema"], schemas, ()),
             "result": _expand(result["schema"], schemas, ()) if result else None,
         }
-    return operations
+    return expanded
 
 
 def _expand(node: Any, schemas: dict, parents: tuple[str, ...]) -> Any:

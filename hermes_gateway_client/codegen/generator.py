@@ -20,6 +20,7 @@ from .runtime import (
     relative_imports,
     relocate_models,
     require_free_names,
+    require_session_authority,
     runtime_modules,
 )
 from .source import contract_digest
@@ -319,15 +320,12 @@ def _format(tree: Path) -> None:
 
 def _render(raw: bytes, version: str, workspace: Path) -> tuple[Path, dict[str, str]]:
     """Render the generated modules and locate the models they declare."""
+    require_session_authority(json.loads(raw))
     schema, tables = read_contract(raw)
-    require_free_names(tables["CLIENT_METHODS"] | tables["CANONICAL_METHODS"])
+    require_free_names(tables["METHODS"])
     tree = workspace / PACKAGE
     tree.mkdir()
-    requests = {
-        op.params
-        for key in ("CLIENT_METHODS", "CANONICAL_METHODS")
-        for op in tables[key].values()
-    }
+    requests = {op.params for op in tables["METHODS"].values()}
     requests.update(
         "Field" + name.lstrip("_") for name in tuple(requests) if name.startswith("_")
     )

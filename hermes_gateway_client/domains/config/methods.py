@@ -4,14 +4,12 @@ from typing import Any, Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     CanonicalConfigGetResult,
     CanonicalConfigSetParams,
     ConfigGetParams,
-    ConfigGetResult,
-    ConfigSetParams,
     ConfigSetResult,
     ConfigShowParams,
     ConfigShowResult,
@@ -36,15 +34,11 @@ class ConfigMethods:
         cwd: str | None | MISSING = MISSING,
         session_id: str | None | MISSING = MISSING,
         timeout: float = 30,
-    ) -> ConfigGetResult | CanonicalConfigGetResult:
-        """Read one normalised config value (or the whole effective config) the way
-        the UIs render it."""
+    ) -> CanonicalConfigGetResult:
         return await self._call(
             ConfigCommand.GET,
-            PerDialect(
-                legacy=Schema(ConfigGetParams, ConfigGetResult),
-                canonical=Schema(ConfigGetParams, CanonicalConfigGetResult),
-            ),
+            ConfigGetParams,
+            CanonicalConfigGetResult,
             timeout,
             key=key,
             profile=profile,
@@ -57,27 +51,23 @@ class ConfigMethods:
         *,
         key: str,
         profile: str | None | MISSING = MISSING,
-        value: Any = MISSING,
         session_id: str | None | MISSING = MISSING,
-        scope: str | None | Literal["session", "global"] | MISSING = MISSING,
+        value: Any = MISSING,
         confirm_expensive_model: bool | None | MISSING = MISSING,
+        scope: Literal["session", "global"] | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> ConfigSetResult:
-        """Change one config key (persisted or session-scoped) and read back the
-        normalised value."""
         return await self._call(
             ConfigCommand.SET,
-            PerDialect(
-                legacy=Schema(ConfigSetParams, ConfigSetResult),
-                canonical=Schema(CanonicalConfigSetParams, ConfigSetResult),
-            ),
+            CanonicalConfigSetParams,
+            ConfigSetResult,
             timeout,
             key=key,
             profile=profile,
-            value=value,
             session_id=session_id,
-            scope=scope,
+            value=value,
             confirm_expensive_model=confirm_expensive_model,
+            scope=scope,
         )
 
     async def show(
@@ -86,7 +76,8 @@ class ConfigMethods:
         """Masked, display-ready config summary (model / agent / environment rows)."""
         return await self._call(
             ConfigCommand.SHOW,
-            Schema(ConfigShowParams, ConfigShowResult),
+            ConfigShowParams,
+            ConfigShowResult,
             timeout,
             profile=profile,
         )

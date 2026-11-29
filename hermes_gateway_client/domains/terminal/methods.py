@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import TerminalResizeParams, TerminalResizeResult
 
@@ -27,7 +27,8 @@ class TerminalMethods:
         """Record the client's column width for server-side rendering."""
         return await self._call(
             TerminalCommand.RESIZE,
-            Schema(TerminalResizeParams, TerminalResizeResult),
+            TerminalResizeParams,
+            TerminalResizeResult,
             timeout,
             session_id=session_id,
             profile=profile,

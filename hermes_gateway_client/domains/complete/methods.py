@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     CompletePathParams,
@@ -35,7 +35,8 @@ class CompleteMethods:
         profiles, plugin providers)."""
         return await self._call(
             CompleteCommand.PATH,
-            Schema(CompletePathParams, CompletionItemsResult),
+            CompletePathParams,
+            CompletionItemsResult,
             timeout,
             profile=profile,
             word=word,
@@ -54,7 +55,8 @@ class CompleteMethods:
         """Ranked slash-command / skill completions for a ``/`` token."""
         return await self._call(
             CompleteCommand.SLASH,
-            Schema(CompleteSlashParams, CompleteSlashResult),
+            CompleteSlashParams,
+            CompleteSlashResult,
             timeout,
             text=text,
             session_id=session_id,

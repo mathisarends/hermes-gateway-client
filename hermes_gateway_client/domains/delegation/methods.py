@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import DelegationPauseParams, DelegationPauseResult, DelegationStatusResult
 
@@ -29,7 +29,8 @@ class DelegationMethods:
         returns the new state."""
         return await self._call(
             DelegationCommand.PAUSE,
-            Schema(DelegationPauseParams, DelegationPauseResult),
+            DelegationPauseParams,
+            DelegationPauseResult,
             timeout,
             profile=profile,
             paused=paused,
@@ -41,7 +42,8 @@ class DelegationMethods:
         """Running subagent tree plus the spawn pause flag and limits."""
         return await self._call(
             DelegationCommand.STATUS,
-            Schema(ProfileParams, DelegationStatusResult),
+            ProfileParams,
+            DelegationStatusResult,
             timeout,
             profile=profile,
         )

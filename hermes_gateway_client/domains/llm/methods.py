@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import LlmOneshotParams, LlmOneshotResult
 
@@ -35,7 +35,8 @@ class LlmMethods:
         the task backend."""
         return await self._call(
             LlmCommand.ONESHOT,
-            Schema(LlmOneshotParams, LlmOneshotResult),
+            LlmOneshotParams,
+            LlmOneshotResult,
             timeout,
             profile=profile,
             template=template,

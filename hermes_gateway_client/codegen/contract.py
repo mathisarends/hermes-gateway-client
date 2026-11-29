@@ -9,14 +9,13 @@ from dataclasses import dataclass
 from typing import Any
 
 _PREFIX = "#/components/schemas/"
+METHODS = "methods"
+CANONICAL_METHODS = "x-canonical-methods"
 _SECTIONS = {
-    "CLIENT_METHODS": "methods",
-    "CANONICAL_METHODS": "x-canonical-methods",
+    "METHODS": METHODS,
     "SERVER_REQUESTS": "x-server-requests",
     "NOTIFICATIONS": "x-notifications",
 }
-# Sections whose params the client sends; the gateway sends the others.
-_CLIENT_SECTIONS = frozenset({"methods", "x-canonical-methods"})
 _SERVER_REQUESTS = "x-server-requests"
 _NESTED_SCHEMA_KEYS = frozenset({"$ref", "oneOf", "allOf", "items", "properties"})
 _SIMPLE_BRANCH_KEYS = frozenset({"type", "enum", "const"})
@@ -32,6 +31,19 @@ class Operation:
 
 
 Table = dict[str, Operation]
+
+
+def operations(contract: dict, section: str) -> list[dict]:
+    """List the entries of a section as a gateway with a session authority serves them.
+
+    The contract also describes hosts without one, which the client does not connect
+    to. Where such a host takes another schema, only the authority's entry is listed.
+    """
+    entries = {entry["name"]: entry for entry in contract.get(section, [])}
+    if section == METHODS:
+        overrides = contract.get(CANONICAL_METHODS, [])
+        entries.update({entry["name"]: entry for entry in overrides})
+    return list(entries.values())
 
 
 def models_module(owner: str) -> str:
@@ -104,6 +116,22 @@ def _operation(method: dict, schemas: dict) -> Operation:
     return Operation(params, result, method.get("summary", ""))
 
 
+def _superseded(
+    contract: dict, schemas: dict, references: dict[str, set[str]]
+) -> set[str]:
+    """Find the schemas that only hosts without a session authority use."""
+    used, declared = set(), set()
+    for section in _SECTIONS.values():
+        for entry in operations(contract, section):
+            used.update(_references(entry))
+        for entry in contract.get(section, []):
+            declared.update(_references(entry))
+    used, declared = _reachable(used, references), _reachable(declared, references)
+    # Components that no method refers to are part of the contract as well.
+    standalone = _reachable(set(schemas) - used - declared, references)
+    return declared - used - standalone
+
+
 def _modules(
     roots: dict[str, set[str]], schemas: Iterable[str], references: dict[str, set[str]]
 ) -> dict[str, str]:
@@ -151,12 +179,15 @@ def read_contract(raw: bytes) -> tuple[dict, dict[str, Table]]:
     """Return the schema bundle for model generation and the contract's tables."""
     contract = json.loads(raw)
     schemas = contract["components"]["schemas"]
+    references = {name: _references(schema) for name, schema in schemas.items()}
+    for name in _superseded(contract, schemas, references):
+        del schemas[name]
     tables: dict[str, Table] = {}
     roots: dict[str, set[str]] = defaultdict(set)
     outgoing: set[str] = set()
     for key, section in _SECTIONS.items():
         tables[key] = {}
-        for method in contract.get(section, []):
+        for method in operations(contract, section):
             name = method["name"]
             operation = _operation(method, schemas)
             tables[key][name] = operation
@@ -164,7 +195,7 @@ def read_contract(raw: bytes) -> tuple[dict, dict[str, Table]]:
             roots[namespace].add(operation.params)
             if operation.result:
                 roots[namespace].add(operation.result)
-            if section in _CLIENT_SECTIONS:
+            if section == METHODS:
                 outgoing.add(operation.params)
             elif section == _SERVER_REQUESTS and operation.result:
                 outgoing.add(operation.result)

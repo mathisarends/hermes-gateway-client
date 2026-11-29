@@ -5,7 +5,7 @@ from typing import Any
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import PromptResponseResult
-from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ClarifyLockParams, ClarifyLockResult, ClarifyRespondParams
 
@@ -28,11 +28,13 @@ class ClarifyMethods:
         profile: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> ClarifyLockResult:
-        """Lock one answer of a batch clarify request (editable until every
-        question is locked)."""
+        """Lock one answer of the owner's batch clarify request (editable until
+        every question is locked); only a viewer attached to that session with
+        session:respond may lock."""
         return await self._call(
             ClarifyCommand.LOCK,
-            Schema(ClarifyLockParams, ClarifyLockResult),
+            ClarifyLockParams,
+            ClarifyLockResult,
             timeout,
             request_id=request_id,
             question_id=question_id,
@@ -53,7 +55,8 @@ class ClarifyMethods:
         skipped)."""
         return await self._call(
             ClarifyCommand.RESPOND,
-            CanonicalOnly(Schema(ClarifyRespondParams, PromptResponseResult)),
+            ClarifyRespondParams,
+            PromptResponseResult,
             timeout,
             session_id=session_id,
             execution_generation=execution_generation,

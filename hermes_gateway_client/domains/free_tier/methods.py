@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     FreeTierAckNoticeResult,
@@ -37,7 +37,8 @@ class FreeTierMethods:
         identity."""
         return await self._call(
             FreeTierCommand.ACK_NOTICE,
-            Schema(ProfileParams, FreeTierAckNoticeResult),
+            ProfileParams,
+            FreeTierAckNoticeResult,
             timeout,
             profile=profile,
         )
@@ -57,7 +58,8 @@ class FreeTierMethods:
         remains authoritative."""
         return await self._call(
             FreeTierCommand.CHALLENGE_RESULT,
-            Schema(FreeTierChallengeResultParams, FreeTierChallengeResult),
+            FreeTierChallengeResultParams,
+            FreeTierChallengeResult,
             timeout,
             url=url,
             outcome=outcome,
@@ -76,7 +78,8 @@ class FreeTierMethods:
         offer comes due."""
         return await self._call(
             FreeTierCommand.CLAIM_NUDGE,
-            Schema(FreeTierClaimNudgeParams, FreeTierClaimNudgeResult),
+            FreeTierClaimNudgeParams,
+            FreeTierClaimNudgeResult,
             timeout,
             profile=profile,
             kind=kind,
@@ -89,7 +92,8 @@ class FreeTierMethods:
         could not create it."""
         return await self._call(
             FreeTierCommand.PROVISION,
-            Schema(ProfileParams, FreeTierProvisionResult),
+            ProfileParams,
+            FreeTierProvisionResult,
             timeout,
             profile=profile,
         )
@@ -101,7 +105,8 @@ class FreeTierMethods:
         no side effects)."""
         return await self._call(
             FreeTierCommand.STATUS,
-            Schema(ProfileParams, FreeTierStatusResult),
+            ProfileParams,
+            FreeTierStatusResult,
             timeout,
             profile=profile,
         )

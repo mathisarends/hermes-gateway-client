@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import CommandsCatalogParams, CommandsCatalogResult
 
@@ -27,7 +27,8 @@ class CommandsMethods:
         completion menus."""
         return await self._call(
             CommandsCommand.CATALOG,
-            Schema(CommandsCatalogParams, CommandsCatalogResult),
+            CommandsCatalogParams,
+            CommandsCatalogResult,
             timeout,
             session_id=session_id,
             profile=profile,

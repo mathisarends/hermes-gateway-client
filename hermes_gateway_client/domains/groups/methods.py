@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     CanonicalGroupsPeerInviteParams,
@@ -14,7 +14,6 @@ from .models import (
     CanonicalRoomApproveParams,
     CanonicalRoomAttemptParams,
     CanonicalRoomCreateParams,
-    GroupsApproveParams,
     GroupsApproveResult,
     GroupsAttachmentDownloadParams,
     GroupsAttachmentUploadParams,
@@ -24,7 +23,6 @@ from .models import (
     GroupsContextResult,
     GroupsContinueParams,
     GroupsContinueResult,
-    GroupsCreateParams,
     GroupsCreateResult,
     GroupsDemoteParams,
     GroupsDemoteResult,
@@ -36,11 +34,8 @@ from .models import (
     GroupsListResult,
     GroupsLogParams,
     GroupsLogResult,
-    GroupsPeerInviteParams,
     GroupsPeerInviteResult,
-    GroupsPeerRegisterParams,
     GroupsPeerRegisterResult,
-    GroupsPeerRevokeParams,
     GroupsPeerRevokeResult,
     GroupsPromoteParams,
     GroupsPromoteResult,
@@ -50,7 +45,6 @@ from .models import (
     GroupsReplicaStateResult,
     GroupsReplicateParams,
     GroupsReplicateResult,
-    GroupsRetryParams,
     GroupsRetryResult,
     GroupsSendParams,
     GroupsSendResult,
@@ -101,19 +95,15 @@ class GroupsMethods:
         member_id: str,
         task_id: str,
         execution_generation: int,
-        choice: Literal["once", "session", "always", "deny"] | Literal["once", "deny"],
+        choice: Literal["once", "deny"],
         request_id: str,
         profile: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> GroupsApproveResult:
-        """Resolve one exact pending approval raised by a local or peer room
-        member."""
         return await self._call(
             GroupsCommand.APPROVE,
-            PerDialect(
-                legacy=Schema(GroupsApproveParams, GroupsApproveResult),
-                canonical=Schema(CanonicalRoomApproveParams, GroupsApproveResult),
-            ),
+            CanonicalRoomApproveParams,
+            GroupsApproveResult,
             timeout,
             room_id=room_id,
             member_id=member_id,
@@ -136,7 +126,8 @@ class GroupsMethods:
         """Read one committed attachment for a live room viewer."""
         return await self._call(
             GroupsCommand.ATTACHMENT_DOWNLOAD,
-            Schema(GroupsAttachmentDownloadParams, RoomAttachmentBytes),
+            GroupsAttachmentDownloadParams,
+            RoomAttachmentBytes,
             timeout,
             room_id=room_id,
             event_id=event_id,
@@ -160,7 +151,8 @@ class GroupsMethods:
         upload_id)."""
         return await self._call(
             GroupsCommand.ATTACHMENT_UPLOAD,
-            Schema(GroupsAttachmentUploadParams, RoomAttachment),
+            GroupsAttachmentUploadParams,
+            RoomAttachment,
             timeout,
             room_id=room_id,
             upload_id=upload_id,
@@ -177,7 +169,8 @@ class GroupsMethods:
         """Describe the hosted-room protocol implemented by this gateway."""
         return await self._call(
             GroupsCommand.CAPABILITIES,
-            Schema(GroupsCapabilitiesParams, GroupsCapabilitiesResult),
+            GroupsCapabilitiesParams,
+            GroupsCapabilitiesResult,
             timeout,
             profile=profile,
         )
@@ -198,7 +191,8 @@ class GroupsMethods:
         the next message."""
         return await self._call(
             GroupsCommand.CONTEXT,
-            Schema(GroupsContextParams, GroupsContextResult),
+            GroupsContextParams,
+            GroupsContextResult,
             timeout,
             room_id=room_id,
             event_id=event_id,
@@ -221,7 +215,8 @@ class GroupsMethods:
         budget; writes room.continued."""
         return await self._call(
             GroupsCommand.CONTINUE_,
-            Schema(GroupsContinueParams, GroupsContinueResult),
+            GroupsContinueParams,
+            GroupsContinueResult,
             timeout,
             room_id=room_id,
             discussion_event_id=discussion_event_id,
@@ -235,23 +230,17 @@ class GroupsMethods:
         name: str,
         members: builtins.list[RoomMemberInput],
         profile: str | None | MISSING = MISSING,
-        authority_gateway_id: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> GroupsCreateResult:
-        """Create a hosted room idempotently; authority is this gateway's stable
-        install identity."""
         return await self._call(
             GroupsCommand.CREATE,
-            PerDialect(
-                legacy=Schema(GroupsCreateParams, GroupsCreateResult),
-                canonical=Schema(CanonicalRoomCreateParams, GroupsCreateResult),
-            ),
+            CanonicalRoomCreateParams,
+            GroupsCreateResult,
             timeout,
             room_id=room_id,
             name=name,
             members=members,
             profile=profile,
-            authority_gateway_id=authority_gateway_id,
         )
 
     async def demote(
@@ -266,7 +255,8 @@ class GroupsMethods:
         """Fence this gateway's stale room authority against a proven newer epoch."""
         return await self._call(
             GroupsCommand.DEMOTE,
-            Schema(GroupsDemoteParams, GroupsDemoteResult),
+            GroupsDemoteParams,
+            GroupsDemoteResult,
             timeout,
             room_id=room_id,
             observed_gateway_id=observed_gateway_id,
@@ -286,7 +276,8 @@ class GroupsMethods:
         revoking peer routes."""
         return await self._call(
             GroupsCommand.DISBAND,
-            Schema(GroupsDisbandParams, GroupsDisbandResult),
+            GroupsDisbandParams,
+            GroupsDisbandResult,
             timeout,
             room_id=room_id,
             profile=profile,
@@ -306,7 +297,8 @@ class GroupsMethods:
         """Discard one indeterminate room task after explicit user confirmation."""
         return await self._call(
             GroupsCommand.DISCARD,
-            Schema(GroupsDiscardParams, GroupsDiscardResult),
+            GroupsDiscardParams,
+            GroupsDiscardResult,
             timeout,
             room_id=room_id,
             member_id=member_id,
@@ -327,7 +319,8 @@ class GroupsMethods:
         """List rooms hosted by this gateway, most recently changed first."""
         return await self._call(
             GroupsCommand.LIST,
-            Schema(GroupsListParams, GroupsListResult),
+            GroupsListParams,
+            GroupsListResult,
             timeout,
             profile=profile,
             include_disbanded=include_disbanded,
@@ -349,7 +342,8 @@ class GroupsMethods:
         bytes."""
         return await self._call(
             GroupsCommand.LOG,
-            Schema(GroupsLogParams, GroupsLogResult),
+            GroupsLogParams,
+            GroupsLogResult,
             timeout,
             room_id=room_id,
             profile=profile,
@@ -361,34 +355,29 @@ class GroupsMethods:
     async def peer_invite(
         self,
         *,
+        room_id: str,
+        home_install_id: str,
+        authority_gateway_id: str,
+        authority_epoch: int,
+        member_id: str,
         profile: str | None | MISSING = MISSING,
-        room_id: str | None | MISSING = MISSING,
-        home_install_id: str | None | MISSING = MISSING,
-        authority_gateway_id: str | None | MISSING = MISSING,
-        authority_epoch: int | None | MISSING = MISSING,
-        member_id: str | None | MISSING = MISSING,
-        grant_id: str | None | MISSING = MISSING,
-        ttl_seconds: float | None | MISSING = MISSING,
-        status_ttl_seconds: float | None | MISSING = MISSING,
+        ttl_seconds: float | MISSING = MISSING,
+        status_ttl_seconds: float | MISSING = MISSING,
         timeout: float = 30,
     ) -> GroupsPeerInviteResult:
-        """Mint one target-issued room/profile grant for a prospective room home."""
+        """Operator only: mint one room grant for a member of another gateway's
+        room."""
         return await self._call(
             GroupsCommand.PEER_INVITE,
-            PerDialect(
-                legacy=Schema(GroupsPeerInviteParams, GroupsPeerInviteResult),
-                canonical=Schema(
-                    CanonicalGroupsPeerInviteParams, GroupsPeerInviteResult
-                ),
-            ),
+            CanonicalGroupsPeerInviteParams,
+            GroupsPeerInviteResult,
             timeout,
-            profile=profile,
             room_id=room_id,
             home_install_id=home_install_id,
             authority_gateway_id=authority_gateway_id,
             authority_epoch=authority_epoch,
             member_id=member_id,
-            grant_id=grant_id,
+            profile=profile,
             ttl_seconds=ttl_seconds,
             status_ttl_seconds=status_ttl_seconds,
         )
@@ -403,19 +392,14 @@ class GroupsMethods:
         grant: str,
         catalog: dict[str, Any],
         profile: str | None | MISSING = MISSING,
-        cancellation_scope_id: str | None | MISSING = MISSING,
-        trace_id: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> GroupsPeerRegisterResult:
-        """Register and probe one scoped peer route on the room home."""
+        """Bind a target grant to the room's pinned peer member after a live scoped
+        probe."""
         return await self._call(
             GroupsCommand.PEER_REGISTER,
-            PerDialect(
-                legacy=Schema(GroupsPeerRegisterParams, GroupsPeerRegisterResult),
-                canonical=Schema(
-                    CanonicalGroupsPeerRegisterParams, GroupsPeerRegisterResult
-                ),
-            ),
+            CanonicalGroupsPeerRegisterParams,
+            GroupsPeerRegisterResult,
             timeout,
             room_id=room_id,
             member_id=member_id,
@@ -424,8 +408,6 @@ class GroupsMethods:
             grant=grant,
             catalog=catalog,
             profile=profile,
-            cancellation_scope_id=cancellation_scope_id,
-            trace_id=trace_id,
         )
 
     async def peer_revoke(
@@ -435,15 +417,12 @@ class GroupsMethods:
         profile: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> GroupsPeerRevokeResult:
-        """Revoke one target-issued grant using its exact profile scope."""
+        """Operator only: revoke one grant this gateway issued, by its exact room
+        scope."""
         return await self._call(
             GroupsCommand.PEER_REVOKE,
-            PerDialect(
-                legacy=Schema(GroupsPeerRevokeParams, GroupsPeerRevokeResult),
-                canonical=Schema(
-                    CanonicalGroupsPeerRevokeParams, GroupsPeerRevokeResult
-                ),
-            ),
+            CanonicalGroupsPeerRevokeParams,
+            GroupsPeerRevokeResult,
             timeout,
             grant=grant,
             profile=profile,
@@ -462,7 +441,8 @@ class GroupsMethods:
         confirm=true."""
         return await self._call(
             GroupsCommand.PROMOTE,
-            Schema(GroupsPromoteParams, GroupsPromoteResult),
+            GroupsPromoteParams,
+            GroupsPromoteResult,
             timeout,
             room_id=room_id,
             profile=profile,
@@ -482,7 +462,8 @@ class GroupsMethods:
         """Rename one hosted room atomically with its replay event."""
         return await self._call(
             GroupsCommand.RENAME,
-            Schema(GroupsRenameParams, GroupsRenameResult),
+            GroupsRenameParams,
+            GroupsRenameResult,
             timeout,
             room_id=room_id,
             event_id=event_id,
@@ -500,7 +481,8 @@ class GroupsMethods:
         """The local replica's coverage and authority lineage for one room."""
         return await self._call(
             GroupsCommand.REPLICA_STATE,
-            Schema(GroupsReplicaStateParams, GroupsReplicaStateResult),
+            GroupsReplicaStateParams,
+            GroupsReplicaStateResult,
             timeout,
             room_id=room_id,
             profile=profile,
@@ -520,7 +502,8 @@ class GroupsMethods:
         idempotent."""
         return await self._call(
             GroupsCommand.REPLICATE,
-            Schema(GroupsReplicateParams, GroupsReplicateResult),
+            GroupsReplicateParams,
+            GroupsReplicateResult,
             timeout,
             room_id=room_id,
             room_name=room_name,
@@ -533,25 +516,22 @@ class GroupsMethods:
         self,
         *,
         room_id: str,
+        member_id: str,
         task_id: str,
+        execution_generation: int,
         profile: str | None | MISSING = MISSING,
-        member_id: str | None | MISSING = MISSING,
-        execution_generation: int | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> GroupsRetryResult:
-        """Retry one indeterminate room task after explicit user confirmation."""
         return await self._call(
             GroupsCommand.RETRY,
-            PerDialect(
-                legacy=Schema(GroupsRetryParams, GroupsRetryResult),
-                canonical=Schema(CanonicalRoomAttemptParams, GroupsRetryResult),
-            ),
+            CanonicalRoomAttemptParams,
+            GroupsRetryResult,
             timeout,
             room_id=room_id,
-            task_id=task_id,
-            profile=profile,
             member_id=member_id,
+            task_id=task_id,
             execution_generation=execution_generation,
+            profile=profile,
         )
 
     async def send(
@@ -567,7 +547,8 @@ class GroupsMethods:
         owned."""
         return await self._call(
             GroupsCommand.SEND,
-            Schema(GroupsSendParams, GroupsSendResult),
+            GroupsSendParams,
+            GroupsSendResult,
             timeout,
             room_id=room_id,
             payload=payload,
@@ -587,7 +568,8 @@ class GroupsMethods:
         driver status."""
         return await self._call(
             GroupsCommand.STATE,
-            Schema(GroupsStateParams, GroupsStateResult),
+            GroupsStateParams,
+            GroupsStateResult,
             timeout,
             room_id=room_id,
             profile=profile,
@@ -605,7 +587,8 @@ class GroupsMethods:
         """Durably cancel queued or running work for one hosted room."""
         return await self._call(
             GroupsCommand.STOP,
-            Schema(GroupsStopParams, GroupsStopResult),
+            GroupsStopParams,
+            GroupsStopResult,
             timeout,
             room_id=room_id,
             profile=profile,

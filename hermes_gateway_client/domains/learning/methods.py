@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     LearningDetailResult,
@@ -32,7 +32,8 @@ class LearningMethods:
         """Archive a skill (restorable via curator) or remove a memory chunk."""
         return await self._call(
             LearningCommand.DELETE,
-            Schema(LearningNodeParams, LearningMutationResult),
+            LearningNodeParams,
+            LearningMutationResult,
             timeout,
             id=id,
         )
@@ -43,7 +44,8 @@ class LearningMethods:
         """Node content (SKILL.md or memory chunk) for an edit prefill."""
         return await self._call(
             LearningCommand.DETAIL,
-            Schema(LearningNodeParams, LearningDetailResult),
+            LearningNodeParams,
+            LearningDetailResult,
             timeout,
             id=id,
         )
@@ -58,7 +60,8 @@ class LearningMethods:
         """Rewrite a node's content (SKILL.md or memory chunk)."""
         return await self._call(
             LearningCommand.EDIT,
-            Schema(LearningEditParams, LearningMutationResult),
+            LearningEditParams,
+            LearningMutationResult,
             timeout,
             id=id,
             content=content,
@@ -76,7 +79,8 @@ class LearningMethods:
         walks it locally."""
         return await self._call(
             LearningCommand.FRAMES,
-            Schema(LearningFramesParams, LearningFramesResult),
+            LearningFramesParams,
+            LearningFramesResult,
             timeout,
             cols=cols,
             rows=rows,

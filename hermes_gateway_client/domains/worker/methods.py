@@ -2,7 +2,7 @@
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     WorkerExecution,
@@ -38,7 +38,8 @@ class WorkerMethods:
         """Adopt a registered execution after verifying the live producer claim."""
         return await self._call(
             WorkerCommand.ADOPT,
-            CanonicalOnly(Schema(WorkerScopeParams, WorkerExecution)),
+            WorkerScopeParams,
+            WorkerExecution,
             timeout,
             profile_id=profile_id,
             session_id=session_id,
@@ -68,7 +69,8 @@ class WorkerMethods:
         """Sequence-fenced typed persistence write from an adopted worker."""
         return await self._call(
             WorkerCommand.PERSIST,
-            CanonicalOnly(Schema(WorkerPersistParams, WorkerPersistResult)),
+            WorkerPersistParams,
+            WorkerPersistResult,
             timeout,
             profile_id=profile_id,
             session_id=session_id,
@@ -99,7 +101,8 @@ class WorkerMethods:
         """Register a compute worker execution on an idle session."""
         return await self._call(
             WorkerCommand.REGISTER,
-            CanonicalOnly(Schema(WorkerRegisterParams, WorkerExecution)),
+            WorkerRegisterParams,
+            WorkerExecution,
             timeout,
             profile_id=profile_id,
             session_id=session_id,

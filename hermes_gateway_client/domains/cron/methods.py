@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     CronAdmissionParams,
@@ -35,7 +35,8 @@ class CronMethods:
         """Cancel a queued cron admission or latch cancellation on a started one."""
         return await self._call(
             CronCommand.CANCEL,
-            CanonicalOnly(Schema(CronAdmissionParams, CronCancelResult)),
+            CronAdmissionParams,
+            CronCancelResult,
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -59,7 +60,8 @@ class CronMethods:
         scoped) cron store."""
         return await self._call(
             CronCommand.MANAGE,
-            Schema(CronManageParams, CronManageResult),
+            CronManageParams,
+            CronManageResult,
             timeout,
             action=action,
             name=name,
@@ -83,7 +85,8 @@ class CronMethods:
         """Re-observe a firing after a scheduler restart (same request identity)."""
         return await self._call(
             CronCommand.RECOVER,
-            CanonicalOnly(Schema(CronRunParams, CronStatusResult)),
+            CronRunParams,
+            CronStatusResult,
             timeout,
             job_id=job_id,
             request_id=request_id,
@@ -96,7 +99,8 @@ class CronMethods:
         """Status and, once terminal, the result of one cron admission."""
         return await self._call(
             CronCommand.STATUS,
-            CanonicalOnly(Schema(CronAdmissionParams, CronStatusResult)),
+            CronAdmissionParams,
+            CronStatusResult,
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -113,7 +117,8 @@ class CronMethods:
         """Admit one cron firing into the owning profile's durable FIFO."""
         return await self._call(
             CronCommand.SUBMIT,
-            CanonicalOnly(Schema(CronRunParams, CronSubmitResult)),
+            CronRunParams,
+            CronSubmitResult,
             timeout,
             job_id=job_id,
             request_id=request_id,

@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import FieldSessionScoped, ToolsetsListResult
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ToolsConfigureParams, ToolsConfigureResult, ToolsShowResult
 
@@ -34,7 +34,8 @@ class ToolsMethods:
         agent so it takes effect now."""
         return await self._call(
             ToolsCommand.CONFIGURE,
-            Schema(ToolsConfigureParams, ToolsConfigureResult),
+            ToolsConfigureParams,
+            ToolsConfigureResult,
             timeout,
             action=action,
             names=names,
@@ -49,7 +50,8 @@ class ToolsMethods:
         session's (or config's) enabled set."""
         return await self._call(
             ToolsCommand.LIST,
-            Schema(FieldSessionScoped, ToolsetsListResult),
+            FieldSessionScoped,
+            ToolsetsListResult,
             timeout,
             session_id=session_id,
         )
@@ -61,7 +63,8 @@ class ToolsMethods:
         the tool_search bridge."""
         return await self._call(
             ToolsCommand.SHOW,
-            Schema(FieldSessionScoped, ToolsShowResult),
+            FieldSessionScoped,
+            ToolsShowResult,
             timeout,
             session_id=session_id,
         )

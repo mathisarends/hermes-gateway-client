@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     OnboardingRunStateResult,
@@ -39,7 +39,8 @@ class OnboardingMethods:
         state."""
         return await self._call(
             OnboardingCommand.SET_RUN,
-            Schema(OnboardingSetRunParams, OnboardingRunStateResult),
+            OnboardingSetRunParams,
+            OnboardingRunStateResult,
             timeout,
             run=run,
             mark_profile_offered=mark_profile_offered,
@@ -56,7 +57,8 @@ class OnboardingMethods:
         waits."""
         return await self._call(
             OnboardingCommand.SKIP,
-            Schema(OnboardingSkipParams, OnboardingSkipResult),
+            OnboardingSkipParams,
+            OnboardingSkipResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -76,7 +78,8 @@ class OnboardingMethods:
         run record and play the opening."""
         return await self._call(
             OnboardingCommand.START,
-            Schema(OnboardingStartParams, OnboardingStartResult),
+            OnboardingStartParams,
+            OnboardingStartResult,
             timeout,
             rerun=rerun,
             fresh_launch=fresh_launch,
@@ -92,7 +95,8 @@ class OnboardingMethods:
         reads the root profile's config."""
         return await self._call(
             OnboardingCommand.STATE,
-            Schema(OnboardingStateParams, OnboardingRunStateResult),
+            OnboardingStateParams,
+            OnboardingRunStateResult,
             timeout,
             assume_fresh=assume_fresh,
         )

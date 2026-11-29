@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import CanonicalClientIdentity
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     ClientActivityParams,
@@ -41,7 +41,8 @@ class ClientMethods:
         session, and grants nothing."""
         return await self._call(
             ClientCommand.ACTIVITY,
-            Schema(ClientActivityParams, EmptyResult),
+            ClientActivityParams,
+            EmptyResult,
             timeout,
             sessions=sessions,
             idle_seconds=idle_seconds,
@@ -63,7 +64,8 @@ class ClientMethods:
         may send."""
         return await self._call(
             ClientCommand.CAPABILITIES,
-            Schema(ClientCapabilitiesParams, ClientCapabilitiesResult),
+            ClientCapabilitiesParams,
+            ClientCapabilitiesResult,
             timeout,
             server_requests=server_requests,
             desktop_local=desktop_local,

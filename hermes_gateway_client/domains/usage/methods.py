@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams, UsageModel
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 
 class UsageCommand(StrEnum):
@@ -21,8 +21,5 @@ class UsageMethods:
         """Two-bar dollar usage view shared by /usage, /topup and /subscription;
         fail-open to unavailable."""
         return await self._call(
-            UsageCommand.BARS,
-            Schema(ProfileParams, UsageModel),
-            timeout,
-            profile=profile,
+            UsageCommand.BARS, ProfileParams, UsageModel, timeout, profile=profile
         )

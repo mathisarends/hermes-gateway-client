@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import CliExecParams, CliExecResult
 
@@ -28,7 +28,8 @@ class CliMethods:
         ``blocked`` explains a refusal."""
         return await self._call(
             CliCommand.EXEC,
-            Schema(CliExecParams, CliExecResult),
+            CliExecParams,
+            CliExecResult,
             rpc_timeout,
             argv=argv,
             timeout=timeout,

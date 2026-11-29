@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import FieldSessionScoped, ToolsetsListResult
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 
 class ToolsetsCommand(StrEnum):
@@ -21,7 +21,8 @@ class ToolsetsMethods:
         """Toolset summaries (no tool names) for the desktop Toolsets tab."""
         return await self._call(
             ToolsetsCommand.LIST,
-            Schema(FieldSessionScoped, ToolsetsListResult),
+            FieldSessionScoped,
+            ToolsetsListResult,
             timeout,
             session_id=session_id,
         )

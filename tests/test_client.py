@@ -34,13 +34,12 @@ async def received(gateway):
     return await asyncio.wait_for(gateway.receive(), 1)
 
 
-@pytest.mark.parametrize("canonical", [True, False])
 @pytest.mark.parametrize(
     ("cwd", "sent"),
     [(None, {}), ("/workspace", {"cwd": "/workspace", "cwd_explicit": True})],
 )
-async def test_sessions_never_send_a_null_working_directory(canonical, cwd, sent):
-    gateway = FakeGateway(canonical=canonical)
+async def test_sessions_never_send_a_null_working_directory(cwd, sent):
+    gateway = FakeGateway()
     async with asyncio.timeout(5), connect(gateway) as client:
         await received(gateway)
         creating = asyncio.create_task(client.sessions.create(cwd=cwd))
@@ -50,10 +49,9 @@ async def test_sessions_never_send_a_null_working_directory(canonical, cwd, sent
         await asyncio.gather(creating, return_exceptions=True)
 
 
-async def test_canonical_and_concurrent_calls():
-    gateway = FakeGateway(canonical=True)
+async def test_handshake_and_concurrent_calls():
+    gateway = FakeGateway()
     async with asyncio.timeout(5), connect(gateway) as client:
-        assert client.dialect == "canonical"
         assert client.ready.replay_epoch == "test"
         assert "approval" in client.capabilities.server_requests
         assert (await received(gateway))["params"] == {"server_requests": True}
@@ -149,6 +147,17 @@ async def test_handshake_failures(case):
     assert not gateway.is_open
 
 
+@pytest.mark.parametrize("authority", [{}, {"session_authority": False}])
+async def test_a_host_without_session_authority_is_refused(authority):
+    gateway = FakeGateway(auto_ready=False)
+    ready = {"skin": {}, "change_events": True, "replay_epoch": "test"}
+    gateway.event("gateway.ready", ready | authority)
+    with pytest.raises(GatewayConnectError, match="no session authority"):
+        async with connect(gateway):
+            pytest.fail("unexpected successful handshake")
+    assert not gateway.is_open
+
+
 async def test_iterator_and_heartbeat(monkeypatch):
     monkeypatch.setattr(channel, "HEARTBEAT_INTERVAL", 0.015)
     monkeypatch.setattr(channel, "HEARTBEAT_DEADLINE", 0.06)
@@ -184,6 +193,7 @@ async def test_real_websocket():
                             "skin": {},
                             "change_events": False,
                             "replay_epoch": "real",
+                            "session_authority": True,
                         },
                     },
                 }
@@ -209,6 +219,5 @@ async def test_real_websocket():
             ["hermes-gateway-v1", "hermes-gateway-ticket.abc"],
         )
         async with HermesGatewayClient.connect(conn) as client:
-            assert client.dialect == "legacy"
             assert (await client.ping()).pong
     assert offered == [", ".join(conn.protocols)]

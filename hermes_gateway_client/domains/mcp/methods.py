@@ -5,7 +5,7 @@ from typing import Any
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     McpCatalogResult,
@@ -53,7 +53,8 @@ class McpMethods:
         keys each needs."""
         return await self._call(
             McpCommand.CATALOG,
-            Schema(ProfileParams, McpCatalogResult),
+            ProfileParams,
+            McpCatalogResult,
             timeout,
             profile=profile,
         )
@@ -72,7 +73,8 @@ class McpMethods:
         explicit config."""
         return await self._call(
             McpCommand.SERVERS_ADD,
-            Schema(McpServersAddParams, McpServersAddResult),
+            McpServersAddParams,
+            McpServersAddResult,
             timeout,
             name=name,
             profile=profile,
@@ -88,7 +90,8 @@ class McpMethods:
         env-key names."""
         return await self._call(
             McpCommand.SERVERS_LIST,
-            Schema(ProfileParams, McpServersListResult),
+            ProfileParams,
+            McpServersListResult,
             timeout,
             profile=profile,
         )
@@ -108,7 +111,8 @@ class McpMethods:
         """Relay a client-captured redirect into a client_redirect_uri flow."""
         return await self._call(
             McpCommand.SERVERS_OAUTH_CALLBACK,
-            Schema(McpOauthCallbackParams, McpOauthCallbackResult),
+            McpOauthCallbackParams,
+            McpOauthCallbackResult,
             timeout,
             name=name,
             session_id=session_id,
@@ -130,7 +134,8 @@ class McpMethods:
         """Cancel a flow owned by the resolved profile, waking its callback worker."""
         return await self._call(
             McpCommand.SERVERS_OAUTH_CANCEL,
-            Schema(McpOauthFlowParams, McpOauthCancelResult),
+            McpOauthFlowParams,
+            McpOauthCancelResult,
             timeout,
             name=name,
             session_id=session_id,
@@ -149,7 +154,8 @@ class McpMethods:
         probed tools."""
         return await self._call(
             McpCommand.SERVERS_OAUTH_POLL,
-            Schema(McpOauthFlowParams, McpOauthPollResult),
+            McpOauthFlowParams,
+            McpOauthPollResult,
             timeout,
             name=name,
             session_id=session_id,
@@ -168,7 +174,8 @@ class McpMethods:
         mcp.servers.oauth.poll."""
         return await self._call(
             McpCommand.SERVERS_OAUTH_START,
-            Schema(McpOauthStartParams, McpOauthStartResult),
+            McpOauthStartParams,
+            McpOauthStartResult,
             timeout,
             name=name,
             profile=profile,
@@ -181,7 +188,8 @@ class McpMethods:
         """Drop a server from the profile's config.yaml."""
         return await self._call(
             McpCommand.SERVERS_REMOVE,
-            Schema(McpServerNameParams, McpServersRemoveResult),
+            McpServerNameParams,
+            McpServersRemoveResult,
             timeout,
             name=name,
             profile=profile,
@@ -200,7 +208,8 @@ class McpMethods:
         server config (header or env)."""
         return await self._call(
             McpCommand.SERVERS_SET_API_KEY,
-            Schema(McpServersSetApiKeyParams, McpServersSetApiKeyResult),
+            McpServersSetApiKeyParams,
+            McpServersSetApiKeyResult,
             timeout,
             name=name,
             value=value,
@@ -215,7 +224,8 @@ class McpMethods:
         starts auth."""
         return await self._call(
             McpCommand.SERVERS_STATUS,
-            Schema(ProfileParams, McpServersStatusResult),
+            ProfileParams,
+            McpServersStatusResult,
             timeout,
             profile=profile,
         )
@@ -227,7 +237,8 @@ class McpMethods:
         is reported as not ok."""
         return await self._call(
             McpCommand.SERVERS_TEST,
-            Schema(McpServerNameParams, McpServersTestResult),
+            McpServerNameParams,
+            McpServersTestResult,
             timeout,
             name=name,
             profile=profile,

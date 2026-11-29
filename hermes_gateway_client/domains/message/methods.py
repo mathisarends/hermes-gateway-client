@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import MessageReactParams, MessageReactResult
 
@@ -32,7 +32,8 @@ class MessageMethods:
         full reaction list."""
         return await self._call(
             MessageCommand.REACT,
-            Schema(MessageReactParams, MessageReactResult),
+            MessageReactParams,
+            MessageReactResult,
             timeout,
             session_id=session_id,
             profile=profile,

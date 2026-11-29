@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     SpawnTreeListParams,
@@ -39,7 +39,8 @@ class SpawnTreeMethods:
         """Saved spawn-tree snapshots, newest first."""
         return await self._call(
             SpawnTreeCommand.LIST,
-            Schema(SpawnTreeListParams, SpawnTreeListResult),
+            SpawnTreeListParams,
+            SpawnTreeListResult,
             timeout,
             profile=profile,
             session_id=session_id,
@@ -54,7 +55,8 @@ class SpawnTreeMethods:
         root)."""
         return await self._call(
             SpawnTreeCommand.LOAD,
-            Schema(SpawnTreeLoadParams, SpawnTreeLoadResult),
+            SpawnTreeLoadParams,
+            SpawnTreeLoadResult,
             timeout,
             path=path,
             profile=profile,
@@ -75,7 +77,8 @@ class SpawnTreeMethods:
         trees dir."""
         return await self._call(
             SpawnTreeCommand.SAVE,
-            Schema(SpawnTreeSaveParams, SpawnTreeSaveResult),
+            SpawnTreeSaveParams,
+            SpawnTreeSaveResult,
             timeout,
             subagents=subagents,
             profile=profile,

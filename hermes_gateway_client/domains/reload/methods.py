@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ReloadEnvParams, ReloadEnvResult, ReloadMcpParams, ReloadMcpResult
 
@@ -28,7 +28,8 @@ class ReloadMethods:
         pool until /new."""
         return await self._call(
             ReloadCommand.ENV,
-            Schema(ReloadEnvParams, ReloadEnvResult),
+            ReloadEnvParams,
+            ReloadEnvResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -47,7 +48,8 @@ class ReloadMethods:
         cache is invalidated)."""
         return await self._call(
             ReloadCommand.MCP,
-            Schema(ReloadMcpParams, ReloadMcpResult),
+            ReloadMcpParams,
+            ReloadMcpResult,
             timeout,
             session_id=session_id,
             confirm=confirm,

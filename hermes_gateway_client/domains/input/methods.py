@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import InputDetectDropParams, InputDetectDropResult
 
@@ -28,7 +28,8 @@ class InputMethods:
         an attachment."""
         return await self._call(
             InputCommand.DETECT_DROP,
-            Schema(InputDetectDropParams, InputDetectDropResult),
+            InputDetectDropParams,
+            InputDetectDropResult,
             timeout,
             session_id=session_id,
             profile=profile,

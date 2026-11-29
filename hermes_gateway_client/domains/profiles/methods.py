@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     CanonicalProfilesParams,
@@ -18,8 +18,6 @@ from .models import (
     ProfilesDescribeResult,
     ProfilesGetAssetParams,
     ProfilesGetAssetResult,
-    ProfilesListParams,
-    ProfilesListResult,
     ProfilesSetAssetParams,
     ProfilesSetAssetResult,
 )
@@ -59,7 +57,8 @@ class ProfilesMethods:
         one."""
         return await self._call(
             ProfilesCommand.CONFIGURE,
-            Schema(ProfilesConfigureParams, ProfilesConfigureResult),
+            ProfilesConfigureParams,
+            ProfilesConfigureResult,
             timeout,
             profile=profile,
             name=name,
@@ -100,7 +99,8 @@ class ProfilesMethods:
         credentials by default."""
         return await self._call(
             ProfilesCommand.CREATE,
-            Schema(ProfilesCreateParams, ProfilesCreateResult),
+            ProfilesCreateParams,
+            ProfilesCreateResult,
             timeout,
             name=name,
             profile=profile,
@@ -131,7 +131,8 @@ class ProfilesMethods:
         MCP servers."""
         return await self._call(
             ProfilesCommand.DESCRIBE,
-            Schema(ProfileNameParams, ProfilesDescribeResult),
+            ProfileNameParams,
+            ProfilesDescribeResult,
             timeout,
             profile=profile,
             name=name,
@@ -148,7 +149,8 @@ class ProfilesMethods:
         """A profile asset as a data URL."""
         return await self._call(
             ProfilesCommand.GET_ASSET,
-            Schema(ProfilesGetAssetParams, ProfilesGetAssetResult),
+            ProfilesGetAssetParams,
+            ProfilesGetAssetResult,
             timeout,
             profile=profile,
             name=name,
@@ -159,17 +161,13 @@ class ProfilesMethods:
         self,
         *,
         profile: str | None | MISSING = MISSING,
-        include_sessions: bool | str | None | MISSING = MISSING,
+        include_sessions: bool | MISSING = MISSING,
         timeout: float = 30,
-    ) -> ProfilesListResult | CanonicalProfilesResult:
-        """Roster of profiles with previews so a client paints without N follow-up
-        calls."""
+    ) -> CanonicalProfilesResult:
         return await self._call(
             ProfilesCommand.LIST,
-            PerDialect(
-                legacy=Schema(ProfilesListParams, ProfilesListResult),
-                canonical=Schema(CanonicalProfilesParams, CanonicalProfilesResult),
-            ),
+            CanonicalProfilesParams,
+            CanonicalProfilesResult,
             timeout,
             profile=profile,
             include_sessions=include_sessions,
@@ -188,7 +186,8 @@ class ProfilesMethods:
         """Store or clear a profile asset (avatar) atomically."""
         return await self._call(
             ProfilesCommand.SET_ASSET,
-            Schema(ProfilesSetAssetParams, ProfilesSetAssetResult),
+            ProfilesSetAssetParams,
+            ProfilesSetAssetResult,
             timeout,
             profile=profile,
             name=name,

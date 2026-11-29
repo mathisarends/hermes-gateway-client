@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import SessionParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     HandoffFailParams,
@@ -37,7 +37,8 @@ class HandoffMethods:
         watcher."""
         return await self._call(
             HandoffCommand.FAIL,
-            Schema(HandoffFailParams, HandoffFailResult),
+            HandoffFailParams,
+            HandoffFailResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -56,7 +57,8 @@ class HandoffMethods:
         watcher claims it."""
         return await self._call(
             HandoffCommand.REQUEST,
-            Schema(HandoffRequestParams, HandoffRequestResult),
+            HandoffRequestParams,
+            HandoffRequestResult,
             timeout,
             session_id=session_id,
             platform=platform,
@@ -73,7 +75,8 @@ class HandoffMethods:
         """Poll the handoff row for this session."""
         return await self._call(
             HandoffCommand.STATE,
-            Schema(SessionParams, HandoffStateResult),
+            SessionParams,
+            HandoffStateResult,
             timeout,
             session_id=session_id,
             profile=profile,

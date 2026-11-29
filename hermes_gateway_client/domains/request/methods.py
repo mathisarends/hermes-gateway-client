@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import RequestAnswerParams, RequestAnswerResult
 
@@ -29,7 +29,8 @@ class RequestMethods:
         the frame."""
         return await self._call(
             RequestCommand.ANSWER,
-            Schema(RequestAnswerParams, RequestAnswerResult),
+            RequestAnswerParams,
+            RequestAnswerResult,
             timeout,
             id=id,
             result=result,

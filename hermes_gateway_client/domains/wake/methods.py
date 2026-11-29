@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     WakeControlParams,
@@ -46,7 +46,8 @@ class WakeMethods:
         backends)."""
         return await self._call(
             WakeCommand.FEED,
-            Schema(WakeFeedParams, WakeFeedResult),
+            WakeFeedParams,
+            WakeFeedResult,
             timeout,
             pcm=pcm,
             pcm_b64=pcm_b64,
@@ -60,7 +61,8 @@ class WakeMethods:
         """Release the mic (e.g. while the desktop's browser captures audio)."""
         return await self._call(
             WakeCommand.PAUSE,
-            Schema(WakeControlParams, WakePauseResult),
+            WakeControlParams,
+            WakePauseResult,
             timeout,
             profile=profile,
         )
@@ -71,7 +73,8 @@ class WakeMethods:
         """Reclaim the mic after a pause; no-op if the listener isn't armed."""
         return await self._call(
             WakeCommand.RESUME,
-            Schema(WakeControlParams, WakeResumeResult),
+            WakeControlParams,
+            WakeResumeResult,
             timeout,
             profile=profile,
         )
@@ -90,7 +93,8 @@ class WakeMethods:
         why."""
         return await self._call(
             WakeCommand.START,
-            Schema(WakeStartParams, WakeStartResult),
+            WakeStartParams,
+            WakeStartResult,
             timeout,
             surface=surface,
             persist=persist,
@@ -111,7 +115,8 @@ class WakeMethods:
         to (re)arm."""
         return await self._call(
             WakeCommand.STATUS,
-            Schema(WakeStatusParams, WakeStatusResult),
+            WakeStatusParams,
+            WakeStatusResult,
             timeout,
             surface=surface,
             client_capture=client_capture,
@@ -129,7 +134,8 @@ class WakeMethods:
         false."""
         return await self._call(
             WakeCommand.STOP,
-            Schema(WakeStopParams, WakeStopResult),
+            WakeStopParams,
+            WakeStopResult,
             timeout,
             persist=persist,
             profile=profile,

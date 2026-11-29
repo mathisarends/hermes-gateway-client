@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     PluginCatalogLookupParams,
@@ -35,7 +35,8 @@ class PluginsMethods:
         hermes://plugin/install?catalog= deep links."""
         return await self._call(
             PluginsCommand.CATALOG_LOOKUP,
-            Schema(PluginCatalogLookupParams, PluginCatalogLookupResult),
+            PluginCatalogLookupParams,
+            PluginCatalogLookupResult,
             timeout,
             name=name,
             profile=profile,
@@ -45,7 +46,7 @@ class PluginsMethods:
         """Loaded plugin manager entries (legacy flat view); the Plugins Hub uses
         plugins.manage list."""
         return await self._call(
-            PluginsCommand.LIST, Schema(PluginsListParams, PluginsListResult), timeout
+            PluginsCommand.LIST, PluginsListParams, PluginsListResult, timeout
         )
 
     async def manage(
@@ -86,7 +87,8 @@ class PluginsMethods:
         a catalog install, or remove a user install."""
         return await self._call(
             PluginsCommand.MANAGE,
-            Schema(PluginsManageParams, PluginsManageResult),
+            PluginsManageParams,
+            PluginsManageResult,
             timeout,
             profile=profile,
             action=action,

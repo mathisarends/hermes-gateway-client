@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams, SessionParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     SubagentIdParams,
@@ -41,7 +41,8 @@ class SubagentMethods:
         finished."""
         return await self._call(
             SubagentCommand.INTERRUPT,
-            Schema(SubagentIdParams, SubagentInterruptResult),
+            SubagentIdParams,
+            SubagentInterruptResult,
             timeout,
             session_id=session_id,
             subagent_id=subagent_id,
@@ -59,7 +60,8 @@ class SubagentMethods:
         leak)."""
         return await self._call(
             SubagentCommand.LIST,
-            Schema(SessionParams, SubagentListResult),
+            SessionParams,
+            SubagentListResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -73,7 +75,8 @@ class SubagentMethods:
         profile (launch profile when omitted). Needs no attached session."""
         return await self._call(
             SubagentCommand.ROSTER,
-            Schema(ProfileParams, SubagentRosterResult),
+            ProfileParams,
+            SubagentRosterResult,
             timeout,
             profile=profile,
         )
@@ -90,7 +93,8 @@ class SubagentMethods:
         """Queue steering text into a live delegated child owned by this session."""
         return await self._call(
             SubagentCommand.STEER,
-            Schema(SubagentSteerParams, SubagentSteerResult),
+            SubagentSteerParams,
+            SubagentSteerResult,
             timeout,
             session_id=session_id,
             subagent_id=subagent_id,
@@ -109,7 +113,8 @@ class SubagentMethods:
         """Last 16KB of an owned child's live transcript."""
         return await self._call(
             SubagentCommand.TAIL,
-            Schema(SubagentIdParams, SubagentTailResult),
+            SubagentIdParams,
+            SubagentTailResult,
             timeout,
             session_id=session_id,
             subagent_id=subagent_id,

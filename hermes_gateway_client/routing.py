@@ -17,7 +17,6 @@ from .events import (
 )
 from .events.requests import Answers, ApprovalChoice
 from .facade import GatewayFacade
-from .rpc import Dialect
 from .turns import Reply, TurnFeed
 
 _STREAM_ENDED = frozenset({"session.replay_gap", "session.reclaimed"})
@@ -29,14 +28,9 @@ class TurnRouter:
     """Owns the open turns of a connection and feeds them their events."""
 
     def __init__(
-        self,
-        gateway: GatewayFacade,
-        dialect: Dialect,
-        closed: asyncio.Event,
-        queue_size: int,
+        self, gateway: GatewayFacade, closed: asyncio.Event, queue_size: int
     ) -> None:
         self._gateway = gateway
-        self._canonical = dialect is Dialect.CANONICAL
         self._closed = closed
         self._queue_size = queue_size
         self._active: dict[str, TurnFeed] = {}
@@ -111,12 +105,12 @@ class TurnRouter:
             return payload
         if name in _STREAM_ENDED:
             return GatewayError(f"Turn stream ended with {name}")
-        if self._canonical and name in _PROMPT_OFFERED:
+        if name in _PROMPT_OFFERED:
             prompt = CanonicalPendingPrompt.model_validate(
                 envelope.get("payload"), extra="allow", strict=True
             )
             return self._prompt_request(feed, envelope["session_id"], prompt)
-        if self._canonical and name in _PROMPT_SETTLED:
+        if name in _PROMPT_SETTLED:
             details = envelope.get("payload")
             if isinstance(details, dict) and isinstance(
                 key := details.get("prompt_id"), str
@@ -128,7 +122,7 @@ class TurnRouter:
     def _prompt_request(
         self, feed: TurnFeed, session_id: str, prompt: CanonicalPendingPrompt
     ) -> ApprovalRequest | ClarifyRequest:
-        """Turn a canonical prompt into a request answered through an RPC."""
+        """Turn a pending prompt into a request answered through an RPC."""
         key = prompt.prompt_id
         feed.offer_prompt(key, prompt.kind)
         if prompt.kind == "approval":

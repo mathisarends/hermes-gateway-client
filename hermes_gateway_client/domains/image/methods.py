@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import AttachedImageResult
-from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     CanonicalAttachedImageResult,
@@ -43,7 +43,8 @@ class ImageMethods:
         """Queue a gateway-visible image file for the next turn."""
         return await self._call(
             ImageCommand.ATTACH,
-            Schema(ImageAttachParams, AttachedImageResult),
+            ImageAttachParams,
+            AttachedImageResult,
             timeout,
             session_id=session_id,
             path=path,
@@ -60,15 +61,11 @@ class ImageMethods:
         filename: str | None | MISSING = MISSING,
         ext: str | None | MISSING = MISSING,
         timeout: float = 30,
-    ) -> AttachedImageResult | CanonicalAttachedImageResult:
-        """Queue an image uploaded as base64 (remote client); reply mirrors
-        image.attach."""
+    ) -> CanonicalAttachedImageResult:
         return await self._call(
             ImageCommand.ATTACH_BYTES,
-            PerDialect(
-                legacy=Schema(ImageAttachBytesParams, AttachedImageResult),
-                canonical=Schema(ImageAttachBytesParams, CanonicalAttachedImageResult),
-            ),
+            ImageAttachBytesParams,
+            CanonicalAttachedImageResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -89,7 +86,8 @@ class ImageMethods:
         """Drop a queued image before the turn is sent."""
         return await self._call(
             ImageCommand.DETACH,
-            Schema(ImageDetachParams, ImageDetachResult),
+            ImageDetachParams,
+            ImageDetachResult,
             timeout,
             session_id=session_id,
             path=path,
@@ -109,7 +107,8 @@ class ImageMethods:
         renderer a data URL."""
         return await self._call(
             ImageCommand.GENERATE,
-            Schema(ImageGenerateParams, ImageGenerateResult),
+            ImageGenerateParams,
+            ImageGenerateResult,
             timeout,
             prompt=prompt,
             aspect_ratio=aspect_ratio,
@@ -131,7 +130,8 @@ class ImageMethods:
         or half-blocks)."""
         return await self._call(
             ImageCommand.RENDER,
-            Schema(ImageRenderParams, ImageRenderResult),
+            ImageRenderParams,
+            ImageRenderResult,
             timeout,
             path=path,
             cols=cols,

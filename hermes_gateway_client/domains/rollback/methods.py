@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     RollbackDiffParams,
@@ -40,7 +40,8 @@ class RollbackMethods:
         sized to the TUI."""
         return await self._call(
             RollbackCommand.DIFF,
-            Schema(RollbackDiffParams, RollbackDiffResult),
+            RollbackDiffParams,
+            RollbackDiffResult,
             timeout,
             session_id=session_id,
             hash=hash,
@@ -60,7 +61,8 @@ class RollbackMethods:
         is off."""
         return await self._call(
             RollbackCommand.LIST,
-            Schema(RollbackListParams, RollbackListResult),
+            RollbackListParams,
+            RollbackListResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -82,7 +84,8 @@ class RollbackMethods:
         1-based index."""
         return await self._call(
             RollbackCommand.RESTORE,
-            Schema(RollbackRestoreParams, RollbackRestoreResult),
+            RollbackRestoreParams,
+            RollbackRestoreResult,
             timeout,
             session_id=session_id,
             hash=hash,
@@ -102,7 +105,8 @@ class RollbackMethods:
         earliest retained checkpoint, as data for its terminal renderer."""
         return await self._call(
             RollbackCommand.SESSION_DIFF,
-            CanonicalOnly(Schema(RollbackSessionDiffParams, RollbackSessionDiffResult)),
+            RollbackSessionDiffParams,
+            RollbackSessionDiffResult,
             timeout,
             session_id=session_id,
             profile=profile,

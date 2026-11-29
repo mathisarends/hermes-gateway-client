@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import I18nCatalogParams, I18nCatalogResult, I18nLanguagesResult
 
@@ -31,7 +31,8 @@ class I18nMethods:
         merges them over its bundled catalog."""
         return await self._call(
             I18nCommand.CATALOG,
-            Schema(I18nCatalogParams, I18nCatalogResult),
+            I18nCatalogParams,
+            I18nCatalogResult,
             timeout,
             lang=lang,
             profile=profile,
@@ -45,7 +46,8 @@ class I18nMethods:
         packs), en first."""
         return await self._call(
             I18nCommand.LANGUAGES,
-            Schema(ProfileParams, I18nLanguagesResult),
+            ProfileParams,
+            I18nLanguagesResult,
             timeout,
             profile=profile,
         )

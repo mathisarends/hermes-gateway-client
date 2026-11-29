@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import DiagnosticsShareNousParams, DiagnosticsShareNousResult
 
@@ -28,7 +28,8 @@ class DiagnosticsMethods:
         storage."""
         return await self._call(
             DiagnosticsCommand.SHARE_NOUS,
-            Schema(DiagnosticsShareNousParams, DiagnosticsShareNousResult),
+            DiagnosticsShareNousParams,
+            DiagnosticsShareNousResult,
             timeout,
             error_context=error_context,
             extra_files=extra_files,

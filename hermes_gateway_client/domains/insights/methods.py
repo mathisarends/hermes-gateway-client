@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import InsightsGetParams, InsightsGetResult
 
@@ -27,7 +27,8 @@ class InsightsMethods:
         scoped) profile store."""
         return await self._call(
             InsightsCommand.GET,
-            Schema(InsightsGetParams, InsightsGetResult),
+            InsightsGetParams,
+            InsightsGetResult,
             timeout,
             days=days,
             profile=profile,

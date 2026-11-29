@@ -69,16 +69,6 @@ class ProfileNameParams(RequestParams):
     name: str | None = None
 
 
-class ProfileSessionPreview(IncomingModel):
-    id: str
-    title: str = ""
-    preview: str = ""
-    started_at: float | int = 0
-    last_active: float | int = 0
-    message_count: int = 0
-    live_message_count: int | None = None
-
-
 class ProfileWorkerSession(IncomingModel):
     id: str
     source: str = ""
@@ -150,11 +140,6 @@ class ProfilesGetAssetResult(IncomingModel):
     data: str | None = None
 
 
-class ProfilesListParams(RequestParams):
-    profile: str | None = None
-    include_sessions: bool | str | None = None
-
-
 class ProfilesSetAssetParams(RequestParams):
     profile: str | None = None
     name: str | None = None
@@ -209,26 +194,6 @@ class CanonicalProfilesResult(IncomingModel):
     install_id: str = ""
 
 
-class ProfileRow(IncomingModel):
-    name: str
-    path: str
-    is_default: bool = False
-    model: str | None = None
-    provider: str | None = None
-    description: str = ""
-    display_name: str = ""
-    skill_count: int = 0
-    previous_names: Annotated[list[str] | MISSING, Field(title="Previous Names")] = (
-        MISSING
-    )
-    last_session: ProfileSessionPreview | None = None
-    worker_session: ProfileWorkerSession | None = None
-    canonical_session: ProfileCanonicalSession | None = None
-    ui_meta_revisions: dict[str, int] | MISSING = MISSING
-    ui_meta: Annotated[dict[str, Any] | None, Field(title="Ui Meta")] = None
-    has_avatar: bool = False
-
-
 class ProfilesConfigureApplied(IncomingModel):
     ui_meta: bool | None = None
     ui_meta_revisions: Annotated[
@@ -263,9 +228,3 @@ class ProfilesDescribeResult(IncomingModel):
     mcp_servers: Annotated[
         list[McpServerEntry] | MISSING, Field(title="Mcp Servers")
     ] = MISSING
-
-
-class ProfilesListResult(IncomingModel):
-    profiles: Annotated[list[ProfileRow] | MISSING, Field(title="Profiles")] = MISSING
-    bot_mode_protocol: bool = True
-    install_id: str = ""

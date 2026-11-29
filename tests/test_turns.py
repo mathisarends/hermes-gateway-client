@@ -21,37 +21,33 @@ from hermes_gateway_client.events import (
 from hermes_gateway_client.testing import FakeGateway
 
 
-async def create_session(client, peer, *, canonical):
+async def create_session(client, peer):
     pending = asyncio.create_task(client.sessions.create(cwd="/workspace"))
     request = await peer.receive()
     assert request["method"] == "session.create"
     assert request["params"]["cwd"] == "/workspace"
+    assert request["params"]["request_id"]
     snapshot = {
         "session_id": "s",
         "stored_session_id": "s",
         "message_count": 0,
         "messages": [],
-        "info": {},
+        "info": {"desktop_protocol": "hermes-gateway-v1"},
+        "running": False,
+        "authority_epoch": 1,
+        "replay_epoch": "epoch",
+        "last_sequence": 0,
+        "subscription_id": "sub",
+        "revision": 1,
+        "execution_generation": 0,
+        "pending": [],
+        "prompts": [],
     }
-    if canonical:
-        assert request["params"]["request_id"]
-        snapshot.update(
-            info={"desktop_protocol": "hermes-gateway-v1"},
-            running=False,
-            authority_epoch=1,
-            replay_epoch="epoch",
-            last_sequence=0,
-            subscription_id="sub",
-            revision=1,
-            execution_generation=0,
-            pending=[],
-            prompts=[],
-        )
     peer.respond(request["id"], snapshot)
     return await pending
 
 
-CANONICAL_RECEIPT = {
+RECEIPT = {
     "admission_id": "a",
     "ref": {"profile_id": "p", "session_id": "s"},
     "sequence": 1,
@@ -62,7 +58,7 @@ CANONICAL_RECEIPT = {
 }
 
 
-async def ask_canonical(peer, method):
+async def ask_by_event(peer, method):
     peer.event(
         method + ".request",
         {
@@ -87,7 +83,7 @@ async def ask_canonical(peer, method):
     peer.respond(reply["id"], {"status": "resolved", "prompt_id": "q"})
 
 
-async def ask_legacy(peer, method):
+async def ask_by_request(peer, method):
     params = (
         {"request_id": "q"}
         if method == "approval"
@@ -103,7 +99,7 @@ async def ask_legacy(peer, method):
     )
 
 
-async def play_turn(peer, *, canonical):
+async def play_turn(peer, ask):
     request = await peer.receive()
     assert request["method"] == "prompt.submit"
     assert request["params"]["text"] == "Hello"
@@ -112,11 +108,10 @@ async def play_turn(peer, *, canonical):
         "message.complete", {"text": "other turn"}, session_id="s", admission_id="other"
     )
     peer.event("message.delta", {"text": "Hi"}, session_id="s", admission_id="a")
-    receipt = {"status": "streaming", "admission_id": "a"}
-    peer.respond(request["id"], CANONICAL_RECEIPT if canonical else receipt)
+    peer.respond(request["id"], RECEIPT)
     peer.event("tool.start", {"tool_id": "t", "name": "lookup"}, session_id="s")
     for method in ("approval", "clarify"):
-        await (ask_canonical if canonical else ask_legacy)(peer, method)
+        await ask(peer, method)
     peer.event(
         "message.complete",
         {"text": "done", "usage": {"total": 7}},
@@ -143,9 +138,9 @@ async def answer_everything(turn):
     return seen
 
 
-@pytest.mark.parametrize("canonical", [False, True])
-async def test_conversation(canonical):
-    peer = FakeGateway(canonical=canonical)
+@pytest.mark.parametrize("ask", [ask_by_event, ask_by_request])
+async def test_conversation(ask):
+    peer = FakeGateway()
 
     async def provider():
         return peer.connection
@@ -155,9 +150,9 @@ async def test_conversation(canonical):
         HermesGatewayClient.connect(provider, transport_factory=peer.open) as client,
     ):
         assert (await peer.receive())["params"] == {"server_requests": True}
-        session = await create_session(client, peer, canonical=canonical)
+        session = await create_session(client, peer)
         async with asyncio.TaskGroup() as workers:
-            workers.create_task(play_turn(peer, canonical=canonical))
+            workers.create_task(play_turn(peer, ask))
             async with session.prompt("Hello") as turn:
                 seen = await answer_everything(turn)
             assert seen == {
@@ -197,7 +192,7 @@ async def test_turn_disconnect():
 
     async def disconnect():
         request = await peer.receive()
-        peer.respond(request["id"], {"status": "streaming"})
+        peer.respond(request["id"], RECEIPT)
         await peer.disconnect()
 
     async with (
@@ -207,7 +202,7 @@ async def test_turn_disconnect():
         ) as client,
     ):
         await peer.receive()
-        session = await create_session(client, peer, canonical=False)
+        session = await create_session(client, peer)
         async with asyncio.TaskGroup() as workers:
             workers.create_task(disconnect())
             with pytest.raises(GatewayDisconnectedError):
@@ -219,7 +214,7 @@ async def test_rpc_with_optional_params_and_withdrawn_turn_request():
 
     async def emit():
         request = await peer.receive()
-        peer.respond(request["id"], {"status": "streaming"})
+        peer.respond(request["id"], RECEIPT)
         peer.request("ask", "approval", {"session_id": "s", "request_id": "q"})
 
     async with (
@@ -235,7 +230,7 @@ async def test_rpc_with_optional_params_and_withdrawn_turn_request():
         assert request["params"] == {}
         peer.respond(request["id"], {"processes": []})
         assert (await call).processes == []
-        session = await create_session(client, peer, canonical=False)
+        session = await create_session(client, peer)
         async with asyncio.TaskGroup() as workers:
             workers.create_task(emit())
             async with session.prompt("Hello") as turn:

@@ -201,12 +201,6 @@ class ContextFileSource(IncomingModel):
     status: str
 
 
-class CorrectionStatus(RootModel[Literal["queued", "redirected", "rejected"]]):
-    root: Annotated[
-        Literal["queued", "redirected", "rejected"], Field(title="CorrectionStatus")
-    ]
-
-
 class ForeignSessionRow(IncomingModel):
     id: str
     source: Annotated[Literal["claude", "codex"], Field(title="ForeignSource")]
@@ -268,12 +262,6 @@ class InflightTurn(IncomingModel):
     status: str | None = None
     recoverable: bool | None = None
     error_surface: Annotated[dict[str, Any] | None, Field(title="Error Surface")] = None
-
-
-class InterruptStatus(RootModel[Literal["interrupted", "not_interrupted"]]):
-    root: Annotated[
-        Literal["interrupted", "not_interrupted"], Field(title="InterruptStatus")
-    ]
 
 
 class LiveSessionStatus(
@@ -353,14 +341,6 @@ class ResumePhaseStatus(RootModel[Literal["loading", "complete", "failed"]]):
     root: Annotated[
         Literal["loading", "complete", "failed"], Field(title="ResumePhaseStatus")
     ]
-
-
-class SeedMessage(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    role: str
-    content: str | None = None
-    text: str | None = None
-    display_kind: str | None = None
 
 
 class SessionAccountUsage(IncomingModel):
@@ -519,40 +499,6 @@ class SessionControlReadParams(RequestParams):
     session_id: str
 
 
-class SessionCorrectionParams(RequestParams):
-    session_id: str
-    profile: str | None = None
-    text: str
-
-
-class SessionCorrectionResult(IncomingModel):
-    status: Annotated[
-        Literal["queued", "redirected", "rejected"], Field(title="CorrectionStatus")
-    ]
-    text: str
-
-
-class SessionCreateParams(RequestParams):
-    profile: str | None = None
-    cols: int | None = None
-    source: str | None = None
-    cwd: str | None = None
-    cwd_explicit: bool | None = None
-    messages: Annotated[list[SeedMessage] | None, Field(title="Messages")] = None
-    parent_session_id: str | None = None
-    title: str | None = None
-    model: str | None = None
-    provider: str | None = None
-    reasoning_effort: str | None = None
-    fast: bool | None = None
-    service_tier: str | None = None
-    close_on_disconnect: bool = False
-    hidden: bool = False
-    room_plumbing: bool = False
-    follow_profile_config: bool = False
-    idempotency_key: str | None = None
-
-
 class SessionCwdSetParams(RequestParams):
     session_id: str
     profile: str | None = None
@@ -578,22 +524,6 @@ class SessionDetachResult(IncomingModel):
     session_id: str
     subscription_id: str
     detached: bool
-
-
-class SessionEventsSinceParams(RequestParams):
-    session_id: str
-    profile: str | None = None
-    last_seen: int | None = None
-    replay_epoch: str | None = None
-
-
-class SessionEventsSinceResult(IncomingModel):
-    events: Annotated[list[dict[str, Any]], Field(title="Events")]
-    latest_seq: int
-    truncated: bool
-    count: int
-    epoch: str
-    open_requests: Annotated[list[OpenRequestEntry], Field(title="Open Requests")]
 
 
 class SessionEventsStatsParams(RequestParams):
@@ -661,42 +591,6 @@ class SessionHistoryParams(RequestParams):
     profile: str | None = None
 
 
-class SessionInterruptParams(RequestParams):
-    session_id: str
-    profile: str | None = None
-    expected_hosted_task_id: str | None = None
-    resume: bool | None = None
-
-
-class SessionInterruptResult(IncomingModel):
-    status: Annotated[
-        Literal["interrupted", "not_interrupted"], Field(title="InterruptStatus")
-    ]
-    interrupted: bool | None = None
-    turn_isolation: bool | None = None
-
-
-class SessionListParams(RequestParams):
-    profile: str | None = None
-    title: str | None = None
-    limit: int | None = None
-    include_hidden: bool = False
-
-
-class SessionListRow(IncomingModel):
-    id: str
-    resolved_id: str | None = None
-    title: str = ""
-    preview: str = ""
-    started_at: float = 0
-    message_count: int = 0
-    live_message_count: int | None = None
-    source: str = ""
-    field_lineage_root_id: Annotated[
-        str | None, Field(alias="_lineage_root_id", title="Lineage Root Id")
-    ] = None
-
-
 class SessionMostRecentParams(RequestParams):
     profile: str | None = None
 
@@ -738,19 +632,6 @@ class SessionReclaimedPayload(IncomingModel):
     session_id: str
     stored_session_id: str
     reason: str
-
-
-class SessionResumeParams(RequestParams):
-    session_id: str
-    profile: str | None = None
-    cols: int | None = None
-    source: str | None = None
-    lazy: bool = False
-    defer_history: bool = False
-    omit_messages: bool = False
-    eager_build: bool = False
-    close_on_disconnect: bool = False
-    inline_images: bool = True
 
 
 class SessionResumeProgressPayload(IncomingModel):
@@ -1176,35 +1057,6 @@ class SessionHistoryResult(IncomingModel):
     messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
 
 
-class SessionListResult(IncomingModel):
-    sessions: Annotated[list[SessionListRow], Field(title="Sessions")]
-
-
-class SessionResumeResult(IncomingModel):
-    session_id: str
-    message_count: int
-    messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
-    info: SessionLiveInfo
-    stored_session_id: str | None = None
-    resumed: str | None = None
-    session_key: str | None = None
-    messages_omitted: bool | None = None
-    hydrating: bool | None = None
-    running: bool | None = None
-    turn_started_at: float | None = None
-    started_at: float | None = None
-    status: str | None = None
-    inflight: InflightTurn | None = None
-    queued: QueuedPrompt | None = None
-    pending_approval: PendingApproval | None = None
-    open_requests: Annotated[
-        list[OpenRequestEntry] | None, Field(title="Open Requests")
-    ] = None
-    pending_connection: ConnectionRequestPayload | None = None
-    todo_state: TodoState | None = None
-    auto_continue: AutoContinue | None = None
-
-
 class SessionUndoResult(IncomingModel):
     removed: int
     undo_hint: UndoRollbackHint | None = None
@@ -1361,14 +1213,6 @@ class SessionControlReadResult(IncomingModel):
 class SessionControlResult(IncomingModel):
     control: SessionControlSnapshot
     dispatch: SessionControlDispatch
-
-
-class SessionCreateResult(IncomingModel):
-    session_id: str
-    stored_session_id: str
-    message_count: int
-    messages: Annotated[list[TranscriptMessage], Field(title="Messages")]
-    info: SessionLiveInfo
 
 
 class StoredTranscriptResult(IncomingModel):

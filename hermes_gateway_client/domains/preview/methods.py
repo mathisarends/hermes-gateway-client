@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import TaskIdResult
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import PreviewRestartParams
 
@@ -31,7 +31,8 @@ class PreviewMethods:
         up."""
         return await self._call(
             PreviewCommand.RESTART,
-            Schema(PreviewRestartParams, TaskIdResult),
+            PreviewRestartParams,
+            TaskIdResult,
             timeout,
             session_id=session_id,
             url=url,

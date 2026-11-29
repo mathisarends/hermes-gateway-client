@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import RpcCaller, Schema
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import BrowserManageParams, BrowserManageResult
 
@@ -30,7 +30,8 @@ class BrowserMethods:
         narrate a connect."""
         return await self._call(
             BrowserCommand.MANAGE,
-            Schema(BrowserManageParams, BrowserManageResult),
+            BrowserManageParams,
+            BrowserManageResult,
             timeout,
             action=action,
             url=url,

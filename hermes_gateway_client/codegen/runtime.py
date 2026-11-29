@@ -6,12 +6,16 @@ from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
 
-from .contract import identifier, models_module
+from .contract import CANONICAL_METHODS, identifier, models_module
 from .failures import UnsupportedContractError
 
 PACKAGE = "hermes_gateway_client"
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 _OLDEST_RELEASE = "v0.23.1"
+# The methods that sessions and turns call with the schema of a session authority.
+_AUTHORITY_METHODS = frozenset(
+    {"approval.respond", "clarify.respond", "prompt.submit", "session.create"}
+)
 _ABSOLUTE_IMPORT = re.compile(
     rf"^(\s*from ){PACKAGE}((?:\.\w+)*) import ", re.MULTILINE
 )
@@ -53,6 +57,18 @@ def relocate_models(path: Path, source: str, locations: dict[str, str]) -> str:
         )
         raise UnsupportedContractError(message)
     return "\n".join(lines) + "\n"
+
+
+def require_session_authority(contract: dict) -> None:
+    """Refuse a contract whose gateway cannot run sessions for the client."""
+    served = {method["name"] for method in contract.get(CANONICAL_METHODS, [])}
+    if missing := _AUTHORITY_METHODS - served:
+        message = (
+            "In this Hermes revision, no session authority serves "
+            f"{', '.join(sorted(missing))}, which the client runtime needs. "
+            f"The oldest supported release is {_OLDEST_RELEASE}"
+        )
+        raise UnsupportedContractError(message)
 
 
 def require_free_names(methods: Iterable[str]) -> None:
