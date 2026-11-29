@@ -153,7 +153,6 @@ async def test_stalled_event_consumer_closes_connection():
     gateway = FakeGateway()
     transport = await gateway.open(gateway.connection)
     ready = decode(await transport.recv())
-    errors = asyncio.Queue()
     started = asyncio.Event()
 
     async def event(_frame):
@@ -164,12 +163,7 @@ async def test_stalled_event_consumer_closes_connection():
         raise AssertionError(frame)
 
     channel = Channel(
-        transport,
-        on_event=event,
-        on_request=request,
-        on_error=errors.put_nowait,
-        queue_size=1,
-        stall_timeout=0.05,
+        transport, on_event=event, on_request=request, queue_size=1, stall_timeout=0.05
     )
     channel.start(ready, heartbeat=False)
     try:
@@ -180,23 +174,27 @@ async def test_stalled_event_consumer_closes_connection():
             gateway.event("message.delta", {"text": "part"})
         with pytest.raises(GatewayDisconnectedError):
             await asyncio.wait_for(pending, 1)
-        await asyncio.wait_for(errors.get(), 1)
     finally:
         await channel.close()
 
 
-async def test_connect_registers_server_handlers_before_handshake():
+@pytest.mark.parametrize(
+    ("method", "params"),
+    [
+        ("approval", {"session_id": "s", "request_id": "r"}),
+        ("clarify", {"session_id": "s", "questions": []}),
+        ("window.read", {}),
+        ("future.request", {}),
+    ],
+)
+async def test_unhandled_server_request_returns_method_not_found(method, params):
     gateway = FakeGateway()
-
-    async def approve(_req):
-        return ApprovalResult(choice="deny")
-
-    async with HermesGatewayClient.connect(
-        gateway.connection,
-        handlers={"approval": approve},
-        transport_factory=gateway.open,
+    async with (
+        asyncio.timeout(5),
+        HermesGatewayClient.connect(gateway.connection, transport_factory=gateway.open),
     ):
         await gateway.receive()
-        gateway.request("srq-1", "approval", {"session_id": "s", "request_id": "r"})
-        reply = await asyncio.wait_for(gateway.receive(), 1)
-        assert reply["result"] == {"choice": "deny"}
+        gateway.request("srq-1", method, params)
+        reply = await gateway.receive()
+        assert reply["id"] == "srq-1"
+        assert reply["error"]["code"] == -32601

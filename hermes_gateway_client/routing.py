@@ -62,10 +62,6 @@ class TurnRouter:
             self._draining[session_id] = feed.admission_id
         await feed.close()
 
-    def has_turn(self, session_id: str) -> bool:
-        """Whether a turn is currently consuming this session's requests."""
-        return session_id in self._active
-
     async def dispatch(
         self, envelope: Frame, payload: GatewayEvent | Exception | None
     ) -> None:

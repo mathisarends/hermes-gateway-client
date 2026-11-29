@@ -79,9 +79,9 @@ Run `hermes-gateway-codegen diff src/app/hermes` on a schedule to learn about ne
 
 ## Events and gateway methods
 
-`hermes_gateway_client.events.GatewayEvent` is a Pydantic union discriminated by `type`. All 80 variants have a named `EventType` member, a typed payload and session metadata. For example, `EventType.CONNECTION_UPDATE.value` is `"connection.update"`. Use `client.events()` to iterate over known notifications across the connection. A prompt yields `TurnEvent`, which also includes answerable approval and clarification requests. Pass an async `on_event` callback to `connect` for raw envelopes, including unknown event types.
+`hermes_gateway_client.events.GatewayEvent` is a Pydantic union discriminated by `type`. All 80 variants have a named `EventType` member, a typed payload and session metadata. For example, `EventType.CONNECTION_UPDATE.value` is `"connection.update"`. Use `client.events()` to iterate over known notifications across the connection. A prompt yields `TurnEvent`, which also includes answerable approval and clarification requests.
 
-The client advertises server-request support during the handshake. Approvals and questions for an active turn go to its iterator. For other requests, pass the optional typed `handlers` mapping to `connect`. The gateway's handshake response is available as `client.capabilities` and its initial settings as `client.ready`. To identify your application, call `client.client.capabilities(client=...)` after connecting. When heartbeat support is advertised, the client pings every 15 seconds and closes the connection after 45 seconds without a response.
+The client advertises server-request support during the handshake. Approvals and questions for an active turn go to its iterator. The client replies with JSON-RPC method-not-found for other inbound requests or when the session has no active turn. The gateway's handshake response is available as `client.capabilities` and its initial settings as `client.ready`. To identify your application, call `client.client.capabilities(client=...)` after connecting. When heartbeat support is advertised, the client pings every 15 seconds and closes the connection after 45 seconds without a response.
 
 The generated RPC namespaces expose the entire contract. For example, use `await client.session.list(limit=5)` to list sessions or `await client.session.events_since(session_id="s", last_seen=0, replay_epoch="epoch")` for replay. Pass request fields as keyword arguments, for example `await client.voice.tts(text="Hello")`. Omitted fields stay absent on the wire. Explicit `None` sends JSON null when the contract permits it. Methods accept a per-call `timeout`. For `cli.exec`, `timeout` is a gateway parameter and `rpc_timeout` controls the client deadline. Request and result models live next to their namespace, for example `hermes_gateway_client.domains.voice.models`. The negotiated `client.dialect` determines which schema applies to direct calls. Use `await client.call(method, params)` for plugin RPCs.
 
@@ -98,7 +98,7 @@ The contract covers every Hermes host and does not say which of them serves a me
 | `GatewayRPCError` | The server returned a JSON-RPC error with `code`, `message`, and `data`. |
 | `GatewayProtocolError` | The client received an invalid frame. For model validation failures, `validation_error` holds the Pydantic error and `frame` holds the received frame. |
 
-If the outcome is unknown, retry only idempotent requests. Pass a synchronous `on_error` callback to observe errors from event processing, server request handlers, and background tasks.
+If the outcome is unknown, retry only idempotent requests. The client reports background failures through the exception handler of the running asyncio event loop.
 
 ## Development
 
