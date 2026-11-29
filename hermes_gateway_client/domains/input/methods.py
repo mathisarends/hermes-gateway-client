@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import InputDetectDropParams, InputDetectDropResult
 
@@ -13,8 +13,8 @@ class InputCommand(StrEnum):
 
 
 class InputMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def detect_drop(
         self,
@@ -26,9 +26,10 @@ class InputMethods:
     ) -> InputDetectDropResult:
         """Recognise a terminal file drop pasted into the composer and turn it into
         an attachment."""
-        return await self._executor.call(
+        return await self._call(
             InputCommand.DETECT_DROP,
-            Contract(InputDetectDropParams, InputDetectDropResult),
+            InputDetectDropParams,
+            InputDetectDropResult,
             timeout,
             session_id=session_id,
             profile=profile,

@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import I18nCatalogParams, I18nCatalogResult, I18nLanguagesResult
 
@@ -16,8 +16,8 @@ class I18nCommand(StrEnum):
 
 
 class I18nMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def catalog(
         self,
@@ -29,9 +29,10 @@ class I18nMethods:
     ) -> I18nCatalogResult:
         """Pack + overlay messages for one language and surface; the renderer
         merges them over its bundled catalog."""
-        return await self._executor.call(
+        return await self._call(
             I18nCommand.CATALOG,
-            Contract(I18nCatalogParams, I18nCatalogResult),
+            I18nCatalogParams,
+            I18nCatalogResult,
             timeout,
             lang=lang,
             profile=profile,
@@ -43,9 +44,10 @@ class I18nMethods:
     ) -> I18nLanguagesResult:
         """Every language some layer supplies (bundled ∪ user overlay ∪ plugin
         packs), en first."""
-        return await self._executor.call(
+        return await self._call(
             I18nCommand.LANGUAGES,
-            Contract(ProfileParams, I18nLanguagesResult),
+            ProfileParams,
+            I18nLanguagesResult,
             timeout,
             profile=profile,
         )

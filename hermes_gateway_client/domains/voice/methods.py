@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     VoiceRecordParams,
@@ -23,8 +23,8 @@ class VoiceCommand(StrEnum):
 
 
 class VoiceMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def record(
         self,
@@ -36,9 +36,10 @@ class VoiceMethods:
     ) -> VoiceRecordResult:
         """VAD-bounded push-to-talk; the transcript arrives as a voice.transcript
         event."""
-        return await self._executor.call(
+        return await self._call(
             VoiceCommand.RECORD,
-            Contract(VoiceRecordParams, VoiceRecordResult),
+            VoiceRecordParams,
+            VoiceRecordResult,
             timeout,
             action=action,
             session_id=session_id,
@@ -53,9 +54,10 @@ class VoiceMethods:
         timeout: float = 30,
     ) -> VoiceToggleResult:
         """/voice parity: report, flip voice mode on/off, or toggle speech output."""
-        return await self._executor.call(
+        return await self._call(
             VoiceCommand.TOGGLE,
-            Contract(VoiceToggleParams, VoiceToggleResult),
+            VoiceToggleParams,
+            VoiceToggleResult,
             timeout,
             action=action,
             profile=profile,
@@ -65,9 +67,10 @@ class VoiceMethods:
         self, *, text: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> VoiceTtsResult:
         """Speak text through the backend TTS engine (barge-in aware)."""
-        return await self._executor.call(
+        return await self._call(
             VoiceCommand.TTS,
-            Contract(VoiceTtsParams, VoiceTtsResult),
+            VoiceTtsParams,
+            VoiceTtsResult,
             timeout,
             text=text,
             profile=profile,

@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     BillingAutoReloadParams,
@@ -30,8 +30,8 @@ class BillingCommand(StrEnum):
 
 
 class BillingMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def auto_reload(
         self,
@@ -44,9 +44,10 @@ class BillingMethods:
     ) -> BillingMutationResult:
         """Enable/disable auto top-up with its threshold and reload amount
         (billing:manage)."""
-        return await self._executor.call(
+        return await self._call(
             BillingCommand.AUTO_RELOAD,
-            Contract(BillingAutoReloadParams, BillingMutationResult),
+            BillingAutoReloadParams,
+            BillingMutationResult,
             timeout,
             profile=profile,
             enabled=enabled,
@@ -63,9 +64,10 @@ class BillingMethods:
         timeout: float = 30,
     ) -> BillingChargeResult:
         """Start a one-off top-up charge (billing:manage, idempotent)."""
-        return await self._executor.call(
+        return await self._call(
             BillingCommand.CHARGE,
-            Contract(BillingChargeParams, BillingChargeResult),
+            BillingChargeParams,
+            BillingChargeResult,
             timeout,
             profile=profile,
             amount_usd=amount_usd,
@@ -80,9 +82,10 @@ class BillingMethods:
         timeout: float = 30,
     ) -> BillingChargeStatusResult:
         """Poll one charge by id."""
-        return await self._executor.call(
+        return await self._call(
             BillingCommand.CHARGE_STATUS,
-            Contract(BillingChargeStatusParams, BillingChargeStatusResult),
+            BillingChargeStatusParams,
+            BillingChargeStatusResult,
             timeout,
             profile=profile,
             charge_id=charge_id,
@@ -96,9 +99,10 @@ class BillingMethods:
         timeout: float = 30,
     ) -> BillingMutationResult:
         """Window plans: turn 'Keep going on credits' on/off (billing:manage)."""
-        return await self._executor.call(
+        return await self._call(
             BillingCommand.KEEP_GOING_ON_CREDITS,
-            Contract(BillingKeepGoingOnCreditsParams, BillingMutationResult),
+            BillingKeepGoingOnCreditsParams,
+            BillingMutationResult,
             timeout,
             profile=profile,
             enabled=enabled,
@@ -109,9 +113,10 @@ class BillingMethods:
     ) -> BillingStateResult:
         """Read-only billing view (no scope); the Nous free tier is answered
         locally without a portal call."""
-        return await self._executor.call(
+        return await self._call(
             BillingCommand.STATE,
-            Contract(ProfileParams, BillingStateResult),
+            ProfileParams,
+            BillingStateResult,
             timeout,
             profile=profile,
         )
@@ -125,9 +130,10 @@ class BillingMethods:
     ) -> BillingStepUpResult:
         """Run the billing:manage device flow; the URL/code arrive via
         billing.step_up.verification."""
-        return await self._executor.call(
+        return await self._call(
             BillingCommand.STEP_UP,
-            Contract(BillingStepUpParams, BillingStepUpResult),
+            BillingStepUpParams,
+            BillingStepUpResult,
             timeout,
             profile=profile,
             session_id=session_id,

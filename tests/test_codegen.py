@@ -68,6 +68,12 @@ def test_a_generated_package_stands_alone_under_its_own_name(package):
     assert result.stdout.strip() == "[]"
 
 
+def test_only_the_schema_a_session_authority_serves_is_generated(package):
+    models = (package / "domains" / "prompt" / "models.py").read_text("utf-8")
+    assert "class CanonicalSubmitParams(" in models
+    assert "class PromptSubmitParams(" not in models
+
+
 @pytest.mark.parametrize("command", [("check",), ("format", "--check")])
 def test_generated_code_satisfies_the_strictest_ruff_settings(package, command):
     arguments = ["--isolated", "--line-length", "40", str(package)]
@@ -129,11 +135,36 @@ def test_handwritten_modules_are_never_overwritten(tmp_path, contract):
     assert [path.name for path in package.iterdir()] == ["client.py"]
 
 
-def test_an_unsupported_release_leaves_nothing_behind(tmp_path, contract):
+def without_session_authority(contract):
+    del contract["x-canonical-methods"]
+
+
+def without_canonical_submit(contract):
+    methods = contract["x-canonical-methods"]
+    methods[:] = [entry for entry in methods if entry["name"] != "prompt.submit"]
+
+
+def without_pending_prompts(contract):
+    schemas = contract["components"]["schemas"]
+    schemas["OtherPrompt"] = schemas.pop("CanonicalPendingPrompt")
+    old, new = "schemas/CanonicalPendingPrompt", "schemas/OtherPrompt"
+    renamed = json.dumps(contract).replace(old, new)
+    contract.update(json.loads(renamed))
+
+
+@pytest.mark.parametrize(
+    ("remove", "reason"),
+    [
+        (without_session_authority, "no session authority serves approval.respond"),
+        (without_canonical_submit, "no session authority serves prompt.submit"),
+        (without_pending_prompts, "does not define CanonicalPendingPrompt"),
+    ],
+)
+def test_an_unsupported_release_leaves_nothing_behind(
+    tmp_path, contract, remove, reason
+):
     older = json.loads(contract.read_bytes())
-    del older["x-canonical-methods"]
-    schemas = older["components"]["schemas"]
-    schemas.pop("CanonicalSubmitResult")
+    remove(older)
     path = tmp_path / "contract.json"
     path.write_text(json.dumps(older), "utf-8")
     package = tmp_path / "hermes"
@@ -141,8 +172,35 @@ def test_an_unsupported_release_leaves_nothing_behind(tmp_path, contract):
         "generate", package, "--version", "v0.22.1", "--contract", path
     )
     assert status == FAILED
-    assert "does not define CanonicalSubmitResult" in output
+    assert reason in output
     assert "v0.23.1" in output
+    assert not package.exists()
+
+
+@pytest.mark.parametrize(
+    ("method", "name"),
+    [
+        pytest.param("sessions.list", "sessions", id="instance attribute"),
+        pytest.param("capabilities.list", "capabilities", id="class attribute"),
+        pytest.param("events.list", "events", id="method"),
+        pytest.param("call_untyped", "call_untyped", id="root method"),
+        pytest.param("ping.status", "ping", id="root method of the contract"),
+    ],
+)
+def test_names_that_would_shadow_a_client_member_are_refused(
+    tmp_path, contract, method, name
+):
+    extended = json.loads(contract.read_bytes())
+    (ping,) = (entry for entry in extended["methods"] if entry["name"] == "ping")
+    extended["methods"].append({**ping, "name": method})
+    path = tmp_path / "contract.json"
+    path.write_text(json.dumps(extended), "utf-8")
+    package = tmp_path / "hermes"
+    status, output = codegen(
+        "generate", package, "--version", "v0.23.5", "--contract", path
+    )
+    assert status == FAILED
+    assert output.rstrip().endswith(f"on the client: {name}")
     assert not package.exists()
 
 
@@ -182,6 +240,18 @@ def test_changes_list_what_moved_on_the_wire_and_ignore_wording():
         "- changed `b`: params (~item), result (~item)",
         "",
     ]
+
+
+def test_changes_ignore_what_a_session_authority_replaces():
+    def served(legacy):
+        contract = json.loads(described(names=["a"], Params=legacy, Own={}))
+        own = {"$ref": "#/components/schemas/Own"}
+        entry = {"name": "a", "params": [{"schema": own}], "result": {"schema": own}}
+        return json.dumps(contract | {"x-canonical-methods": [entry]}).encode()
+
+    before = served({"properties": {"item": {"type": "string"}}})
+    after = served({"properties": {"item": {"type": "integer"}}})
+    assert contract_changes(before, after) == []
 
 
 def test_changes_follow_recursive_schemas():

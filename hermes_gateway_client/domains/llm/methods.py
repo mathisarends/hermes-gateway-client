@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import LlmOneshotParams, LlmOneshotResult
 
@@ -14,8 +14,8 @@ class LlmCommand(StrEnum):
 
 
 class LlmMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def oneshot(
         self,
@@ -33,9 +33,10 @@ class LlmMethods:
     ) -> LlmOneshotResult:
         """Stateless one-shot LLM completion (titles, ideas) on the session's or
         the task backend."""
-        return await self._executor.call(
+        return await self._call(
             LlmCommand.ONESHOT,
-            Contract(LlmOneshotParams, LlmOneshotResult),
+            LlmOneshotParams,
+            LlmOneshotResult,
             timeout,
             profile=profile,
             template=template,

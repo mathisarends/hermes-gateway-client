@@ -17,12 +17,6 @@ class AccountOwner(BaseModel):
     type: Literal[OwnerType.ACCOUNT]
 
 
-class ApprovalChoice(RootModel[Literal["once", "session", "always", "deny"]]):
-    root: Annotated[
-        Literal["once", "session", "always", "deny"], Field(title="ApprovalChoice")
-    ]
-
-
 class AttachedImageResult(IncomingModel):
     name: str | None = None
     width: int | None = None

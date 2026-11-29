@@ -5,10 +5,9 @@ from typing import Any
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import OkResult
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
-    BotRelayDeliverParams,
     BotRelayDeliverResult,
     BotRelayOutboxDrainParams,
     BotRelayOutboxDrainResult,
@@ -32,8 +31,8 @@ class BotRelayCommand(StrEnum):
 
 
 class BotRelayMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def cancel(
         self,
@@ -43,9 +42,10 @@ class BotRelayMethods:
         author_id: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> CanonicalBotCancelResult:
-        return await self._executor.call_canonical(
+        return await self._call(
             BotRelayCommand.CANCEL,
-            Contract(CanonicalBotCancelParams, CanonicalBotCancelResult),
+            CanonicalBotCancelParams,
+            CanonicalBotCancelResult,
             timeout,
             id=id,
             profile=profile,
@@ -55,30 +55,22 @@ class BotRelayMethods:
     async def deliver(
         self,
         *,
-        id: str,
         message: str,
+        id: str,
         profile: str | None | MISSING = MISSING,
-        from_profile: str | None | MISSING = MISSING,
-        from_handle: str | None | MISSING = MISSING,
-        from_connection: str | None | MISSING = MISSING,
         session_id: str | None | MISSING = MISSING,
         author: dict[str, Any] | None | MISSING = MISSING,
         notification_category: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> BotRelayDeliverResult:
-        """Forward an identified DM to the target profile's authority and return
-        its delivery receipt."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             BotRelayCommand.DELIVER,
-            Contract(BotRelayDeliverParams, BotRelayDeliverResult),
-            Contract(CanonicalBotDeliverParams, BotRelayDeliverResult),
+            CanonicalBotDeliverParams,
+            BotRelayDeliverResult,
             timeout,
-            id=id,
             message=message,
+            id=id,
             profile=profile,
-            from_profile=from_profile,
-            from_handle=from_handle,
-            from_connection=from_connection,
             session_id=session_id,
             author=author,
             notification_category=notification_category,
@@ -89,9 +81,10 @@ class BotRelayMethods:
     ) -> BotRelayOutboxDrainResult:
         """Atomically claim every pending cross-connection envelope queued on this
         gateway."""
-        return await self._executor.call(
+        return await self._call(
             BotRelayCommand.OUTBOX_DRAIN,
-            Contract(BotRelayOutboxDrainParams, BotRelayOutboxDrainResult),
+            BotRelayOutboxDrainParams,
+            BotRelayOutboxDrainResult,
             timeout,
             profile=profile,
         )
@@ -108,9 +101,10 @@ class BotRelayMethods:
     ) -> OkResult:
         """Write a relayed reply and/or typed error for an envelope so the sender-
         side waiter resolves."""
-        return await self._executor.call(
+        return await self._call(
             BotRelayCommand.REPLY,
-            Contract(BotRelayReplyParams, OkResult),
+            BotRelayReplyParams,
+            OkResult,
             timeout,
             id=id,
             profile=profile,
@@ -128,9 +122,10 @@ class BotRelayMethods:
     ) -> BotRelayRosterSyncResult:
         """Replace this gateway's view of agents on other connections; answers the
         accepted row count."""
-        return await self._executor.call(
+        return await self._call(
             BotRelayCommand.ROSTER_SYNC,
-            Contract(BotRelayRosterSyncParams, BotRelayRosterSyncResult),
+            BotRelayRosterSyncParams,
+            BotRelayRosterSyncResult,
             timeout,
             profile=profile,
             agents=agents,
@@ -147,9 +142,10 @@ class BotRelayMethods:
         notification_category: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> BotRelayDeliverResult:
-        return await self._executor.call_canonical(
+        return await self._call(
             BotRelayCommand.SETTLE,
-            Contract(CanonicalBotDeliverParams, BotRelayDeliverResult),
+            CanonicalBotDeliverParams,
+            BotRelayDeliverResult,
             timeout,
             message=message,
             id=id,

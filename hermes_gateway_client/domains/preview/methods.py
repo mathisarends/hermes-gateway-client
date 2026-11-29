@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import TaskIdResult
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import PreviewRestartParams
 
@@ -14,8 +14,8 @@ class PreviewCommand(StrEnum):
 
 
 class PreviewMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def restart(
         self,
@@ -29,9 +29,10 @@ class PreviewMethods:
     ) -> TaskIdResult:
         """Spawn a hidden agent that brings the desktop preview's dev server back
         up."""
-        return await self._executor.call(
+        return await self._call(
             PreviewCommand.RESTART,
-            Contract(PreviewRestartParams, TaskIdResult),
+            PreviewRestartParams,
+            TaskIdResult,
             timeout,
             session_id=session_id,
             url=url,

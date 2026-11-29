@@ -50,18 +50,6 @@ class CanonicalRoomAttemptParams(RequestParams):
     execution_generation: int
 
 
-class GroupsApproveParams(RequestParams):
-    profile: str | None = None
-    room_id: str
-    member_id: str
-    task_id: str
-    execution_generation: int
-    choice: Annotated[
-        Literal["once", "session", "always", "deny"], Field(title="ApprovalChoice")
-    ]
-    request_id: str
-
-
 class GroupsApproveResult(IncomingModel):
     approved: bool = True
     result: dict[str, Any]
@@ -152,41 +140,12 @@ class GroupsLogParams(RequestParams):
     include_disbanded: bool | None = None
 
 
-class GroupsPeerInviteParams(RequestParams):
-    profile: str | None = None
-    room_id: str | None = None
-    home_install_id: str | None = None
-    authority_gateway_id: str | None = None
-    authority_epoch: int | None = None
-    member_id: str | None = None
-    grant_id: str | None = None
-    ttl_seconds: float | None = None
-    status_ttl_seconds: float | None = None
-
-
-class GroupsPeerRegisterParams(RequestParams):
-    profile: str | None = None
-    room_id: str
-    member_id: str
-    target_url: str
-    target_profile: str
-    grant: str
-    catalog: dict[str, Any]
-    cancellation_scope_id: str | None = None
-    trace_id: str | None = None
-
-
 class GroupsPeerRegisterResult(IncomingModel):
     registered: bool = True
     mode: str
     transport_security: str
     target_install_id: str
     target_profile: str
-
-
-class GroupsPeerRevokeParams(RequestParams):
-    profile: str | None = None
-    grant: str
 
 
 class GroupsPeerRevokeResult(IncomingModel):
@@ -220,14 +179,6 @@ class GroupsRenameParams(RequestParams):
 class GroupsReplicaStateParams(RequestParams):
     profile: str | None = None
     room_id: str
-
-
-class GroupsRetryParams(RequestParams):
-    profile: str | None = None
-    room_id: str
-    task_id: str
-    member_id: str | None = None
-    execution_generation: int | None = None
 
 
 class GroupsSendParams(RequestParams):
@@ -394,14 +345,6 @@ class GroupsContextResult(IncomingModel):
 class GroupsContinueResult(IncomingModel):
     continued: bool = True
     event: RoomEvent
-
-
-class GroupsCreateParams(RequestParams):
-    profile: str | None = None
-    room_id: str
-    name: str
-    members: Annotated[list[RoomMemberInput], Field(title="Members")]
-    authority_gateway_id: str | None = None
 
 
 class GroupsDisbandResult(IncomingModel):

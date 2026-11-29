@@ -19,6 +19,12 @@ class ApprovalCancelledPayload(IncomingModel):
     request_ids: Annotated[list[str], Field(title="Request Ids")]
 
 
+class ApprovalChoice(RootModel[Literal["once", "session", "always", "deny"]]):
+    root: Annotated[
+        Literal["once", "session", "always", "deny"], Field(title="ApprovalChoice")
+    ]
+
+
 class ApprovalKind(RootModel[Literal["command", "access", "network"]]):
     root: Annotated[
         Literal["command", "access", "network"], Field(title="ApprovalKind")
@@ -60,19 +66,6 @@ class ApprovalRequestParams(IncomingModel):
     host: str | None = None
     label: str | None = None
     risk: str | None = None
-
-
-class ApprovalRespondParams(RequestParams):
-    session_id: str
-    profile: str | None = None
-    choice: str | None = None
-    all: bool | None = None
-    request_id: str | None = None
-    reason: str | None = None
-
-
-class ApprovalRespondResult(IncomingModel):
-    resolved: int
 
 
 class ApprovalResult(BaseModel):

@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     DisplayInstallResult,
@@ -35,17 +35,18 @@ class DisplayCommand(StrEnum):
 
 
 class DisplayMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def install(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> DisplayInstallResult:
         """Run the distro package install on the gateway host; progress streams as
         display.install.log/.done."""
-        return await self._executor.call(
+        return await self._call(
             DisplayCommand.INSTALL,
-            Contract(ProfileParams, DisplayInstallResult),
+            ProfileParams,
+            DisplayInstallResult,
             timeout,
             profile=profile,
         )
@@ -60,9 +61,10 @@ class DisplayMethods:
     ) -> DisplayLeaseResult:
         """Take over: the human named by a viewer id this connection minted
         controls the screen."""
-        return await self._executor.call(
+        return await self._call(
             DisplayCommand.LEASE_ACQUIRE,
-            Contract(DisplayLeaseAcquireParams, DisplayLeaseResult),
+            DisplayLeaseAcquireParams,
+            DisplayLeaseResult,
             timeout,
             viewer_id=viewer_id,
             profile=profile,
@@ -79,9 +81,10 @@ class DisplayMethods:
     ) -> DisplayLeaseResult:
         """Hand back. Without a viewer id the release is refused while a human
         holds unless force."""
-        return await self._executor.call(
+        return await self._call(
             DisplayCommand.LEASE_RELEASE,
-            Contract(DisplayLeaseReleaseParams, DisplayLeaseResult),
+            DisplayLeaseReleaseParams,
+            DisplayLeaseResult,
             timeout,
             profile=profile,
             viewer_id=viewer_id,
@@ -97,9 +100,10 @@ class DisplayMethods:
     ) -> DisplayObserveResult:
         """Mint a single-use ticket for /api/display/ws and the server-minted
         viewer id for this connection."""
-        return await self._executor.call(
+        return await self._call(
             DisplayCommand.OBSERVE,
-            Contract(DisplayObserveParams, DisplayObserveResult),
+            DisplayObserveParams,
+            DisplayObserveResult,
             timeout,
             profile=profile,
             viewer_id=viewer_id,
@@ -110,20 +114,18 @@ class DisplayMethods:
     ) -> DisplayStatus:
         """Start this profile's Xvnc + Xfce (idempotent); blocks until the display
         is published."""
-        return await self._executor.call(
-            DisplayCommand.START,
-            Contract(ProfileParams, DisplayStatus),
-            timeout,
-            profile=profile,
+        return await self._call(
+            DisplayCommand.START, ProfileParams, DisplayStatus, timeout, profile=profile
         )
 
     async def status(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> DisplayStatus:
         """Runtime + lease snapshot for this profile's screen."""
-        return await self._executor.call(
+        return await self._call(
             DisplayCommand.STATUS,
-            Contract(ProfileParams, DisplayStatus),
+            ProfileParams,
+            DisplayStatus,
             timeout,
             profile=profile,
         )
@@ -137,9 +139,10 @@ class DisplayMethods:
     ) -> DisplayStopResult:
         """Stop the screen. Refused (5300, code viewer_mismatch) while a human
         holds unless force."""
-        return await self._executor.call(
+        return await self._call(
             DisplayCommand.STOP,
-            Contract(DisplayStopParams, DisplayStopResult),
+            DisplayStopParams,
+            DisplayStopResult,
             timeout,
             profile=profile,
             force=force,
@@ -154,9 +157,10 @@ class DisplayMethods:
     ) -> DisplaySwitchSandboxImageResult:
         """Decide the pending default sandbox image switch for this profile;
         refused when none is pending."""
-        return await self._executor.call(
+        return await self._call(
             DisplayCommand.SWITCHSANDBOXIMAGE,
-            Contract(DisplaySwitchSandboxImageParams, DisplaySwitchSandboxImageResult),
+            DisplaySwitchSandboxImageParams,
+            DisplaySwitchSandboxImageResult,
             timeout,
             profile=profile,
             approve=approve,
@@ -166,9 +170,10 @@ class DisplayMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> DisplayThumbnailResult:
         """One JPEG grab of the bot's screen; read-only, never changes the lease."""
-        return await self._executor.call(
+        return await self._call(
             DisplayCommand.THUMBNAIL,
-            Contract(ProfileParams, DisplayThumbnailResult),
+            ProfileParams,
+            DisplayThumbnailResult,
             timeout,
             profile=profile,
         )

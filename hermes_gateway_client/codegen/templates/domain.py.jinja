@@ -1,9 +1,9 @@
 {% from "methods.py.jinja" import method %}
 import builtins
 from enum import StrEnum
-from typing import Any, Literal, overload
+from typing import Any, Literal
 from pydantic import MISSING
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 {% for package, names in imports.items() %}
 from {{ package }} import {{ names | join(", ") }}
 {% endfor %}
@@ -14,8 +14,8 @@ class {{ command }}(StrEnum):
 {% endfor %}
 
 class {{ class_name }}:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
 {% for rpc in methods %}
 {{ method(rpc, command, "list" in methods | map(attribute="function") | list) }}

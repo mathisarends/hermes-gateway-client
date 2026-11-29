@@ -5,7 +5,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     ActiveIdResult,
@@ -53,8 +53,8 @@ class ProjectsCommand(StrEnum):
 
 
 class ProjectsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def add_folder(
         self,
@@ -67,9 +67,10 @@ class ProjectsMethods:
         timeout: float = 30,
     ) -> ProjectResult:
         """Attach a folder to a project (optionally as its primary path)."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.ADD_FOLDER,
-            Contract(ProjectsAddFolderParams, ProjectResult),
+            ProjectsAddFolderParams,
+            ProjectResult,
             timeout,
             id=id,
             path=path,
@@ -88,9 +89,10 @@ class ProjectsMethods:
     ) -> ProjectsPayload:
         """Archive (or with ``restore`` un-archive) a project; answers the full
         listing."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.ARCHIVE,
-            Contract(ProjectsArchiveParams, ProjectsPayload),
+            ProjectsArchiveParams,
+            ProjectsPayload,
             timeout,
             id=id,
             profile=profile,
@@ -114,9 +116,10 @@ class ProjectsMethods:
     ) -> OptionalProjectResult:
         """Create a project from a name + folders; duplicate primary paths are
         refused (5063)."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.CREATE,
-            Contract(ProjectsCreateParams, OptionalProjectResult),
+            ProjectsCreateParams,
+            OptionalProjectResult,
             timeout,
             name=name,
             profile=profile,
@@ -134,9 +137,10 @@ class ProjectsMethods:
         self, *, id: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ProjectsPayload:
         """Delete a project and its folders; answers the full listing."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.DELETE,
-            Contract(ProjectIdParams, ProjectsPayload),
+            ProjectIdParams,
+            ProjectsPayload,
             timeout,
             id=id,
             profile=profile,
@@ -151,9 +155,10 @@ class ProjectsMethods:
     ) -> ProjectsDiscoverReposResult:
         """Repos for the desktop overview: scanned-from-disk (cached) ∪ session-
         derived."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.DISCOVER_REPOS,
-            Contract(ProjectsDiscoverReposParams, ProjectsDiscoverReposResult),
+            ProjectsDiscoverReposParams,
+            ProjectsDiscoverReposResult,
             timeout,
             profile=profile,
             scan=scan,
@@ -168,9 +173,10 @@ class ProjectsMethods:
     ) -> ProjectsForCwdResult:
         """Which project (if any) owns a directory, plus the resolved cwd and its
         git branch."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.FOR_CWD,
-            Contract(ProjectsForCwdParams, ProjectsForCwdResult),
+            ProjectsForCwdParams,
+            ProjectsForCwdResult,
             timeout,
             profile=profile,
             cwd=cwd,
@@ -180,9 +186,10 @@ class ProjectsMethods:
         self, *, id: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ProjectResult:
         """One stored project with its folders."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.GET,
-            Contract(ProjectIdParams, ProjectResult),
+            ProjectIdParams,
+            ProjectResult,
             timeout,
             id=id,
             profile=profile,
@@ -193,9 +200,10 @@ class ProjectsMethods:
     ) -> ProjectsPayload:
         """Every project of the profile (archived included) plus which one is
         active."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.LIST,
-            Contract(ProfileParams, ProjectsPayload),
+            ProfileParams,
+            ProjectsPayload,
             timeout,
             profile=profile,
         )
@@ -210,9 +218,10 @@ class ProjectsMethods:
     ) -> ProjectsProjectSessionsResult:
         """Fully hydrated lanes for one project, from the same grouping as
         projects.tree."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.PROJECT_SESSIONS,
-            Contract(ProjectsProjectSessionsParams, ProjectsProjectSessionsResult),
+            ProjectsProjectSessionsParams,
+            ProjectsProjectSessionsResult,
             timeout,
             project_id=project_id,
             profile=profile,
@@ -229,9 +238,10 @@ class ProjectsMethods:
     ) -> ProjectsRecordReposResult:
         """Persist repo roots found by the client's (desktop-side) scan; return the
         merged list."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.RECORD_REPOS,
-            Contract(ProjectsRecordReposParams, ProjectsRecordReposResult),
+            ProjectsRecordReposParams,
+            ProjectsRecordReposResult,
             timeout,
             profile=profile,
             repos=repos,
@@ -247,9 +257,10 @@ class ProjectsMethods:
         timeout: float = 30,
     ) -> ProjectResult:
         """Detach a folder from a project."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.REMOVE_FOLDER,
-            Contract(ProjectFolderParams, ProjectResult),
+            ProjectFolderParams,
+            ProjectResult,
             timeout,
             id=id,
             path=path,
@@ -264,9 +275,10 @@ class ProjectsMethods:
         timeout: float = 30,
     ) -> ActiveIdResult:
         """Switch (or clear) the active project for the profile."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.SET_ACTIVE,
-            Contract(ProjectsSetActiveParams, ActiveIdResult),
+            ProjectsSetActiveParams,
+            ActiveIdResult,
             timeout,
             profile=profile,
             id=id,
@@ -281,9 +293,10 @@ class ProjectsMethods:
         timeout: float = 30,
     ) -> ProjectResult:
         """Make one attached folder the project's primary path."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.SET_PRIMARY,
-            Contract(ProjectFolderParams, ProjectResult),
+            ProjectFolderParams,
+            ProjectResult,
             timeout,
             id=id,
             path=path,
@@ -300,9 +313,10 @@ class ProjectsMethods:
     ) -> ProjectsTreeResult:
         """Project → repo → lane overview with counts and a few preview sessions
         per project."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.TREE,
-            Contract(ProjectsTreeParams, ProjectsTreeResult),
+            ProjectsTreeParams,
+            ProjectsTreeResult,
             timeout,
             profile=profile,
             preview_limit=preview_limit,
@@ -322,9 +336,10 @@ class ProjectsMethods:
         timeout: float = 30,
     ) -> ProjectResult:
         """Patch a project's display fields; answers the refreshed project."""
-        return await self._executor.call(
+        return await self._call(
             ProjectsCommand.UPDATE,
-            Contract(ProjectsUpdateParams, ProjectResult),
+            ProjectsUpdateParams,
+            ProjectResult,
             timeout,
             id=id,
             profile=profile,

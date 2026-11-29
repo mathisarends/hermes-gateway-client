@@ -5,7 +5,7 @@ from typing import Any
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import PromptResponseResult
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ClarifyLockParams, ClarifyLockResult, ClarifyRespondParams
 
@@ -16,8 +16,8 @@ class ClarifyCommand(StrEnum):
 
 
 class ClarifyMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def lock(
         self,
@@ -28,11 +28,13 @@ class ClarifyMethods:
         profile: str | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> ClarifyLockResult:
-        """Lock one answer of a batch clarify request (editable until every
-        question is locked)."""
-        return await self._executor.call(
+        """Lock one answer of the owner's batch clarify request (editable until
+        every question is locked); only a viewer attached to that session with
+        session:respond may lock."""
+        return await self._call(
             ClarifyCommand.LOCK,
-            Contract(ClarifyLockParams, ClarifyLockResult),
+            ClarifyLockParams,
+            ClarifyLockResult,
             timeout,
             request_id=request_id,
             question_id=question_id,
@@ -51,9 +53,10 @@ class ClarifyMethods:
     ) -> PromptResponseResult:
         """Generation-fenced answer to a pending clarify prompt (empty answer =
         skipped)."""
-        return await self._executor.call_canonical(
+        return await self._call(
             ClarifyCommand.RESPOND,
-            Contract(ClarifyRespondParams, PromptResponseResult),
+            ClarifyRespondParams,
+            PromptResponseResult,
             timeout,
             session_id=session_id,
             execution_generation=execution_generation,

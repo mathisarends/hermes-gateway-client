@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     LearningDetailResult,
@@ -23,16 +23,17 @@ class LearningCommand(StrEnum):
 
 
 class LearningMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def delete(
         self, *, id: str | None | MISSING = MISSING, timeout: float = 30
     ) -> LearningMutationResult:
         """Archive a skill (restorable via curator) or remove a memory chunk."""
-        return await self._executor.call(
+        return await self._call(
             LearningCommand.DELETE,
-            Contract(LearningNodeParams, LearningMutationResult),
+            LearningNodeParams,
+            LearningMutationResult,
             timeout,
             id=id,
         )
@@ -41,9 +42,10 @@ class LearningMethods:
         self, *, id: str | None | MISSING = MISSING, timeout: float = 30
     ) -> LearningDetailResult:
         """Node content (SKILL.md or memory chunk) for an edit prefill."""
-        return await self._executor.call(
+        return await self._call(
             LearningCommand.DETAIL,
-            Contract(LearningNodeParams, LearningDetailResult),
+            LearningNodeParams,
+            LearningDetailResult,
             timeout,
             id=id,
         )
@@ -56,9 +58,10 @@ class LearningMethods:
         timeout: float = 30,
     ) -> LearningMutationResult:
         """Rewrite a node's content (SKILL.md or memory chunk)."""
-        return await self._executor.call(
+        return await self._call(
             LearningCommand.EDIT,
-            Contract(LearningEditParams, LearningMutationResult),
+            LearningEditParams,
+            LearningMutationResult,
             timeout,
             id=id,
             content=content,
@@ -74,9 +77,10 @@ class LearningMethods:
     ) -> LearningFramesResult:
         """Pre-render the /journey timeline (frames + legend/summary) so the TUI
         walks it locally."""
-        return await self._executor.call(
+        return await self._call(
             LearningCommand.FRAMES,
-            Contract(LearningFramesParams, LearningFramesResult),
+            LearningFramesParams,
+            LearningFramesResult,
             timeout,
             cols=cols,
             rows=rows,

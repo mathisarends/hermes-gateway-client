@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     OnboardingRunStateResult,
@@ -25,8 +25,8 @@ class OnboardingCommand(StrEnum):
 
 
 class OnboardingMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def set_run(
         self,
@@ -37,9 +37,10 @@ class OnboardingMethods:
     ) -> OnboardingRunStateResult:
         """Write onboarding.run in the root profile's config.yaml; answers the new
         state."""
-        return await self._executor.call(
+        return await self._call(
             OnboardingCommand.SET_RUN,
-            Contract(OnboardingSetRunParams, OnboardingRunStateResult),
+            OnboardingSetRunParams,
+            OnboardingRunStateResult,
             timeout,
             run=run,
             mark_profile_offered=mark_profile_offered,
@@ -54,9 +55,10 @@ class OnboardingMethods:
     ) -> OnboardingSkipResult:
         """Skip setup: end the session's onboarding run and close the card that
         waits."""
-        return await self._executor.call(
+        return await self._call(
             OnboardingCommand.SKIP,
-            Contract(OnboardingSkipParams, OnboardingSkipResult),
+            OnboardingSkipParams,
+            OnboardingSkipResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -74,9 +76,10 @@ class OnboardingMethods:
     ) -> OnboardingStartResult:
         """Open the onboarding chat in the default profile: create it, write its
         run record and play the opening."""
-        return await self._executor.call(
+        return await self._call(
             OnboardingCommand.START,
-            Contract(OnboardingStartParams, OnboardingStartResult),
+            OnboardingStartParams,
+            OnboardingStartResult,
             timeout,
             rerun=rerun,
             fresh_launch=fresh_launch,
@@ -90,9 +93,10 @@ class OnboardingMethods:
     ) -> OnboardingRunStateResult:
         """Whether desktop first-run onboarding is due, and the chat in progress;
         reads the root profile's config."""
-        return await self._executor.call(
+        return await self._call(
             OnboardingCommand.STATE,
-            Contract(OnboardingStateParams, OnboardingRunStateResult),
+            OnboardingStateParams,
+            OnboardingRunStateResult,
             timeout,
             assume_fresh=assume_fresh,
         )

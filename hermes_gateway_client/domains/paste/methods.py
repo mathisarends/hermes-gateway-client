@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import PasteCollapseParams, PasteCollapseResult
 
@@ -13,16 +13,17 @@ class PasteCommand(StrEnum):
 
 
 class PasteMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def collapse(
         self, *, text: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PasteCollapseResult:
         """Spill a large paste to a file and hand back the inline placeholder."""
-        return await self._executor.call(
+        return await self._call(
             PasteCommand.COLLAPSE,
-            Contract(PasteCollapseParams, PasteCollapseResult),
+            PasteCollapseParams,
+            PasteCollapseResult,
             timeout,
             text=text,
         )

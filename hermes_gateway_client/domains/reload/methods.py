@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ReloadEnvParams, ReloadEnvResult, ReloadMcpParams, ReloadMcpResult
 
@@ -14,8 +14,8 @@ class ReloadCommand(StrEnum):
 
 
 class ReloadMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def env(
         self,
@@ -26,9 +26,10 @@ class ReloadMethods:
     ) -> ReloadEnvResult:
         """Re-read ~/.hermes/.env (CLI /reload parity); built agents keep their
         pool until /new."""
-        return await self._executor.call(
+        return await self._call(
             ReloadCommand.ENV,
-            Contract(ReloadEnvParams, ReloadEnvResult),
+            ReloadEnvParams,
+            ReloadEnvResult,
             timeout,
             session_id=session_id,
             profile=profile,
@@ -45,9 +46,10 @@ class ReloadMethods:
     ) -> ReloadMcpResult:
         """Tear down and rediscover MCP servers for every live session (prompt
         cache is invalidated)."""
-        return await self._executor.call(
+        return await self._call(
             ReloadCommand.MCP,
-            Contract(ReloadMcpParams, ReloadMcpResult),
+            ReloadMcpParams,
+            ReloadMcpResult,
             timeout,
             session_id=session_id,
             confirm=confirm,

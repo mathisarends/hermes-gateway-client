@@ -9,11 +9,6 @@ class CanonicalShellExecParams(RequestParams):
     profile: str | None = None
 
 
-class ShellExecParams(RequestParams):
-    command: str
-    profile: str | None = None
-
-
 class ShellExecResult(IncomingModel):
     stdout: str
     stderr: str

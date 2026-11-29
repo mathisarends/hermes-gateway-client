@@ -6,15 +6,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from hermes_gateway_client.validation import IncomingModel, RequestParams
 
 
-class BotRelayDeliverParams(RequestParams):
-    id: str
-    profile: str
-    message: str
-    from_profile: str | None = None
-    from_handle: str | None = None
-    from_connection: str | None = None
-
-
 class BotRelayDeliverResult(IncomingModel):
     status: str
     delivery_id: str

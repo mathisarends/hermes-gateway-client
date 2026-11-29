@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     VaultAddParams,
@@ -37,8 +37,8 @@ class VaultCommand(StrEnum):
 
 
 class VaultMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def add(
         self,
@@ -51,9 +51,10 @@ class VaultMethods:
         timeout: float = 30,
     ) -> VaultAddResult:
         """Add a login / payment / address item to the local vault."""
-        return await self._executor.call(
+        return await self._call(
             VaultCommand.ADD,
-            Contract(VaultAddParams, VaultAddResult),
+            VaultAddParams,
+            VaultAddResult,
             timeout,
             profile=profile,
             kind=kind,
@@ -67,11 +68,8 @@ class VaultMethods:
     ) -> VaultListResult:
         """Metadata-only listing across the local vault and every unlocked password
         manager."""
-        return await self._executor.call(
-            VaultCommand.LIST,
-            Contract(ProfileParams, VaultListResult),
-            timeout,
-            profile=profile,
+        return await self._call(
+            VaultCommand.LIST, ProfileParams, VaultListResult, timeout, profile=profile
         )
 
     async def lock(
@@ -82,9 +80,10 @@ class VaultMethods:
         timeout: float = 30,
     ) -> VaultLockResult:
         """Forget a manager's session token (every manager when no name is given)."""
-        return await self._executor.call(
+        return await self._call(
             VaultCommand.LOCK,
-            Contract(VaultLockParams, VaultLockResult),
+            VaultLockParams,
+            VaultLockResult,
             timeout,
             profile=profile,
             name=name,
@@ -100,9 +99,10 @@ class VaultMethods:
     ) -> VaultPreviewFillResult:
         """Fill a saved login into the in-app browser tab the renderer pinned
         (never submits)."""
-        return await self._executor.call(
+        return await self._call(
             VaultCommand.PREVIEW_FILL,
-            Contract(VaultPreviewFillParams, VaultPreviewFillResult),
+            VaultPreviewFillParams,
+            VaultPreviewFillResult,
             timeout,
             handle=handle,
             target=target,
@@ -117,9 +117,10 @@ class VaultMethods:
         timeout: float = 30,
     ) -> VaultRemoveResult:
         """Remove a local vault item by id."""
-        return await self._executor.call(
+        return await self._call(
             VaultCommand.REMOVE,
-            Contract(VaultRemoveParams, VaultRemoveResult),
+            VaultRemoveParams,
+            VaultRemoveResult,
             timeout,
             profile=profile,
             id=id,
@@ -135,9 +136,10 @@ class VaultMethods:
     ) -> VaultSourceSetResult:
         """Enable or disable an external password manager (disabling also locks
         it)."""
-        return await self._executor.call(
+        return await self._call(
             VaultCommand.SOURCE_SET,
-            Contract(VaultSourceSetParams, VaultSourceSetResult),
+            VaultSourceSetParams,
+            VaultSourceSetResult,
             timeout,
             profile=profile,
             name=name,
@@ -148,9 +150,10 @@ class VaultMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> VaultSourcesResult:
         """Status of every login source (local vault + detected password managers)."""
-        return await self._executor.call(
+        return await self._call(
             VaultCommand.SOURCES,
-            Contract(ProfileParams, VaultSourcesResult),
+            ProfileParams,
+            VaultSourcesResult,
             timeout,
             profile=profile,
         )
@@ -164,9 +167,10 @@ class VaultMethods:
         timeout: float = 30,
     ) -> VaultUnlockResult:
         """Unlock a password manager for this session with its master password."""
-        return await self._executor.call(
+        return await self._call(
             VaultCommand.UNLOCK,
-            Contract(VaultUnlockParams, VaultUnlockResult),
+            VaultUnlockParams,
+            VaultUnlockResult,
             timeout,
             profile=profile,
             name=name,

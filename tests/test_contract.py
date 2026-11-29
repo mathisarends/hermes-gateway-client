@@ -11,44 +11,35 @@ from hermes_gateway_client.domains import VoiceMethods
 from hermes_gateway_client.domains.a2a.models import A2aForwardParams, A2aForwardResult
 from hermes_gateway_client.domains.approval.models import ApprovalResult
 from hermes_gateway_client.domains.gateway.models import PingParams
-from hermes_gateway_client.domains.models import CanonicalSessionRef
-from hermes_gateway_client.domains.session.models import SeedMessage
+from hermes_gateway_client.domains.models import (
+    CanonicalClientIdentity,
+    CanonicalSessionRef,
+)
 from hermes_gateway_client.events import SERVER_REQUESTS, EventType
 from hermes_gateway_client.facade import GatewayFacade
-from hermes_gateway_client.rpc import Contract, Dialect, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 from hermes_gateway_client.testing import FakeGateway
 from hermes_gateway_client.validation import RequestParams
 
 
 class _RecordedError(Exception):
-    """Stops a generated method once its executor call has been recorded."""
+    """Stops a generated method once its call has been recorded."""
 
 
-class RecordingExecutor(RpcExecutor):
-    """Records the contracts and fields each generated method passes on."""
+class RecordingCaller(RpcCaller):
+    """Records the request model and fields each generated method passes on."""
 
     def __init__(self) -> None:
         async def unused(method: str, params: Any, timeout: float) -> dict[str, Any]:
             raise AssertionError(method, params, timeout)
 
-        super().__init__(unused, Dialect.LEGACY)
-        self.calls: dict[str, tuple[str, tuple[Contract, ...], set[str]]] = {}
+        super().__init__(unused)
+        self.calls: dict[str, tuple[type[RequestParams], type, set[str]]] = {}
 
-    def _record(
-        self, kind: str, method: str, contracts: tuple[Contract, ...], fields: set[str]
-    ):
+    async def __call__(self, method, params, result, _timeout, /, **fields):
         assert method not in self.calls, method
-        self.calls[method] = (kind, contracts, fields)
+        self.calls[method] = (params, result, set(fields))
         raise _RecordedError
-
-    async def call(self, method, contract, _timeout, /, **fields):
-        self._record("any", method, (contract,), set(fields))
-
-    async def call_canonical(self, method, contract, _timeout, /, **fields):
-        self._record("canonical", method, (contract,), set(fields))
-
-    async def call_negotiated(self, method, legacy, canonical, _timeout, /, **fields):
-        self._record("negotiated", method, (legacy, canonical), set(fields))
 
 
 def generated_methods(facade: GatewayFacade):
@@ -63,44 +54,33 @@ def generated_methods(facade: GatewayFacade):
 
 
 async def test_generated_signatures_match_the_schemas_they_send():
-    executor = RecordingExecutor()
-    facade = GatewayFacade(executor)
+    caller = RecordingCaller()
+    facade = GatewayFacade(caller)
     for function in generated_methods(facade):
         signature = inspect.signature(function)
         required = {
             name for name, p in signature.parameters.items() if p.default is p.empty
         }
-        seen = set(executor.calls)
+        seen = set(caller.calls)
         with pytest.raises(_RecordedError):
             await function(**dict.fromkeys(required))
-        (method,) = set(executor.calls) - seen
-        _, contracts, sent = executor.calls[method]
-        schemas = [contract.params for contract in contracts]
-        fields = set().union(*(schema.model_fields for schema in schemas))
+        (method,) = set(caller.calls) - seen
+        schema, result, sent = caller.calls[method]
+        assert issubclass(schema, RequestParams)
+        fields = set(schema.model_fields)
         deadline = "rpc_timeout" if "timeout" in fields else "timeout"
         assert sent == fields, method
         assert signature.parameters.keys() == fields | {deadline}, method
         assert all(p.kind == p.KEYWORD_ONLY for p in signature.parameters.values()), (
             method
         )
-        assert required == set.intersection(
-            *(
-                {
-                    name
-                    for name, field in schema.model_fields.items()
-                    if field.is_required()
-                }
-                for schema in schemas
-            )
-        ), method
-        assert get_type_hints(function).keys() == fields | {deadline, "return"}, method
-        assert all(issubclass(schema, RequestParams) for schema in schemas)
-    kinds = [kind for kind, _, _ in executor.calls.values()]
-    assert {kind: kinds.count(kind) for kind in set(kinds)} == {
-        "any": 244,
-        "canonical": 29,
-        "negotiated": 21,
-    }
+        assert required == {
+            name for name, field in schema.model_fields.items() if field.is_required()
+        }, method
+        hints = get_type_hints(function)
+        assert hints.keys() == fields | {deadline, "return"}, method
+        assert hints["return"] is result, method
+    assert len(caller.calls) == 294
     assert (len(EventType), len(SERVER_REQUESTS)) == (80, 16)
 
 
@@ -113,7 +93,7 @@ async def test_generated_calls_pass_models_and_preserve_wire_fields():
             return {"result": {"enabled": False, "record_key": "v", "tts": False}}
         return {"result": {"blocked": False, "code": 0, "output": ""}}
 
-    facade = GatewayFacade(RpcExecutor(request, Dialect.LEGACY))
+    facade = GatewayFacade(RpcCaller(request))
     assert isinstance(facade.voice, VoiceMethods)
     assert (await facade.voice.toggle()).enabled is False
     await facade.voice.toggle(action="off", profile=None, timeout=8)
@@ -132,7 +112,7 @@ def test_outgoing_models_and_enums():
     with pytest.raises(ValidationError):
         PingParams.model_validate({"surprise": 1})
     with pytest.raises(ValidationError):
-        SeedMessage.model_validate({"role": "user", "surprise": 1})
+        CanonicalClientIdentity.model_validate({"surprise": 1})
 
 
 def test_a2a_models_keep_their_contract_after_inheriting_field_policies():

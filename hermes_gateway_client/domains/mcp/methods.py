@@ -5,7 +5,7 @@ from typing import Any
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     McpCatalogResult,
@@ -43,17 +43,18 @@ class McpCommand(StrEnum):
 
 
 class McpMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def catalog(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> McpCatalogResult:
         """Curated MCP presets with per-profile installed/enabled state and the env
         keys each needs."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.CATALOG,
-            Contract(ProfileParams, McpCatalogResult),
+            ProfileParams,
+            McpCatalogResult,
             timeout,
             profile=profile,
         )
@@ -70,9 +71,10 @@ class McpMethods:
     ) -> McpServersAddResult:
         """Add a server to the profile's config from a catalog preset and/or an
         explicit config."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_ADD,
-            Contract(McpServersAddParams, McpServersAddResult),
+            McpServersAddParams,
+            McpServersAddResult,
             timeout,
             name=name,
             profile=profile,
@@ -86,9 +88,10 @@ class McpMethods:
     ) -> McpServersListResult:
         """Configured MCP servers for the (scoped) profile, secrets redacted to
         env-key names."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_LIST,
-            Contract(ProfileParams, McpServersListResult),
+            ProfileParams,
+            McpServersListResult,
             timeout,
             profile=profile,
         )
@@ -106,9 +109,10 @@ class McpMethods:
         timeout: float = 30,
     ) -> McpOauthCallbackResult:
         """Relay a client-captured redirect into a client_redirect_uri flow."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_OAUTH_CALLBACK,
-            Contract(McpOauthCallbackParams, McpOauthCallbackResult),
+            McpOauthCallbackParams,
+            McpOauthCallbackResult,
             timeout,
             name=name,
             session_id=session_id,
@@ -128,9 +132,10 @@ class McpMethods:
         timeout: float = 30,
     ) -> McpOauthCancelResult:
         """Cancel a flow owned by the resolved profile, waking its callback worker."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_OAUTH_CANCEL,
-            Contract(McpOauthFlowParams, McpOauthCancelResult),
+            McpOauthFlowParams,
+            McpOauthCancelResult,
             timeout,
             name=name,
             session_id=session_id,
@@ -147,9 +152,10 @@ class McpMethods:
     ) -> McpOauthPollResult:
         """Poll a flow; approved persists tokens for the profile and returns the
         probed tools."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_OAUTH_POLL,
-            Contract(McpOauthFlowParams, McpOauthPollResult),
+            McpOauthFlowParams,
+            McpOauthPollResult,
             timeout,
             name=name,
             session_id=session_id,
@@ -166,9 +172,10 @@ class McpMethods:
     ) -> McpOauthStartResult:
         """Begin a PKCE OAuth flow; the client opens auth_url and polls
         mcp.servers.oauth.poll."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_OAUTH_START,
-            Contract(McpOauthStartParams, McpOauthStartResult),
+            McpOauthStartParams,
+            McpOauthStartResult,
             timeout,
             name=name,
             profile=profile,
@@ -179,9 +186,10 @@ class McpMethods:
         self, *, name: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> McpServersRemoveResult:
         """Drop a server from the profile's config.yaml."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_REMOVE,
-            Contract(McpServerNameParams, McpServersRemoveResult),
+            McpServerNameParams,
+            McpServersRemoveResult,
             timeout,
             name=name,
             profile=profile,
@@ -198,9 +206,10 @@ class McpMethods:
     ) -> McpServersSetApiKeyResult:
         """Store a credential in the profile's .env and reference it from the
         server config (header or env)."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_SET_API_KEY,
-            Contract(McpServersSetApiKeyParams, McpServersSetApiKeyResult),
+            McpServersSetApiKeyParams,
+            McpServersSetApiKeyResult,
             timeout,
             name=name,
             value=value,
@@ -213,9 +222,10 @@ class McpMethods:
     ) -> McpServersStatusResult:
         """Cached runtime state per configured server; never connects, probes, or
         starts auth."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_STATUS,
-            Contract(ProfileParams, McpServersStatusResult),
+            ProfileParams,
+            McpServersStatusResult,
             timeout,
             profile=profile,
         )
@@ -225,9 +235,10 @@ class McpMethods:
     ) -> McpServersTestResult:
         """Connect, list tools, disconnect — an OAuth server with no token on disk
         is reported as not ok."""
-        return await self._executor.call(
+        return await self._call(
             McpCommand.SERVERS_TEST,
-            Contract(McpServerNameParams, McpServersTestResult),
+            McpServerNameParams,
+            McpServersTestResult,
             timeout,
             name=name,
             profile=profile,

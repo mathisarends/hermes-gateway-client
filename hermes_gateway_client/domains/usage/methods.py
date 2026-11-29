@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams, UsageModel
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 
 class UsageCommand(StrEnum):
@@ -12,17 +12,14 @@ class UsageCommand(StrEnum):
 
 
 class UsageMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def bars(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> UsageModel:
         """Two-bar dollar usage view shared by /usage, /topup and /subscription;
         fail-open to unavailable."""
-        return await self._executor.call(
-            UsageCommand.BARS,
-            Contract(ProfileParams, UsageModel),
-            timeout,
-            profile=profile,
+        return await self._call(
+            UsageCommand.BARS, ProfileParams, UsageModel, timeout, profile=profile
         )

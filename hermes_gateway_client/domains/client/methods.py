@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import CanonicalClientIdentity
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     ClientActivityParams,
@@ -22,8 +22,8 @@ class ClientCommand(StrEnum):
 
 
 class ClientMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def activity(
         self,
@@ -39,9 +39,10 @@ class ClientMethods:
         ``client.capabilities`` answered ``client_activity: true``; each report
         replaces the connection's last one, is kept in memory per connection and
         session, and grants nothing."""
-        return await self._executor.call(
+        return await self._call(
             ClientCommand.ACTIVITY,
-            Contract(ClientActivityParams, EmptyResult),
+            ClientActivityParams,
+            EmptyResult,
             timeout,
             sessions=sessions,
             idle_seconds=idle_seconds,
@@ -61,9 +62,10 @@ class ClientMethods:
         """What the calling client handles, sent once per connection (after
         gateway.ready); returns the server→client request methods this backend
         may send."""
-        return await self._executor.call(
+        return await self._call(
             ClientCommand.CAPABILITIES,
-            Contract(ClientCapabilitiesParams, ClientCapabilitiesResult),
+            ClientCapabilitiesParams,
+            ClientCapabilitiesResult,
             timeout,
             server_requests=server_requests,
             desktop_local=desktop_local,

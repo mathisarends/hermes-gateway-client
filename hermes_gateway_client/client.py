@@ -24,7 +24,7 @@ from .errors import GatewayConnectError, GatewayDisconnectedError, GatewayProtoc
 from .events import SERVER_REQUESTS, EventType, GatewayEvent, ServerRequestType
 from .facade import GatewayFacade
 from .routing import TurnRouter
-from .rpc import Dialect, RpcExecutor
+from .rpc import RpcCaller
 from .sessions import Sessions
 from .transport import Connection, Transport, WebSocketTransport
 from .validation import encode_model, incoming
@@ -41,7 +41,14 @@ def _ready(frame: Frame) -> GatewayReadyPayload:
     if params["type"] != EventType.GATEWAY_READY:
         message = "Expected gateway.ready as first frame"
         raise GatewayProtocolError(message, frame)
-    return incoming(GatewayReadyPayload, params.get("payload"), frame)
+    ready = incoming(GatewayReadyPayload, params.get("payload"), frame)
+    if not ready.session_authority:
+        message = (
+            "This Hermes host has no session authority. Connect to a gateway, "
+            "for example one started with `hermes gateway run`"
+        )
+        raise GatewayConnectError(message)
+    return ready
 
 
 def _require_subprotocol(transport: Transport) -> None:
@@ -57,16 +64,13 @@ class HermesGatewayClient(GatewayFacade):
 
     def __init__(self, transport: Transport, ready: GatewayReadyPayload) -> None:
         self.ready = ready
-        self.dialect = Dialect.CANONICAL if ready.session_authority else Dialect.LEGACY
         self._streams: set[asyncio.Queue[GatewayEvent]] = set()
         self._channel = Channel(
             transport, on_event=self._event, on_request=self._server_request
         )
-        super().__init__(RpcExecutor(self._channel.request, self.dialect))
-        self._router = TurnRouter(
-            self, self.dialect, self._channel.closed, EVENT_QUEUE_SIZE
-        )
-        self.sessions = Sessions(self, self._router, self.dialect)
+        super().__init__(RpcCaller(self._channel.request))
+        self._router = TurnRouter(self, self._channel.closed, EVENT_QUEUE_SIZE)
+        self.sessions = Sessions(self, self._router)
 
     @classmethod
     @asynccontextmanager
@@ -105,8 +109,10 @@ class HermesGatewayClient(GatewayFacade):
             elif transport is not None:
                 await transport.close()
 
-    async def call(self, method: str, params: Any, *, timeout: float = 30) -> Any:
-        """Raw JSON escape hatch for plugin and out-of-contract methods."""
+    async def call_untyped(
+        self, method: str, params: Any, *, timeout: float = 30
+    ) -> Any:
+        """Send raw JSON to a plugin method or another one outside the contract."""
         frame = await self._channel.request(method, params, timeout)
         return frame["result"]
 

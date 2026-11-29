@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     WakeControlParams,
@@ -30,8 +30,8 @@ class WakeCommand(StrEnum):
 
 
 class WakeMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def feed(
         self,
@@ -44,9 +44,10 @@ class WakeMethods:
     ) -> WakeFeedResult:
         """Push client-captured PCM into the armed detector (mic-less remote
         backends)."""
-        return await self._executor.call(
+        return await self._call(
             WakeCommand.FEED,
-            Contract(WakeFeedParams, WakeFeedResult),
+            WakeFeedParams,
+            WakeFeedResult,
             timeout,
             pcm=pcm,
             pcm_b64=pcm_b64,
@@ -58,9 +59,10 @@ class WakeMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> WakePauseResult:
         """Release the mic (e.g. while the desktop's browser captures audio)."""
-        return await self._executor.call(
+        return await self._call(
             WakeCommand.PAUSE,
-            Contract(WakeControlParams, WakePauseResult),
+            WakeControlParams,
+            WakePauseResult,
             timeout,
             profile=profile,
         )
@@ -69,9 +71,10 @@ class WakeMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> WakeResumeResult:
         """Reclaim the mic after a pause; no-op if the listener isn't armed."""
-        return await self._executor.call(
+        return await self._call(
             WakeCommand.RESUME,
-            Contract(WakeControlParams, WakeResumeResult),
+            WakeControlParams,
+            WakeResumeResult,
             timeout,
             profile=profile,
         )
@@ -88,9 +91,10 @@ class WakeMethods:
     ) -> WakeStartResult:
         """Arm the wake-word listener for the calling surface; refusals explain
         why."""
-        return await self._executor.call(
+        return await self._call(
             WakeCommand.START,
-            Contract(WakeStartParams, WakeStartResult),
+            WakeStartParams,
+            WakeStartResult,
             timeout,
             surface=surface,
             persist=persist,
@@ -109,9 +113,10 @@ class WakeMethods:
     ) -> WakeStatusResult:
         """Everything a client needs to draw the wake-word state and decide whether
         to (re)arm."""
-        return await self._executor.call(
+        return await self._call(
             WakeCommand.STATUS,
-            Contract(WakeStatusParams, WakeStatusResult),
+            WakeStatusParams,
+            WakeStatusResult,
             timeout,
             surface=surface,
             client_capture=client_capture,
@@ -127,9 +132,10 @@ class WakeMethods:
     ) -> WakeStopResult:
         """Stop this surface's listener; persist also writes wake_word.enabled:
         false."""
-        return await self._executor.call(
+        return await self._call(
             WakeCommand.STOP,
-            Contract(WakeStopParams, WakeStopResult),
+            WakeStopParams,
+            WakeStopResult,
             timeout,
             persist=persist,
             profile=profile,

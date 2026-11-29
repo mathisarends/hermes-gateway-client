@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import AttachedImageResult
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ClipboardPasteParams
 
@@ -14,8 +14,8 @@ class ClipboardCommand(StrEnum):
 
 
 class ClipboardMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def paste(
         self,
@@ -26,9 +26,10 @@ class ClipboardMethods:
     ) -> AttachedImageResult:
         """Save the host clipboard image into the session and queue it for the next
         turn."""
-        return await self._executor.call(
+        return await self._call(
             ClipboardCommand.PASTE,
-            Contract(ClipboardPasteParams, AttachedImageResult),
+            ClipboardPasteParams,
+            AttachedImageResult,
             timeout,
             session_id=session_id,
             profile=profile,

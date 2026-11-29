@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     ModelDisconnectParams,
@@ -22,8 +22,8 @@ class ModelCommand(StrEnum):
 
 
 class ModelMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def disconnect(
         self,
@@ -33,9 +33,10 @@ class ModelMethods:
         timeout: float = 30,
     ) -> ModelDisconnectResult:
         """Remove every credential (env keys and OAuth state) for a provider."""
-        return await self._executor.call(
+        return await self._call(
             ModelCommand.DISCONNECT,
-            Contract(ModelDisconnectParams, ModelDisconnectResult),
+            ModelDisconnectParams,
+            ModelDisconnectResult,
             timeout,
             slug=slug,
             session_id=session_id,
@@ -53,9 +54,10 @@ class ModelMethods:
     ) -> ModelOptionsResult:
         """Provider/model inventory for the picker, layered over the session's live
         provider when given."""
-        return await self._executor.call(
+        return await self._call(
             ModelCommand.OPTIONS,
-            Contract(ModelOptionsParams, ModelOptionsResult),
+            ModelOptionsParams,
+            ModelOptionsResult,
             timeout,
             profile=profile,
             session_id=session_id,
@@ -73,9 +75,10 @@ class ModelMethods:
         timeout: float = 30,
     ) -> ModelSaveKeyResult:
         """Save an API key for a provider and return its refreshed inventory row."""
-        return await self._executor.call(
+        return await self._call(
             ModelCommand.SAVE_KEY,
-            Contract(ModelSaveKeyParams, ModelSaveKeyResult),
+            ModelSaveKeyParams,
+            ModelSaveKeyResult,
             timeout,
             slug=slug,
             api_key=api_key,

@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import AccountOwner, SessionOwner
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import ConnectionAnswer, ConnectionRespondParams, ConnectionRespondResult
 
@@ -14,8 +14,8 @@ class ConnectionCommand(StrEnum):
 
 
 class ConnectionMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def respond(
         self,
@@ -27,9 +27,10 @@ class ConnectionMethods:
         timeout: float = 30,
     ) -> ConnectionRespondResult:
         """Per-target outcomes from the card, and an optional Continue."""
-        return await self._executor.call(
+        return await self._call(
             ConnectionCommand.RESPOND,
-            Contract(ConnectionRespondParams, ConnectionRespondResult),
+            ConnectionRespondParams,
+            ConnectionRespondResult,
             timeout,
             owner=owner,
             op_id=op_id,

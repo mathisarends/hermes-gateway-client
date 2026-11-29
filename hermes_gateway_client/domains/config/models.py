@@ -35,15 +35,6 @@ class ConfigSection(IncomingModel):
     rows: Annotated[list[list[str]] | MISSING, Field(title="Rows")] = MISSING
 
 
-class ConfigSetParams(RequestParams):
-    profile: str | None = None
-    key: str
-    value: Any = ""
-    session_id: str | None = None
-    scope: str | None = None
-    confirm_expensive_model: bool = False
-
-
 class ConfigShowParams(RequestParams):
     profile: str | None = None
 
@@ -76,24 +67,6 @@ class CanonicalConfigGetResult(IncomingModel):
         list[Literal["normal", "fast", "auto", "cold", "ultrafast"]] | None,
         Field(title="Options"),
     ] = None
-
-
-class ConfigGetResult(IncomingModel):
-    value: str | None = None
-    display: str | None = None
-    tool_progress: str | None = None
-    model: str | None = None
-    provider: str | None = None
-    providers: Annotated[list[ConfigProviderRef] | None, Field(title="Providers")] = (
-        None
-    )
-    home: str | None = None
-    cwd: str | None = None
-    branch: str | None = None
-    config: Annotated[dict[str, Any] | None, Field(title="Config")] = None
-    prompt: str | None = None
-    mtime: float | None = None
-    mcp_rev: str | None = None
 
 
 class ConfigSetResult(IncomingModel):

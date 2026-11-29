@@ -2,7 +2,7 @@
 from enum import StrEnum
 from typing import Any
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     WorkerExecution,
@@ -20,8 +20,8 @@ class WorkerCommand(StrEnum):
 
 
 class WorkerMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def adopt(
         self,
@@ -36,9 +36,10 @@ class WorkerMethods:
         timeout: float = 30,
     ) -> WorkerExecution:
         """Adopt a registered execution after verifying the live producer claim."""
-        return await self._executor.call_canonical(
+        return await self._call(
             WorkerCommand.ADOPT,
-            Contract(WorkerScopeParams, WorkerExecution),
+            WorkerScopeParams,
+            WorkerExecution,
             timeout,
             profile_id=profile_id,
             session_id=session_id,
@@ -66,9 +67,10 @@ class WorkerMethods:
         timeout: float = 30,
     ) -> WorkerPersistResult:
         """Sequence-fenced typed persistence write from an adopted worker."""
-        return await self._executor.call_canonical(
+        return await self._call(
             WorkerCommand.PERSIST,
-            Contract(WorkerPersistParams, WorkerPersistResult),
+            WorkerPersistParams,
+            WorkerPersistResult,
             timeout,
             profile_id=profile_id,
             session_id=session_id,
@@ -97,9 +99,10 @@ class WorkerMethods:
         timeout: float = 30,
     ) -> WorkerExecution:
         """Register a compute worker execution on an idle session."""
-        return await self._executor.call_canonical(
+        return await self._call(
             WorkerCommand.REGISTER,
-            Contract(WorkerRegisterParams, WorkerExecution),
+            WorkerRegisterParams,
+            WorkerExecution,
             timeout,
             profile_id=profile_id,
             session_id=session_id,

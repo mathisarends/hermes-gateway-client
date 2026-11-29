@@ -26,5 +26,5 @@ async def test_counts_the_sessions_the_gateway_reports():
         counting = asyncio.create_task(count_sessions(client))
         request = await gateway.receive()
         assert request["method"] == "session.list"
-        gateway.respond(request["id"], {"sessions": []})
+        gateway.respond(request["id"], {"sessions": [], "scope": "live"})
         assert await counting == 0

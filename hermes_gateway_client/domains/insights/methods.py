@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import InsightsGetParams, InsightsGetResult
 
@@ -13,8 +13,8 @@ class InsightsCommand(StrEnum):
 
 
 class InsightsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def get(
         self,
@@ -25,9 +25,10 @@ class InsightsMethods:
     ) -> InsightsGetResult:
         """Session/message counts over the last ``days`` for the (optionally
         scoped) profile store."""
-        return await self._executor.call(
+        return await self._call(
             InsightsCommand.GET,
-            Contract(InsightsGetParams, InsightsGetResult),
+            InsightsGetParams,
+            InsightsGetResult,
             timeout,
             days=days,
             profile=profile,

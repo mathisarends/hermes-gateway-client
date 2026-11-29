@@ -4,14 +4,12 @@ from typing import Any, Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     CanonicalConfigGetResult,
     CanonicalConfigSetParams,
     ConfigGetParams,
-    ConfigGetResult,
-    ConfigSetParams,
     ConfigSetResult,
     ConfigShowParams,
     ConfigShowResult,
@@ -25,8 +23,8 @@ class ConfigCommand(StrEnum):
 
 
 class ConfigMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def get(
         self,
@@ -36,13 +34,11 @@ class ConfigMethods:
         cwd: str | None | MISSING = MISSING,
         session_id: str | None | MISSING = MISSING,
         timeout: float = 30,
-    ) -> ConfigGetResult | CanonicalConfigGetResult:
-        """Read one normalised config value (or the whole effective config) the way
-        the UIs render it."""
-        return await self._executor.call_negotiated(
+    ) -> CanonicalConfigGetResult:
+        return await self._call(
             ConfigCommand.GET,
-            Contract(ConfigGetParams, ConfigGetResult),
-            Contract(ConfigGetParams, CanonicalConfigGetResult),
+            ConfigGetParams,
+            CanonicalConfigGetResult,
             timeout,
             key=key,
             profile=profile,
@@ -55,34 +51,33 @@ class ConfigMethods:
         *,
         key: str,
         profile: str | None | MISSING = MISSING,
-        value: Any = MISSING,
         session_id: str | None | MISSING = MISSING,
-        scope: str | None | Literal["session", "global"] | MISSING = MISSING,
+        value: Any = MISSING,
         confirm_expensive_model: bool | None | MISSING = MISSING,
+        scope: Literal["session", "global"] | None | MISSING = MISSING,
         timeout: float = 30,
     ) -> ConfigSetResult:
-        """Change one config key (persisted or session-scoped) and read back the
-        normalised value."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             ConfigCommand.SET,
-            Contract(ConfigSetParams, ConfigSetResult),
-            Contract(CanonicalConfigSetParams, ConfigSetResult),
+            CanonicalConfigSetParams,
+            ConfigSetResult,
             timeout,
             key=key,
             profile=profile,
-            value=value,
             session_id=session_id,
-            scope=scope,
+            value=value,
             confirm_expensive_model=confirm_expensive_model,
+            scope=scope,
         )
 
     async def show(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ConfigShowResult:
         """Masked, display-ready config summary (model / agent / environment rows)."""
-        return await self._executor.call(
+        return await self._call(
             ConfigCommand.SHOW,
-            Contract(ConfigShowParams, ConfigShowResult),
+            ConfigShowParams,
+            ConfigShowResult,
             timeout,
             profile=profile,
         )

@@ -10,7 +10,7 @@ from hermes_gateway_client import GatewayRPCError, HermesGatewayClient, attach
 
 async def inspect() -> None:
     async with HermesGatewayClient.connect(attach) as client:
-        print(f"dialect: {client.dialect}")
+        print(f"gateway: {(await client.runtime.describe()).instance_id}")
         print(f"alive: {(await client.ping()).pong}")
 
         session = await client.sessions.create()
@@ -27,7 +27,7 @@ async def inspect() -> None:
             print("agents.list: not available on this gateway")
 
         # Methods of plugins are not part of the contract: send them untyped.
-        print(f"raw ping: {await client.call('gateway.ping', {})}")
+        print(f"raw ping: {await client.call_untyped('gateway.ping', {})}")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import MessageReactParams, MessageReactResult
 
@@ -14,8 +14,8 @@ class MessageCommand(StrEnum):
 
 
 class MessageMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def react(
         self,
@@ -30,9 +30,10 @@ class MessageMethods:
     ) -> MessageReactResult:
         """Set/clear one author's emoji reaction on a message; returns the row's
         full reaction list."""
-        return await self._executor.call(
+        return await self._call(
             MessageCommand.REACT,
-            Contract(MessageReactParams, MessageReactResult),
+            MessageReactParams,
+            MessageReactResult,
             timeout,
             session_id=session_id,
             profile=profile,

@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import OkResult, ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import (
     PetCancelParams,
@@ -52,8 +52,8 @@ class PetCommand(StrEnum):
 
 
 class PetMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def cancel(
         self,
@@ -63,9 +63,10 @@ class PetMethods:
         timeout: float = 30,
     ) -> PetCancelResult:
         """Stop an in-flight pet generate/hatch by token (idempotent)."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.CANCEL,
-            Contract(PetCancelParams, PetCancelResult),
+            PetCancelParams,
+            PetCancelResult,
             timeout,
             profile=profile,
             token=token,
@@ -82,9 +83,10 @@ class PetMethods:
         timeout: float = 30,
     ) -> PetCellsResult:
         """Half-block cell frames (or a kitty placement) for one pet state."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.CELLS,
-            Contract(PetCellsParams, PetCellsResult),
+            PetCellsParams,
+            PetCellsResult,
             timeout,
             profile=profile,
             state=state,
@@ -97,20 +99,18 @@ class PetMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> OkResult:
         """Turn the pet display off from the desktop picker."""
-        return await self._executor.call(
-            PetCommand.DISABLE,
-            Contract(ProfileParams, OkResult),
-            timeout,
-            profile=profile,
+        return await self._call(
+            PetCommand.DISABLE, ProfileParams, OkResult, timeout, profile=profile
         )
 
     async def export(
         self, *, slug: str, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetExportResult:
         """Export an installed pet as a re-importable .zip."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.EXPORT,
-            Contract(PetSlugParams, PetExportResult),
+            PetSlugParams,
+            PetExportResult,
             timeout,
             slug=slug,
             profile=profile,
@@ -125,9 +125,10 @@ class PetMethods:
     ) -> PetGalleryResult:
         """Petdex gallery + local install state (installed-only offline); localOnly
         skips the remote manifest."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.GALLERY,
-            Contract(PetGalleryParams, PetGalleryResult),
+            PetGalleryParams,
+            PetGalleryResult,
             timeout,
             profile=profile,
             localOnly=localOnly,
@@ -146,9 +147,10 @@ class PetMethods:
     ) -> PetGenerateResult:
         """Candidate base looks for a new pet (draft step); drafts also stream via
         pet.generate.progress."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.GENERATE,
-            Contract(PetGenerateParams, PetGenerateResult),
+            PetGenerateParams,
+            PetGenerateResult,
             timeout,
             profile=profile,
             prompt=prompt,
@@ -163,9 +165,10 @@ class PetMethods:
     ) -> PetGenerateStatusResult:
         """Whether pet generation is possible (a reference-capable image backend)
         and which providers."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.GENERATE_STATUS,
-            Contract(ProfileParams, PetGenerateStatusResult),
+            ProfileParams,
+            PetGenerateStatusResult,
             timeout,
             profile=profile,
         )
@@ -186,9 +189,10 @@ class PetMethods:
     ) -> PetHatchResult:
         """Turn a base draft into a full spritesheet pet; progress streams via
         pet.hatch.progress."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.HATCH,
-            Contract(PetHatchParams, PetHatchResult),
+            PetHatchParams,
+            PetHatchResult,
             timeout,
             token=token,
             name=name,
@@ -210,9 +214,10 @@ class PetMethods:
     ) -> PetInfoResult:
         """Active pet for sprite renderers: spritesheet (base64) + frame geometry +
         state-row taxonomy."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.INFO,
-            Contract(PetInfoParams, PetInfoResult),
+            PetInfoParams,
+            PetInfoResult,
             timeout,
             profile=profile,
             knownRevision=knownRevision,
@@ -222,9 +227,10 @@ class PetMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> PetInfoMetaResult:
         """Cheap active-pet metadata used to avoid full payload refreshes."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.INFO_META,
-            Contract(ProfileParams, PetInfoMetaResult),
+            ProfileParams,
+            PetInfoMetaResult,
             timeout,
             profile=profile,
         )
@@ -234,9 +240,10 @@ class PetMethods:
     ) -> PetSlugResult:
         """Uninstall a pet (delete its directory); if it was active, turn the
         display off."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.REMOVE,
-            Contract(PetSlugParams, PetSlugResult),
+            PetSlugParams,
+            PetSlugResult,
             timeout,
             slug=slug,
             profile=profile,
@@ -252,9 +259,10 @@ class PetMethods:
     ) -> PetSlugResult:
         """Rename a pet's display name + realign its slug/dir; follows the active
         slug in config."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.RENAME,
-            Contract(PetRenameParams, PetSlugResult),
+            PetRenameParams,
+            PetSlugResult,
             timeout,
             slug=slug,
             name=name,
@@ -270,9 +278,10 @@ class PetMethods:
     ) -> PetScaleResult:
         """Persist display.pet.scale (clamped to engine bounds) from the desktop
         slider."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.SCALE,
-            Contract(PetScaleParams, PetScaleResult),
+            PetScaleParams,
+            PetScaleResult,
             timeout,
             profile=profile,
             scale=scale,
@@ -283,9 +292,10 @@ class PetMethods:
     ) -> PetSlugResult:
         """Adopt a pet: install (if needed) + activate; writes display.pet.* to
         config."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.SELECT,
-            Contract(PetSlugParams, PetSlugResult),
+            PetSlugParams,
+            PetSlugResult,
             timeout,
             slug=slug,
             profile=profile,
@@ -300,9 +310,10 @@ class PetMethods:
         timeout: float = 30,
     ) -> PetThumbResult:
         """Idle-frame PNG data URI for the picker (desktop CSP breaks CDN <img>)."""
-        return await self._executor.call(
+        return await self._call(
             PetCommand.THUMB,
-            Contract(PetThumbParams, PetThumbResult),
+            PetThumbParams,
+            PetThumbResult,
             timeout,
             slug=slug,
             profile=profile,

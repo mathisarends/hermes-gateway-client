@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller
 
 from .models import PdfAttachParams, PdfAttachResult
 
@@ -13,8 +13,8 @@ class PdfCommand(StrEnum):
 
 
 class PdfMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def attach(
         self,
@@ -30,9 +30,10 @@ class PdfMethods:
         timeout: float = 30,
     ) -> PdfAttachResult:
         """Render a PDF's pages to PNG and queue them as images for the next turn."""
-        return await self._executor.call(
+        return await self._call(
             PdfCommand.ATTACH,
-            Contract(PdfAttachParams, PdfAttachResult),
+            PdfAttachParams,
+            PdfAttachResult,
             timeout,
             session_id=session_id,
             profile=profile,
