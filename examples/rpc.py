@@ -27,7 +27,7 @@ async def inspect() -> None:
             print("agents.list: not available on this gateway")
 
         # Methods of plugins are not part of the contract: send them untyped.
-        print(f"raw ping: {await client.call('gateway.ping', {})}")
+        print(f"raw ping: {await client.call_untyped('gateway.ping', {})}")
 
 
 if __name__ == "__main__":

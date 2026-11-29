@@ -65,7 +65,7 @@ This writes a self-contained package that you commit. Import it as `from app.her
 
 Pass `--contract FILE` to `generate` and `check` to work offline. The package records its release and the SHA-256 hash of the contract in `contract.py`, so `check` needs no configuration. Generated modules are exempt from Ruff. The generator replaces only modules it wrote itself, and it imports the new client before it changes any file.
 
-Supported releases start at v0.23.1, the first one with `hermes gateway attach`. The generator refuses a contract that lacks something the client needs.
+Supported releases start at v0.23.1, the first one with `hermes gateway attach`. The generator refuses a contract that lacks something the client needs or whose names would shadow a member of the client.
 
 To detect drift in the CI of your project, run the same commands with the same pinned `REVISION`:
 
@@ -83,7 +83,7 @@ Run `hermes-gateway-codegen diff src/app/hermes` on a schedule to learn about ne
 
 The client advertises server-request support during the handshake. Approvals and questions for an active turn go to its iterator. The client replies with JSON-RPC method-not-found for other inbound requests or when the session has no active turn. The gateway's handshake response is available as `client.capabilities` and its initial settings as `client.ready`. To identify your application, call `client.client.capabilities(client=...)` after connecting. When heartbeat support is advertised, the client pings every 15 seconds and closes the connection after 45 seconds without a response.
 
-The generated RPC namespaces expose the entire contract. For example, use `await client.session.list(limit=5)` to list sessions or `await client.session.events_since(session_id="s", last_seen=0, replay_epoch="epoch")` for replay. Pass request fields as keyword arguments, for example `await client.voice.tts(text="Hello")`. Omitted fields stay absent on the wire. Explicit `None` sends JSON null when the contract permits it. Methods accept a per-call `timeout`. For `cli.exec`, `timeout` is a gateway parameter and `rpc_timeout` controls the client deadline. Request and result models live next to their namespace, for example `hermes_gateway_client.domains.voice.models`. The negotiated `client.dialect` determines which schema applies to direct calls. Use `await client.call(method, params)` for plugin RPCs.
+The generated RPC namespaces expose the entire contract. For example, use `await client.session.list(limit=5)` to list sessions or `await client.session.events_since(session_id="s", last_seen=0, replay_epoch="epoch")` for replay. Pass request fields as keyword arguments, for example `await client.voice.tts(text="Hello")`. Omitted fields stay absent on the wire. Explicit `None` sends JSON null when the contract permits it. Methods accept a per-call `timeout`. For `cli.exec`, `timeout` is a gateway parameter and `rpc_timeout` controls the client deadline. Request and result models live next to their namespace, for example `hermes_gateway_client.domains.voice.models`. The negotiated `client.dialect` determines which schema applies to direct calls. Use `await client.call_untyped(method, params)` for plugin RPCs.
 
 The contract covers every Hermes host and does not say which of them serves a method. A gateway answers a method it lacks with a `GatewayRPCError` whose `method_not_found` is true. Methods act on the real system: some spend money, upload diagnostics or start a login, so never call them indiscriminately.
 

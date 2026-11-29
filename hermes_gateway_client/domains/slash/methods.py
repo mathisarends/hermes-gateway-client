@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import SlashExecParams, SlashExecResult
 
@@ -13,8 +13,8 @@ class SlashCommand(StrEnum):
 
 
 class SlashMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def exec(
         self,
@@ -26,9 +26,9 @@ class SlashMethods:
     ) -> SlashExecResult:
         """Execute a slash command against the session's slash worker (or a
         live/plugin shortcut)."""
-        return await self._executor.call(
+        return await self._call(
             SlashCommand.EXEC,
-            Contract(SlashExecParams, SlashExecResult),
+            Schema(SlashExecParams, SlashExecResult),
             timeout,
             session_id=session_id,
             command=command,

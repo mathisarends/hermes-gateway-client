@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import SessionParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     HandoffFailParams,
@@ -22,8 +22,8 @@ class HandoffCommand(StrEnum):
 
 
 class HandoffMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def fail(
         self,
@@ -35,9 +35,9 @@ class HandoffMethods:
     ) -> HandoffFailResult:
         """Fail a not-yet-claimed handoff (client poll timeout); CAS against the
         watcher."""
-        return await self._executor.call(
+        return await self._call(
             HandoffCommand.FAIL,
-            Contract(HandoffFailParams, HandoffFailResult),
+            Schema(HandoffFailParams, HandoffFailResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -54,9 +54,9 @@ class HandoffMethods:
     ) -> HandoffRequestResult:
         """Queue a handoff to a messaging platform's home channel; the gateway
         watcher claims it."""
-        return await self._executor.call(
+        return await self._call(
             HandoffCommand.REQUEST,
-            Contract(HandoffRequestParams, HandoffRequestResult),
+            Schema(HandoffRequestParams, HandoffRequestResult),
             timeout,
             session_id=session_id,
             platform=platform,
@@ -71,9 +71,9 @@ class HandoffMethods:
         timeout: float = 30,
     ) -> HandoffStateResult:
         """Poll the handoff row for this session."""
-        return await self._executor.call(
+        return await self._call(
             HandoffCommand.STATE,
-            Contract(SessionParams, HandoffStateResult),
+            Schema(SessionParams, HandoffStateResult),
             timeout,
             session_id=session_id,
             profile=profile,

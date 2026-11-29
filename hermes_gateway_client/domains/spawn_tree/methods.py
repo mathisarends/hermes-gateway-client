@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     SpawnTreeListParams,
@@ -24,8 +24,8 @@ class SpawnTreeCommand(StrEnum):
 
 
 class SpawnTreeMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def list(
         self,
@@ -37,9 +37,9 @@ class SpawnTreeMethods:
         timeout: float = 30,
     ) -> SpawnTreeListResult:
         """Saved spawn-tree snapshots, newest first."""
-        return await self._executor.call(
+        return await self._call(
             SpawnTreeCommand.LIST,
-            Contract(SpawnTreeListParams, SpawnTreeListResult),
+            Schema(SpawnTreeListParams, SpawnTreeListResult),
             timeout,
             profile=profile,
             session_id=session_id,
@@ -52,9 +52,9 @@ class SpawnTreeMethods:
     ) -> SpawnTreeLoadResult:
         """Read one saved spawn-tree snapshot (path must be under the spawn-trees
         root)."""
-        return await self._executor.call(
+        return await self._call(
             SpawnTreeCommand.LOAD,
-            Contract(SpawnTreeLoadParams, SpawnTreeLoadResult),
+            Schema(SpawnTreeLoadParams, SpawnTreeLoadResult),
             timeout,
             path=path,
             profile=profile,
@@ -73,9 +73,9 @@ class SpawnTreeMethods:
     ) -> SpawnTreeSaveResult:
         """Persist a finished delegation tree snapshot under the session's spawn-
         trees dir."""
-        return await self._executor.call(
+        return await self._call(
             SpawnTreeCommand.SAVE,
-            Contract(SpawnTreeSaveParams, SpawnTreeSaveResult),
+            Schema(SpawnTreeSaveParams, SpawnTreeSaveResult),
             timeout,
             subagents=subagents,
             profile=profile,

@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import BrowserManageParams, BrowserManageResult
 
@@ -14,8 +14,8 @@ class BrowserCommand(StrEnum):
 
 
 class BrowserMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def manage(
         self,
@@ -28,9 +28,9 @@ class BrowserMethods:
     ) -> BrowserManageResult:
         """Inspect, attach to, or drop the CDP browser the tools use; ``messages``
         narrate a connect."""
-        return await self._executor.call(
+        return await self._call(
             BrowserCommand.MANAGE,
-            Contract(BrowserManageParams, BrowserManageResult),
+            Schema(BrowserManageParams, BrowserManageResult),
             timeout,
             action=action,
             url=url,

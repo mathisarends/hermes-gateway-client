@@ -113,7 +113,7 @@ async def test_invalid_result_rpc_error_timeout_and_disconnect():
         assert failure.value.frame["id"] == req["id"]
         assert isinstance(failure.value.validation_error, ValidationError)
 
-        call = asyncio.create_task(client.call("plugin.missing", {}))
+        call = asyncio.create_task(client.call_untyped("plugin.missing", {}))
         req = await received(gateway)
         gateway.send(
             {"id": req["id"], "error": {"code": -32601, "message": "gone", "data": 4}}

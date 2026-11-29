@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     FreeTierAckNoticeResult,
@@ -27,17 +27,17 @@ class FreeTierCommand(StrEnum):
 
 
 class FreeTierMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def ack_notice(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> FreeTierAckNoticeResult:
         """Mark the one-time availability notice as shown on the free-tier
         identity."""
-        return await self._executor.call(
+        return await self._call(
             FreeTierCommand.ACK_NOTICE,
-            Contract(ProfileParams, FreeTierAckNoticeResult),
+            Schema(ProfileParams, FreeTierAckNoticeResult),
             timeout,
             profile=profile,
         )
@@ -55,9 +55,9 @@ class FreeTierMethods:
     ) -> FreeTierChallengeResult:
         """Report a browser window outcome for the matching pending attempt; mint
         remains authoritative."""
-        return await self._executor.call(
+        return await self._call(
             FreeTierCommand.CHALLENGE_RESULT,
-            Contract(FreeTierChallengeResultParams, FreeTierChallengeResult),
+            Schema(FreeTierChallengeResultParams, FreeTierChallengeResult),
             timeout,
             url=url,
             outcome=outcome,
@@ -74,9 +74,9 @@ class FreeTierMethods:
     ) -> FreeTierClaimNudgeResult:
         """Claim the due sign-in offer; true for exactly one caller each time an
         offer comes due."""
-        return await self._executor.call(
+        return await self._call(
             FreeTierCommand.CLAIM_NUDGE,
-            Contract(FreeTierClaimNudgeParams, FreeTierClaimNudgeResult),
+            Schema(FreeTierClaimNudgeParams, FreeTierClaimNudgeResult),
             timeout,
             profile=profile,
             kind=kind,
@@ -87,9 +87,9 @@ class FreeTierMethods:
     ) -> FreeTierProvisionResult:
         """Explicit retry of the free-tier identity mint when the boot bootstrap
         could not create it."""
-        return await self._executor.call(
+        return await self._call(
             FreeTierCommand.PROVISION,
-            Contract(ProfileParams, FreeTierProvisionResult),
+            Schema(ProfileParams, FreeTierProvisionResult),
             timeout,
             profile=profile,
         )
@@ -99,9 +99,9 @@ class FreeTierMethods:
     ) -> FreeTierStatusResult:
         """Pure read of the focused profile's free-tier identity state (no network,
         no side effects)."""
-        return await self._executor.call(
+        return await self._call(
             FreeTierCommand.STATUS,
-            Contract(ProfileParams, FreeTierStatusResult),
+            Schema(ProfileParams, FreeTierStatusResult),
             timeout,
             profile=profile,
         )

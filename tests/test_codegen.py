@@ -146,6 +146,33 @@ def test_an_unsupported_release_leaves_nothing_behind(tmp_path, contract):
     assert not package.exists()
 
 
+@pytest.mark.parametrize(
+    ("method", "name"),
+    [
+        pytest.param("sessions.list", "sessions", id="instance attribute"),
+        pytest.param("capabilities.list", "capabilities", id="class attribute"),
+        pytest.param("events.list", "events", id="method"),
+        pytest.param("call_untyped", "call_untyped", id="root method"),
+        pytest.param("ping.status", "ping", id="root method of the contract"),
+    ],
+)
+def test_names_that_would_shadow_a_client_member_are_refused(
+    tmp_path, contract, method, name
+):
+    extended = json.loads(contract.read_bytes())
+    (ping,) = (entry for entry in extended["methods"] if entry["name"] == "ping")
+    extended["methods"].append({**ping, "name": method})
+    path = tmp_path / "contract.json"
+    path.write_text(json.dumps(extended), "utf-8")
+    package = tmp_path / "hermes"
+    status, output = codegen(
+        "generate", package, "--version", "v0.23.5", "--contract", path
+    )
+    assert status == FAILED
+    assert output.rstrip().endswith(f"on the client: {name}")
+    assert not package.exists()
+
+
 def test_a_directory_without_a_client_cannot_be_checked(tmp_path):
     status, output = codegen("check", tmp_path)
     assert status == FAILED

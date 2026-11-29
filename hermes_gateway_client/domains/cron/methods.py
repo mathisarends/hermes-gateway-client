@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
 
 from .models import (
     CronAdmissionParams,
@@ -26,16 +26,16 @@ class CronCommand(StrEnum):
 
 
 class CronMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def cancel(
         self, *, session_id: str, admission_id: str, timeout: float = 30
     ) -> CronCancelResult:
         """Cancel a queued cron admission or latch cancellation on a started one."""
-        return await self._executor.call_canonical(
+        return await self._call(
             CronCommand.CANCEL,
-            Contract(CronAdmissionParams, CronCancelResult),
+            CanonicalOnly(Schema(CronAdmissionParams, CronCancelResult)),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -57,9 +57,9 @@ class CronMethods:
     ) -> CronManageResult:
         """List/add/remove/pause/resume cron jobs in the (optionally profile-
         scoped) cron store."""
-        return await self._executor.call(
+        return await self._call(
             CronCommand.MANAGE,
-            Contract(CronManageParams, CronManageResult),
+            Schema(CronManageParams, CronManageResult),
             timeout,
             action=action,
             name=name,
@@ -81,9 +81,9 @@ class CronMethods:
         timeout: float = 30,
     ) -> CronStatusResult:
         """Re-observe a firing after a scheduler restart (same request identity)."""
-        return await self._executor.call_canonical(
+        return await self._call(
             CronCommand.RECOVER,
-            Contract(CronRunParams, CronStatusResult),
+            CanonicalOnly(Schema(CronRunParams, CronStatusResult)),
             timeout,
             job_id=job_id,
             request_id=request_id,
@@ -94,9 +94,9 @@ class CronMethods:
         self, *, session_id: str, admission_id: str, timeout: float = 30
     ) -> CronStatusResult:
         """Status and, once terminal, the result of one cron admission."""
-        return await self._executor.call_canonical(
+        return await self._call(
             CronCommand.STATUS,
-            Contract(CronAdmissionParams, CronStatusResult),
+            CanonicalOnly(Schema(CronAdmissionParams, CronStatusResult)),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -111,9 +111,9 @@ class CronMethods:
         timeout: float = 30,
     ) -> CronSubmitResult:
         """Admit one cron firing into the owning profile's durable FIFO."""
-        return await self._executor.call_canonical(
+        return await self._call(
             CronCommand.SUBMIT,
-            Contract(CronRunParams, CronSubmitResult),
+            CanonicalOnly(Schema(CronRunParams, CronSubmitResult)),
             timeout,
             job_id=job_id,
             request_id=request_id,

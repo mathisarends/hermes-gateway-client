@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
 
 from .models import (
     RollbackDiffParams,
@@ -25,8 +25,8 @@ class RollbackCommand(StrEnum):
 
 
 class RollbackMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def diff(
         self,
@@ -38,9 +38,9 @@ class RollbackMethods:
     ) -> RollbackDiffResult:
         """Diff between a checkpoint and the working tree, with an ANSI rendering
         sized to the TUI."""
-        return await self._executor.call(
+        return await self._call(
             RollbackCommand.DIFF,
-            Contract(RollbackDiffParams, RollbackDiffResult),
+            Schema(RollbackDiffParams, RollbackDiffResult),
             timeout,
             session_id=session_id,
             hash=hash,
@@ -58,9 +58,9 @@ class RollbackMethods:
     ) -> RollbackListResult:
         """Checkpoints for the session's cwd; ``enabled: false`` when checkpointing
         is off."""
-        return await self._executor.call(
+        return await self._call(
             RollbackCommand.LIST,
-            Contract(RollbackListParams, RollbackListResult),
+            Schema(RollbackListParams, RollbackListResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -80,9 +80,9 @@ class RollbackMethods:
     ) -> RollbackRestoreResult:
         """Restore the working tree (or one file) to a checkpoint by hash or
         1-based index."""
-        return await self._executor.call(
+        return await self._call(
             RollbackCommand.RESTORE,
-            Contract(RollbackRestoreParams, RollbackRestoreResult),
+            Schema(RollbackRestoreParams, RollbackRestoreResult),
             timeout,
             session_id=session_id,
             hash=hash,
@@ -100,9 +100,9 @@ class RollbackMethods:
     ) -> RollbackSessionDiffResult:
         """The classic CLI's /diff session: everything changed since the session's
         earliest retained checkpoint, as data for its terminal renderer."""
-        return await self._executor.call_canonical(
+        return await self._call(
             RollbackCommand.SESSION_DIFF,
-            Contract(RollbackSessionDiffParams, RollbackSessionDiffResult),
+            CanonicalOnly(Schema(RollbackSessionDiffParams, RollbackSessionDiffResult)),
             timeout,
             session_id=session_id,
             profile=profile,

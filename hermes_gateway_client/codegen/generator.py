@@ -19,6 +19,7 @@ from .runtime import (
     PACKAGE_ROOT,
     relative_imports,
     relocate_models,
+    require_free_names,
     runtime_modules,
 )
 from .source import contract_digest
@@ -319,6 +320,7 @@ def _format(tree: Path) -> None:
 def _render(raw: bytes, version: str, workspace: Path) -> tuple[Path, dict[str, str]]:
     """Render the generated modules and locate the models they declare."""
     schema, tables = read_contract(raw)
+    require_free_names(tables["CLIENT_METHODS"] | tables["CANONICAL_METHODS"])
     tree = workspace / PACKAGE
     tree.mkdir()
     requests = {

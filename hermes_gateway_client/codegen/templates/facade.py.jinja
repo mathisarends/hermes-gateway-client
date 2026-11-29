@@ -7,7 +7,7 @@ from hermes_gateway_client.domains import {{ namespaces.values() | join(", ") }}
 {% for package, names in imports.items() %}
 from {{ package }} import {{ names | join(", ") }}
 {% endfor %}
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import CanonicalOnly, PerDialect, RpcCaller, Schema
 
 {% if methods %}
 class RootCommand(StrEnum):
@@ -17,10 +17,10 @@ class RootCommand(StrEnum):
 {% endif %}
 
 class GatewayFacade:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 {% for module, cls in namespaces.items() %}
-        self.{{ module }} = {{ cls }}(executor)
+        self.{{ module }} = {{ cls }}(call)
 {% endfor %}
 {% for rpc in methods %}
 {{ method(rpc, "RootCommand") }}

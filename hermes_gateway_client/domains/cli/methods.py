@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import CliExecParams, CliExecResult
 
@@ -13,8 +13,8 @@ class CliCommand(StrEnum):
 
 
 class CliMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def exec(
         self,
@@ -26,9 +26,9 @@ class CliMethods:
     ) -> CliExecResult:
         """Run ``hermes <argv>`` non-interactively and capture its output;
         ``blocked`` explains a refusal."""
-        return await self._executor.call(
+        return await self._call(
             CliCommand.EXEC,
-            Contract(CliExecParams, CliExecResult),
+            Schema(CliExecParams, CliExecResult),
             rpc_timeout,
             argv=argv,
             timeout=timeout,

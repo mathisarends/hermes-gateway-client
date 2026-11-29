@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import SystemBatteryParams, SystemBatteryResult
 
@@ -13,17 +13,17 @@ class SystemCommand(StrEnum):
 
 
 class SystemMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def battery(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> SystemBatteryResult:
         """Host battery for the status bar; always resolves, ``available: false``
         when unreadable."""
-        return await self._executor.call(
+        return await self._call(
             SystemCommand.BATTERY,
-            Contract(SystemBatteryParams, SystemBatteryResult),
+            Schema(SystemBatteryParams, SystemBatteryResult),
             timeout,
             profile=profile,
         )

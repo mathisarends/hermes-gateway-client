@@ -3,9 +3,10 @@
 import ast
 import re
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
 
-from .contract import models_module
+from .contract import identifier, models_module
 from .failures import UnsupportedContractError
 
 PACKAGE = "hermes_gateway_client"
@@ -54,6 +55,21 @@ def relocate_models(path: Path, source: str, locations: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def require_free_names(methods: Iterable[str]) -> None:
+    """Refuse a contract whose names would shadow each other on the client."""
+    roots, namespaces = set(), set()
+    for method in methods:
+        name, dot, _ = method.partition(".")
+        (namespaces if dot else roots).add(identifier(name))
+    taken = ((roots | namespaces) & _client_members()) | (roots & namespaces)
+    if taken:
+        message = (
+            "The contract reuses names that already mean something else on the "
+            f"client: {', '.join(sorted(taken))}"
+        )
+        raise UnsupportedContractError(message)
+
+
 def relative_imports(path: Path, source: str) -> str:
     """Make a module importable under any package name."""
     prefix = "." * len(path.parts)
@@ -62,6 +78,31 @@ def relative_imports(path: Path, source: str) -> str:
         return f"{match[1]}{prefix}{match[2].removeprefix('.')} import "
 
     return _ABSOLUTE_IMPORT.sub(replace, source)
+
+
+def _client_members() -> set[str]:
+    """Name every member that HermesGatewayClient defines by hand."""
+    source = (PACKAGE_ROOT / "client.py").read_text(encoding="utf-8")
+    (client,) = (
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.ClassDef) and node.name == "HermesGatewayClient"
+    )
+    members = set()
+    for node in client.body:
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            members.add(node.name)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            members.add(node.target.id)
+    for node in ast.walk(client):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.ctx, ast.Store)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "self"
+        ):
+            members.add(node.attr)
+    return members
 
 
 def _absolute_module(path: Path, node: ast.ImportFrom) -> str:

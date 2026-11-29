@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import VerificationStatusParams, VerificationStatusResult
 
@@ -13,8 +13,8 @@ class VerificationCommand(StrEnum):
 
 
 class VerificationMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def status(
         self,
@@ -27,9 +27,9 @@ class VerificationMethods:
     ) -> VerificationStatusResult:
         """Best known verification evidence for a cwd/session; read-only, never
         runs checks."""
-        return await self._executor.call(
+        return await self._call(
             VerificationCommand.STATUS,
-            Contract(VerificationStatusParams, VerificationStatusResult),
+            Schema(VerificationStatusParams, VerificationStatusResult),
             timeout,
             profile=profile,
             session_id=session_id,

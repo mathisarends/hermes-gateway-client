@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import OkResult, ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     SharedMetricsConsentResult,
@@ -44,8 +44,8 @@ class SharedMetricsCommand(StrEnum):
 
 
 class SharedMetricsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def desktop_daily(
         self,
@@ -59,9 +59,9 @@ class SharedMetricsMethods:
     ) -> SharedMetricsDesktopDailyResult:
         """Record one finished Desktop day (mode use + button presses);
         recorded=false keeps it for a retry."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.DESKTOP_DAILY,
-            Contract(SharedMetricsDesktopDailyParams, SharedMetricsDesktopDailyResult),
+            Schema(SharedMetricsDesktopDailyParams, SharedMetricsDesktopDailyResult),
             timeout,
             day=day,
             profile=profile,
@@ -81,9 +81,9 @@ class SharedMetricsMethods:
     ) -> OkResult:
         """Count one Desktop dislike signal (fire-and-forget; capped per signal per
         day; a no-op unless on)."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.DESKTOP_DISLIKE,
-            Contract(SharedMetricsDesktopDislikeParams, OkResult),
+            Schema(SharedMetricsDesktopDislikeParams, OkResult),
             timeout,
             signal=signal,
             profile=profile,
@@ -96,9 +96,9 @@ class SharedMetricsMethods:
     ) -> OkResult:
         """Count one Desktop area used today (fire-and-forget; once per area per
         UTC day; a no-op unless on)."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.DESKTOP_FEATURE_USE,
-            Contract(SharedMetricsDesktopFeatureUseParams, OkResult),
+            Schema(SharedMetricsDesktopFeatureUseParams, OkResult),
             timeout,
             area=area,
             profile=profile,
@@ -114,9 +114,9 @@ class SharedMetricsMethods:
     ) -> OkResult:
         """Count one Desktop friction event (fire-and-forget; capped per day; a no-
         op unless on)."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.DESKTOP_FRICTION,
-            Contract(SharedMetricsDesktopFrictionParams, OkResult),
+            Schema(SharedMetricsDesktopFrictionParams, OkResult),
             timeout,
             kind=kind,
             detail=detail,
@@ -134,9 +134,9 @@ class SharedMetricsMethods:
     ) -> SharedMetricsDesktopDailyResult:
         """Record one finished Desktop day's long-frame histogram (uncapped);
         recorded=false keeps it for a retry."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.DESKTOP_LONG_FRAMES,
-            Contract(
+            Schema(
                 SharedMetricsDesktopLongFramesParams, SharedMetricsDesktopDailyResult
             ),
             timeout,
@@ -156,9 +156,9 @@ class SharedMetricsMethods:
     ) -> OkResult:
         """Count one Desktop first-run step transition (fire-and-forget; once per
         step+event; a no-op unless on)."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.DESKTOP_ONBOARDING,
-            Contract(SharedMetricsDesktopOnboardingParams, OkResult),
+            Schema(SharedMetricsDesktopOnboardingParams, OkResult),
             timeout,
             step=step,
             event=event,
@@ -176,9 +176,9 @@ class SharedMetricsMethods:
     ) -> SharedMetricsConsentResult:
         """Write both shared-metrics opt-ins at once (send requires collection) and
         reconcile consent windows."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.SET,
-            Contract(SharedMetricsSetParams, SharedMetricsConsentResult),
+            Schema(SharedMetricsSetParams, SharedMetricsConsentResult),
             timeout,
             enabled=enabled,
             profile=profile,
@@ -196,9 +196,9 @@ class SharedMetricsMethods:
     ) -> SharedMetricsSlashCommandResult:
         """Count one user-typed slash command (fire-and-forget; a no-op unless
         shared metrics are on)."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.SLASH_COMMAND,
-            Contract(SharedMetricsSlashCommandParams, SharedMetricsSlashCommandResult),
+            Schema(SharedMetricsSlashCommandParams, SharedMetricsSlashCommandResult),
             timeout,
             command=command,
             profile=profile,
@@ -216,9 +216,9 @@ class SharedMetricsMethods:
     ) -> SharedMetricsStartupLatencyResult:
         """Record one client launch-to-ready latency (fire-and-forget; a no-op
         unless shared metrics are on)."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.STARTUP_LATENCY,
-            Contract(
+            Schema(
                 SharedMetricsStartupLatencyParams, SharedMetricsStartupLatencyResult
             ),
             timeout,
@@ -233,9 +233,9 @@ class SharedMetricsMethods:
     ) -> SharedMetricsConsentResult:
         """Pure read of the focused profile's shared-metrics opt-ins (collection,
         upload, answered)."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.STATUS,
-            Contract(ProfileParams, SharedMetricsConsentResult),
+            Schema(ProfileParams, SharedMetricsConsentResult),
             timeout,
             profile=profile,
         )
@@ -253,9 +253,9 @@ class SharedMetricsMethods:
     ) -> SharedMetricsUpdateRunResult:
         """Count one Desktop packaged self-update outcome (fire-and-forget; a no-op
         unless shared metrics are on)."""
-        return await self._executor.call(
+        return await self._call(
             SharedMetricsCommand.UPDATE_RUN,
-            Contract(SharedMetricsUpdateRunParams, SharedMetricsUpdateRunResult),
+            Schema(SharedMetricsUpdateRunParams, SharedMetricsUpdateRunResult),
             timeout,
             outcome=outcome,
             profile=profile,

@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import SetupRuntimeCheckParams, SetupRuntimeCheckResult, SetupStatusResult
 
@@ -15,8 +15,8 @@ class SetupCommand(StrEnum):
 
 
 class SetupMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def runtime_check(
         self,
@@ -27,9 +27,9 @@ class SetupMethods:
     ) -> SetupRuntimeCheckResult:
         """Strict provider check through the same runtime resolution the agent uses
         on session creation."""
-        return await self._executor.call(
+        return await self._call(
             SetupCommand.RUNTIME_CHECK,
-            Contract(SetupRuntimeCheckParams, SetupRuntimeCheckResult),
+            Schema(SetupRuntimeCheckParams, SetupRuntimeCheckResult),
             timeout,
             profile=profile,
             provider=provider,
@@ -40,9 +40,9 @@ class SetupMethods:
     ) -> SetupStatusResult:
         """Loose provider check: is ANY provider auth state discoverable for the
         (launch or named) profile."""
-        return await self._executor.call(
+        return await self._call(
             SetupCommand.STATUS,
-            Contract(ProfileParams, SetupStatusResult),
+            Schema(ProfileParams, SetupStatusResult),
             timeout,
             profile=profile,
         )

@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import AgentsListParams, AgentsListResult
 
@@ -13,16 +13,16 @@ class AgentsCommand(StrEnum):
 
 
 class AgentsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def list(
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> AgentsListResult:
         """Registry-wide background process summary for ``/agents``."""
-        return await self._executor.call(
+        return await self._call(
             AgentsCommand.LIST,
-            Contract(AgentsListParams, AgentsListResult),
+            Schema(AgentsListParams, AgentsListResult),
             timeout,
             profile=profile,
         )

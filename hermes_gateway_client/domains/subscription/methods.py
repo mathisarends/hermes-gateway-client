@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     BillingPendingChangeResult,
@@ -26,8 +26,8 @@ class SubscriptionCommand(StrEnum):
 
 
 class SubscriptionMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def change(
         self,
@@ -38,9 +38,9 @@ class SubscriptionMethods:
         timeout: float = 30,
     ) -> BillingPendingChangeResult:
         """Schedule a downgrade / same-price change or a period-end cancellation."""
-        return await self._executor.call(
+        return await self._call(
             SubscriptionCommand.CHANGE,
-            Contract(SubscriptionChangeParams, BillingPendingChangeResult),
+            Schema(SubscriptionChangeParams, BillingPendingChangeResult),
             timeout,
             profile=profile,
             subscription_type_id=subscription_type_id,
@@ -55,9 +55,9 @@ class SubscriptionMethods:
         timeout: float = 30,
     ) -> SubscriptionPreviewResult:
         """Chargeless quote of what a plan change would do (billing:manage)."""
-        return await self._executor.call(
+        return await self._call(
             SubscriptionCommand.PREVIEW,
-            Contract(SubscriptionPreviewParams, SubscriptionPreviewResult),
+            Schema(SubscriptionPreviewParams, SubscriptionPreviewResult),
             timeout,
             profile=profile,
             subscription_type_id=subscription_type_id,
@@ -67,9 +67,9 @@ class SubscriptionMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> BillingPendingChangeResult:
         """Clear a scheduled downgrade / cancellation (re-enables recurring spend)."""
-        return await self._executor.call(
+        return await self._call(
             SubscriptionCommand.RESUME,
-            Contract(ProfileParams, BillingPendingChangeResult),
+            Schema(ProfileParams, BillingPendingChangeResult),
             timeout,
             profile=profile,
         )
@@ -79,9 +79,9 @@ class SubscriptionMethods:
     ) -> SubscriptionStateResult:
         """Current plan, tier catalog and usage for the picker; fail-open when
         logged out."""
-        return await self._executor.call(
+        return await self._call(
             SubscriptionCommand.STATE,
-            Contract(ProfileParams, SubscriptionStateResult),
+            Schema(ProfileParams, SubscriptionStateResult),
             timeout,
             profile=profile,
         )
@@ -95,9 +95,9 @@ class SubscriptionMethods:
         timeout: float = 30,
     ) -> SubscriptionUpgradeResult:
         """Prorate, charge and flip the plan (billing:manage, idempotent)."""
-        return await self._executor.call(
+        return await self._call(
             SubscriptionCommand.UPGRADE,
-            Contract(SubscriptionUpgradeParams, SubscriptionUpgradeResult),
+            Schema(SubscriptionUpgradeParams, SubscriptionUpgradeResult),
             timeout,
             profile=profile,
             subscription_type_id=subscription_type_id,

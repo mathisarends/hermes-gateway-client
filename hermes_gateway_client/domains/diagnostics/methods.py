@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import DiagnosticsShareNousParams, DiagnosticsShareNousResult
 
@@ -13,8 +13,8 @@ class DiagnosticsCommand(StrEnum):
 
 
 class DiagnosticsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def share_nous(
         self,
@@ -26,9 +26,9 @@ class DiagnosticsMethods:
     ) -> DiagnosticsShareNousResult:
         """Upload a force-redacted debug bundle to Nous-internal diagnostics
         storage."""
-        return await self._executor.call(
+        return await self._call(
             DiagnosticsCommand.SHARE_NOUS,
-            Contract(DiagnosticsShareNousParams, DiagnosticsShareNousResult),
+            Schema(DiagnosticsShareNousParams, DiagnosticsShareNousResult),
             timeout,
             error_context=error_context,
             extra_files=extra_files,

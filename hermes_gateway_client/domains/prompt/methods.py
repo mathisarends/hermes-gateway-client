@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import AdmissionStatus, TaskIdResult
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import CanonicalOnly, PerDialect, RpcCaller, Schema
 
 from .models import (
     CanonicalAttachment,
@@ -37,8 +37,8 @@ class PromptCommand(StrEnum):
 
 
 class PromptMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def background(
         self,
@@ -50,9 +50,9 @@ class PromptMethods:
     ) -> TaskIdResult:
         """Run a task on a fresh agent in the background; the answer arrives as
         background.complete."""
-        return await self._executor.call(
+        return await self._call(
             PromptCommand.BACKGROUND,
-            Contract(SideAgentParams, TaskIdResult),
+            Schema(SideAgentParams, TaskIdResult),
             timeout,
             session_id=session_id,
             text=text,
@@ -69,9 +69,9 @@ class PromptMethods:
     ) -> TaskIdResult:
         """Side question over a snapshot of the live conversation; the answer
         arrives as btw.complete."""
-        return await self._executor.call(
+        return await self._call(
             PromptCommand.BTW,
-            Contract(SideAgentParams, TaskIdResult),
+            Schema(SideAgentParams, TaskIdResult),
             timeout,
             session_id=session_id,
             text=text,
@@ -83,9 +83,9 @@ class PromptMethods:
     ) -> AdmissionStatus:
         """Retire a queued admission; a started one is interrupted in the same
         call."""
-        return await self._executor.call_canonical(
+        return await self._call(
             PromptCommand.CANCEL,
-            Contract(PromptCancelParams, AdmissionStatus),
+            CanonicalOnly(Schema(PromptCancelParams, AdmissionStatus)),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -100,9 +100,9 @@ class PromptMethods:
         timeout: float = 30,
     ) -> PromptReceiptResult:
         """Current receipt of one admission the caller submitted (or controls)."""
-        return await self._executor.call_canonical(
+        return await self._call(
             PromptCommand.RECEIPT,
-            Contract(PromptReceiptParams, PromptReceiptResult),
+            CanonicalOnly(Schema(PromptReceiptParams, PromptReceiptResult)),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -127,9 +127,9 @@ class PromptMethods:
         admission. Refusals: admission_started, admission_conflict (the
         submission_id replaced another admission), queue_full,
         unsupported_control, not_found."""
-        return await self._executor.call_canonical(
+        return await self._call(
             PromptCommand.REPLACE_QUEUED,
-            Contract(CanonicalReplaceQueuedParams, AdmissionStatus),
+            CanonicalOnly(Schema(CanonicalReplaceQueuedParams, AdmissionStatus)),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -151,9 +151,9 @@ class PromptMethods:
     ) -> AdmissionStatus:
         """Acknowledge a turn lost across an owner restart; the FIFO behind it
         resumes. Never requeues the lost input."""
-        return await self._executor.call_canonical(
+        return await self._call(
             PromptCommand.RESOLVE_UNKNOWN,
-            Contract(PromptResolveUnknownParams, AdmissionStatus),
+            CanonicalOnly(Schema(PromptResolveUnknownParams, AdmissionStatus)),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -176,9 +176,9 @@ class PromptMethods:
         text the turn never consumed goes back to its queue place. Refusals:
         admission_started, session_idle, steer_unavailable (no agent to take it:
         the admission stays queued), unsupported_control, not_found."""
-        return await self._executor.call_canonical(
+        return await self._call(
             PromptCommand.STEER_QUEUED,
-            Contract(CanonicalSteerQueuedParams, AdmissionStatus),
+            CanonicalOnly(Schema(CanonicalSteerQueuedParams, AdmissionStatus)),
             timeout,
             session_id=session_id,
             admission_id=admission_id,
@@ -218,10 +218,12 @@ class PromptMethods:
     ) -> PromptSubmitResult | CanonicalSubmitResult:
         """Send a user turn to a live session; busy sessions queue / steer /
         redirect instead of refusing."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             PromptCommand.SUBMIT,
-            Contract(PromptSubmitParams, PromptSubmitResult),
-            Contract(CanonicalSubmitParams, CanonicalSubmitResult),
+            PerDialect(
+                legacy=Schema(PromptSubmitParams, PromptSubmitResult),
+                canonical=Schema(CanonicalSubmitParams, CanonicalSubmitResult),
+            ),
             timeout,
             session_id=session_id,
             profile=profile,

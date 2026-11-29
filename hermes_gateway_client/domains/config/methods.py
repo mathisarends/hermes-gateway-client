@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
 
 from .models import (
     CanonicalConfigGetResult,
@@ -25,8 +25,8 @@ class ConfigCommand(StrEnum):
 
 
 class ConfigMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def get(
         self,
@@ -39,10 +39,12 @@ class ConfigMethods:
     ) -> ConfigGetResult | CanonicalConfigGetResult:
         """Read one normalised config value (or the whole effective config) the way
         the UIs render it."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             ConfigCommand.GET,
-            Contract(ConfigGetParams, ConfigGetResult),
-            Contract(ConfigGetParams, CanonicalConfigGetResult),
+            PerDialect(
+                legacy=Schema(ConfigGetParams, ConfigGetResult),
+                canonical=Schema(ConfigGetParams, CanonicalConfigGetResult),
+            ),
             timeout,
             key=key,
             profile=profile,
@@ -63,10 +65,12 @@ class ConfigMethods:
     ) -> ConfigSetResult:
         """Change one config key (persisted or session-scoped) and read back the
         normalised value."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             ConfigCommand.SET,
-            Contract(ConfigSetParams, ConfigSetResult),
-            Contract(CanonicalConfigSetParams, ConfigSetResult),
+            PerDialect(
+                legacy=Schema(ConfigSetParams, ConfigSetResult),
+                canonical=Schema(CanonicalConfigSetParams, ConfigSetResult),
+            ),
             timeout,
             key=key,
             profile=profile,
@@ -80,9 +84,9 @@ class ConfigMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> ConfigShowResult:
         """Masked, display-ready config summary (model / agent / environment rows)."""
-        return await self._executor.call(
+        return await self._call(
             ConfigCommand.SHOW,
-            Contract(ConfigShowParams, ConfigShowResult),
+            Schema(ConfigShowParams, ConfigShowResult),
             timeout,
             profile=profile,
         )

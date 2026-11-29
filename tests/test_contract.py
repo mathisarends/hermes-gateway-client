@@ -5,7 +5,11 @@ from typing import Any, get_type_hints
 import pytest
 from pydantic import ValidationError
 
-from hermes_gateway_client import GatewayDisconnectedError, HermesGatewayClient
+from hermes_gateway_client import (
+    GatewayDisconnectedError,
+    GatewayRPCError,
+    HermesGatewayClient,
+)
 from hermes_gateway_client.channel import Channel, decode
 from hermes_gateway_client.domains import VoiceMethods
 from hermes_gateway_client.domains.a2a.models import A2aForwardParams, A2aForwardResult
@@ -15,40 +19,36 @@ from hermes_gateway_client.domains.models import CanonicalSessionRef
 from hermes_gateway_client.domains.session.models import SeedMessage
 from hermes_gateway_client.events import SERVER_REQUESTS, EventType
 from hermes_gateway_client.facade import GatewayFacade
-from hermes_gateway_client.rpc import Contract, Dialect, RpcExecutor
+from hermes_gateway_client.rpc import (
+    CanonicalOnly,
+    Contract,
+    Dialect,
+    PerDialect,
+    RpcCaller,
+    Schema,
+)
 from hermes_gateway_client.testing import FakeGateway
 from hermes_gateway_client.validation import RequestParams
 
 
 class _RecordedError(Exception):
-    """Stops a generated method once its executor call has been recorded."""
+    """Stops a generated method once its call has been recorded."""
 
 
-class RecordingExecutor(RpcExecutor):
-    """Records the contracts and fields each generated method passes on."""
+class RecordingCaller(RpcCaller):
+    """Records the contract and fields each generated method passes on."""
 
     def __init__(self) -> None:
         async def unused(method: str, params: Any, timeout: float) -> dict[str, Any]:
             raise AssertionError(method, params, timeout)
 
         super().__init__(unused, Dialect.LEGACY)
-        self.calls: dict[str, tuple[str, tuple[Contract, ...], set[str]]] = {}
+        self.calls: dict[str, tuple[Contract, set[str]]] = {}
 
-    def _record(
-        self, kind: str, method: str, contracts: tuple[Contract, ...], fields: set[str]
-    ):
+    async def __call__(self, method, contract, _timeout, /, **fields):
         assert method not in self.calls, method
-        self.calls[method] = (kind, contracts, fields)
+        self.calls[method] = (contract, set(fields))
         raise _RecordedError
-
-    async def call(self, method, contract, _timeout, /, **fields):
-        self._record("any", method, (contract,), set(fields))
-
-    async def call_canonical(self, method, contract, _timeout, /, **fields):
-        self._record("canonical", method, (contract,), set(fields))
-
-    async def call_negotiated(self, method, legacy, canonical, _timeout, /, **fields):
-        self._record("negotiated", method, (legacy, canonical), set(fields))
 
 
 def generated_methods(facade: GatewayFacade):
@@ -63,19 +63,20 @@ def generated_methods(facade: GatewayFacade):
 
 
 async def test_generated_signatures_match_the_schemas_they_send():
-    executor = RecordingExecutor()
-    facade = GatewayFacade(executor)
+    caller = RecordingCaller()
+    facade = GatewayFacade(caller)
     for function in generated_methods(facade):
         signature = inspect.signature(function)
         required = {
             name for name, p in signature.parameters.items() if p.default is p.empty
         }
-        seen = set(executor.calls)
+        seen = set(caller.calls)
         with pytest.raises(_RecordedError):
             await function(**dict.fromkeys(required))
-        (method,) = set(executor.calls) - seen
-        _, contracts, sent = executor.calls[method]
-        schemas = [contract.params for contract in contracts]
+        (method,) = set(caller.calls) - seen
+        contract, sent = caller.calls[method]
+        resolved = [contract.resolve(dialect) for dialect in Dialect]
+        schemas = [schema.params for schema in resolved if schema is not None]
         fields = set().union(*(schema.model_fields for schema in schemas))
         deadline = "rpc_timeout" if "timeout" in fields else "timeout"
         assert sent == fields, method
@@ -95,11 +96,11 @@ async def test_generated_signatures_match_the_schemas_they_send():
         ), method
         assert get_type_hints(function).keys() == fields | {deadline, "return"}, method
         assert all(issubclass(schema, RequestParams) for schema in schemas)
-    kinds = [kind for kind, _, _ in executor.calls.values()]
+    kinds = [type(contract) for contract, _ in caller.calls.values()]
     assert {kind: kinds.count(kind) for kind in set(kinds)} == {
-        "any": 244,
-        "canonical": 29,
-        "negotiated": 21,
+        Schema: 244,
+        CanonicalOnly: 29,
+        PerDialect: 21,
     }
     assert (len(EventType), len(SERVER_REQUESTS)) == (80, 16)
 
@@ -113,7 +114,7 @@ async def test_generated_calls_pass_models_and_preserve_wire_fields():
             return {"result": {"enabled": False, "record_key": "v", "tts": False}}
         return {"result": {"blocked": False, "code": 0, "output": ""}}
 
-    facade = GatewayFacade(RpcExecutor(request, Dialect.LEGACY))
+    facade = GatewayFacade(RpcCaller(request, Dialect.LEGACY))
     assert isinstance(facade.voice, VoiceMethods)
     assert (await facade.voice.toggle()).enabled is False
     await facade.voice.toggle(action="off", profile=None, timeout=8)
@@ -124,6 +125,30 @@ async def test_generated_calls_pass_models_and_preserve_wire_fields():
         ("voice.toggle", {}, 30),
         ("voice.toggle", {"action": "off", "profile": None}, 8),
         ("cli.exec", {"argv": ["version"], "timeout": 0}, 4),
+    ]
+
+
+async def test_calls_use_the_schema_of_the_negotiated_dialect():
+    sent = []
+
+    async def request(method, params, _timeout):
+        sent.append((method, params))
+        return {"result": {"code": 0, "stdout": "", "stderr": ""}}
+
+    legacy = GatewayFacade(RpcCaller(request, Dialect.LEGACY))
+    canonical = GatewayFacade(RpcCaller(request, Dialect.CANONICAL))
+    await legacy.shell.exec(command="ls")
+    await canonical.shell.exec(session_id="s", command="ls")
+    with pytest.raises(ValidationError):
+        await legacy.shell.exec(session_id="s", command="ls")
+    with pytest.raises(ValidationError):
+        await canonical.shell.exec(command="ls")
+    with pytest.raises(GatewayRPCError, match="unavailable") as unavailable:
+        await legacy.runtime.describe()
+    assert unavailable.value.method_not_found
+    assert sent == [
+        ("shell.exec", {"command": "ls"}),
+        ("shell.exec", {"session_id": "s", "command": "ls"}),
     ]
 
 

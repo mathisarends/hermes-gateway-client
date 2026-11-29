@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     ProcessKillParams,
@@ -22,8 +22,8 @@ class ProcessCommand(StrEnum):
 
 
 class ProcessMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def kill(
         self,
@@ -35,9 +35,9 @@ class ProcessMethods:
     ) -> ProcessKillResult:
         """Kill one background process the caller's session owns and return its
         output snapshot."""
-        return await self._executor.call(
+        return await self._call(
             ProcessCommand.KILL,
-            Contract(ProcessKillParams, ProcessKillResult),
+            Schema(ProcessKillParams, ProcessKillResult),
             timeout,
             session_id=session_id,
             process_id=process_id,
@@ -53,9 +53,9 @@ class ProcessMethods:
     ) -> ProcessListResult:
         """Background processes owned by the caller's session (desktop status stack
         poll)."""
-        return await self._executor.call(
+        return await self._call(
             ProcessCommand.LIST,
-            Contract(ProcessListParams, ProcessListResult),
+            Schema(ProcessListParams, ProcessListResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -71,9 +71,9 @@ class ProcessMethods:
         """``/stop``: on the shared owner, kill the background processes
         ``session_id`` owns (required); a standalone sidecar kills every process
         it holds. Answers the count killed."""
-        return await self._executor.call(
+        return await self._call(
             ProcessCommand.STOP,
-            Contract(ProcessStopParams, ProcessStopResult),
+            Schema(ProcessStopParams, ProcessStopResult),
             timeout,
             session_id=session_id,
             profile=profile,

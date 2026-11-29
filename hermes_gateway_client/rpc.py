@@ -1,9 +1,9 @@
-"""Execute gateway methods using the schema of the negotiated dialect."""
+"""Call gateway methods using the schema of the negotiated dialect."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Protocol, TypeVar
 
 from pydantic import MISSING, BaseModel
 
@@ -11,7 +11,8 @@ from .errors import METHOD_NOT_FOUND, GatewayRPCError
 from .validation import RequestParams, encode_model, incoming
 
 Result = TypeVar("Result", bound=BaseModel)
-Other = TypeVar("Other", bound=BaseModel)
+Result_co = TypeVar("Result_co", bound=BaseModel, covariant=True)
+Other_co = TypeVar("Other_co", bound=BaseModel, covariant=True)
 Frame = dict[str, Any]
 SendRequest = Callable[[str, Any, float], Awaitable[Frame]]
 
@@ -24,51 +25,67 @@ class Dialect(StrEnum):
 
 
 @dataclass(frozen=True)
-class Contract(Generic[Result]):
-    """The request and result schema of one method in one dialect."""
+class Schema(Generic[Result_co]):
+    """The request and result model of a method, as such valid in every dialect."""
 
     params: type[RequestParams]
-    result: type[Result]
+    result: type[Result_co]
+
+    def resolve(self, _dialect: Dialect) -> "Schema[Result_co]":
+        """Return this schema, whatever the dialect."""
+        return self
 
 
-class RpcExecutor:
+class Contract(Protocol[Result_co]):
+    """What a method accepts and returns in each dialect."""
+
+    def resolve(self, _dialect: Dialect, /) -> Schema[Result_co] | None:
+        """Return the method's schema, or None in a dialect that lacks the method."""
+        ...
+
+
+@dataclass(frozen=True)
+class CanonicalOnly(Generic[Result_co]):
+    """A method that only a canonical gateway provides."""
+
+    schema: Schema[Result_co]
+
+    def resolve(self, dialect: Dialect) -> Schema[Result_co] | None:
+        """Return the schema unless the gateway is a legacy one."""
+        return self.schema if dialect is Dialect.CANONICAL else None
+
+
+@dataclass(frozen=True, kw_only=True)
+class PerDialect(Generic[Result_co, Other_co]):
+    """A method whose schema depends on the dialect."""
+
+    legacy: Schema[Result_co]
+    canonical: Schema[Other_co]
+
+    def resolve(self, dialect: Dialect) -> Schema[Result_co | Other_co]:
+        """Return the schema of the dialect."""
+        return self.canonical if dialect is Dialect.CANONICAL else self.legacy
+
+
+class RpcCaller:
     """Validates request fields, sends them and validates the result."""
 
     def __init__(self, send: SendRequest, dialect: Dialect) -> None:
         self._send = send
         self._dialect = dialect
 
-    async def call(
+    async def __call__(
         self, method: str, contract: Contract[Result], timeout: float, /, **fields: Any
     ) -> Result:
-        """Call a method whose schema is the same in every dialect."""
-        supplied = {key: value for key, value in fields.items() if value is not MISSING}
-        params = contract.params.model_validate(
-            supplied, extra="forbid", strict=True, by_name=True
-        )
-        wire = encode_model(contract.params, params)
-        frame = await self._send(method, wire, timeout)
-        return incoming(contract.result, frame["result"], frame)
-
-    async def call_canonical(
-        self, method: str, contract: Contract[Result], timeout: float, /, **fields: Any
-    ) -> Result:
-        """Call a method that only a canonical gateway provides."""
-        if self._dialect is not Dialect.CANONICAL:
+        """Call a method as the negotiated dialect defines it."""
+        schema = contract.resolve(self._dialect)
+        if schema is None:
             message = f"{method} is unavailable in this dialect"
             raise GatewayRPCError(METHOD_NOT_FOUND, message)
-        return await self.call(method, contract, timeout, **fields)
-
-    async def call_negotiated(
-        self,
-        method: str,
-        legacy: Contract[Result],
-        canonical: Contract[Other],
-        timeout: float,
-        /,
-        **fields: Any,
-    ) -> Result | Other:
-        """Call a method whose schema depends on the negotiated dialect."""
-        if self._dialect is Dialect.CANONICAL:
-            return await self.call(method, canonical, timeout, **fields)
-        return await self.call(method, legacy, timeout, **fields)
+        supplied = {key: value for key, value in fields.items() if value is not MISSING}
+        params = schema.params.model_validate(
+            supplied, extra="forbid", strict=True, by_name=True
+        )
+        wire = encode_model(schema.params, params)
+        frame = await self._send(method, wire, timeout)
+        return incoming(schema.result, frame["result"], frame)

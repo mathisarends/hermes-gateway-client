@@ -4,7 +4,7 @@ from enum import StrEnum
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import ProfileParams, SessionParams
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     SubagentIdParams,
@@ -26,8 +26,8 @@ class SubagentCommand(StrEnum):
 
 
 class SubagentMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def interrupt(
         self,
@@ -39,9 +39,9 @@ class SubagentMethods:
     ) -> SubagentInterruptResult:
         """Hard-interrupt one owned child; ``found`` is false when it already
         finished."""
-        return await self._executor.call(
+        return await self._call(
             SubagentCommand.INTERRUPT,
-            Contract(SubagentIdParams, SubagentInterruptResult),
+            Schema(SubagentIdParams, SubagentInterruptResult),
             timeout,
             session_id=session_id,
             subagent_id=subagent_id,
@@ -57,9 +57,9 @@ class SubagentMethods:
     ) -> SubagentListResult:
         """Live children owned by this session (other sessions' children never
         leak)."""
-        return await self._executor.call(
+        return await self._call(
             SubagentCommand.LIST,
-            Contract(SessionParams, SubagentListResult),
+            Schema(SessionParams, SubagentListResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -71,9 +71,9 @@ class SubagentMethods:
         """Per-conversation counts of live delegated children and running
         background processes, limited to conversations stored in the named
         profile (launch profile when omitted). Needs no attached session."""
-        return await self._executor.call(
+        return await self._call(
             SubagentCommand.ROSTER,
-            Contract(ProfileParams, SubagentRosterResult),
+            Schema(ProfileParams, SubagentRosterResult),
             timeout,
             profile=profile,
         )
@@ -88,9 +88,9 @@ class SubagentMethods:
         timeout: float = 30,
     ) -> SubagentSteerResult:
         """Queue steering text into a live delegated child owned by this session."""
-        return await self._executor.call(
+        return await self._call(
             SubagentCommand.STEER,
-            Contract(SubagentSteerParams, SubagentSteerResult),
+            Schema(SubagentSteerParams, SubagentSteerResult),
             timeout,
             session_id=session_id,
             subagent_id=subagent_id,
@@ -107,9 +107,9 @@ class SubagentMethods:
         timeout: float = 30,
     ) -> SubagentTailResult:
         """Last 16KB of an owned child's live transcript."""
-        return await self._executor.call(
+        return await self._call(
             SubagentCommand.TAIL,
-            Contract(SubagentIdParams, SubagentTailResult),
+            Schema(SubagentIdParams, SubagentTailResult),
             timeout,
             session_id=session_id,
             subagent_id=subagent_id,

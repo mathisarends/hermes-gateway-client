@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import FileAttachParams, FileAttachResult, StagedFileUpload
 
@@ -13,8 +13,8 @@ class FileCommand(StrEnum):
 
 
 class FileMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def attach(
         self,
@@ -29,9 +29,9 @@ class FileMethods:
     ) -> FileAttachResult:
         """Stage a non-image file into the session workspace and hand back its
         @file: ref."""
-        return await self._executor.call(
+        return await self._call(
             FileCommand.ATTACH,
-            Contract(FileAttachParams, FileAttachResult),
+            Schema(FileAttachParams, FileAttachResult),
             timeout,
             session_id=session_id,
             profile=profile,

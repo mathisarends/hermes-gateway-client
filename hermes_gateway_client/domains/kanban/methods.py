@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
 
 from .models import KanbanRunParams, KanbanRunResult
 
@@ -13,8 +13,8 @@ class KanbanCommand(StrEnum):
 
 
 class KanbanMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def run(
         self,
@@ -28,9 +28,9 @@ class KanbanMethods:
     ) -> KanbanRunResult:
         """Native-owner only: admit the dispatcher's current claim on a kanban
         task."""
-        return await self._executor.call_canonical(
+        return await self._call(
             KanbanCommand.RUN,
-            Contract(KanbanRunParams, KanbanRunResult),
+            CanonicalOnly(Schema(KanbanRunParams, KanbanRunResult)),
             timeout,
             board=board,
             task_id=task_id,

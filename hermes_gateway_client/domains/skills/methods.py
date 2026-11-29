@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     SkillsManageParams,
@@ -20,8 +20,8 @@ class SkillsCommand(StrEnum):
 
 
 class SkillsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def manage(
         self,
@@ -36,9 +36,9 @@ class SkillsMethods:
     ) -> SkillsManageResult:
         """Skills hub backend: list the profile's skills or search / browse /
         inspect / install from the hub."""
-        return await self._executor.call(
+        return await self._call(
             SkillsCommand.MANAGE,
-            Contract(SkillsManageParams, SkillsManageResult),
+            Schema(SkillsManageParams, SkillsManageResult),
             timeout,
             profile=profile,
             action=action,
@@ -56,9 +56,9 @@ class SkillsMethods:
     ) -> SkillsReloadResult:
         """Re-scan skill dirs; the pre-rendered ``output`` is what /reload-skills
         prints."""
-        return await self._executor.call(
+        return await self._call(
             SkillsCommand.RELOAD,
-            Contract(SkillsReloadParams, SkillsReloadResult),
+            Schema(SkillsReloadParams, SkillsReloadResult),
             timeout,
             session_id=session_id,
             profile=profile,

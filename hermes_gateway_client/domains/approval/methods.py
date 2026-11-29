@@ -5,7 +5,7 @@ from typing import overload
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import PromptResponseResult
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
 
 from .models import (
     ApprovalPendingParams,
@@ -25,8 +25,8 @@ class ApprovalCommand(StrEnum):
 
 
 class ApprovalMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def pending(
         self,
@@ -37,9 +37,9 @@ class ApprovalMethods:
     ) -> ApprovalPendingResult:
         """Replay the approvals still waiting on this session (reconnect /
         polling)."""
-        return await self._executor.call(
+        return await self._call(
             ApprovalCommand.PENDING,
-            Contract(ApprovalPendingParams, ApprovalPendingResult),
+            Schema(ApprovalPendingParams, ApprovalPendingResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -54,9 +54,9 @@ class ApprovalMethods:
         timeout: float = 30,
     ) -> ApprovalReceivedResult:
         """Tell the backend the card is on screen, so its timeout clock starts."""
-        return await self._executor.call(
+        return await self._call(
             ApprovalCommand.RECEIVED,
-            Contract(ApprovalReceivedParams, ApprovalReceivedResult),
+            Schema(ApprovalReceivedParams, ApprovalReceivedResult),
             timeout,
             session_id=session_id,
             request_id=request_id,
@@ -101,10 +101,12 @@ class ApprovalMethods:
     ) -> ApprovalRespondResult | PromptResponseResult:
         """Deliver the user's decision on a dangerous command (falls back to
         durable identity on a stale sid)."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             ApprovalCommand.RESPOND,
-            Contract(ApprovalRespondParams, ApprovalRespondResult),
-            Contract(CanonicalApprovalParams, PromptResponseResult),
+            PerDialect(
+                legacy=Schema(ApprovalRespondParams, ApprovalRespondResult),
+                canonical=Schema(CanonicalApprovalParams, PromptResponseResult),
+            ),
             timeout,
             session_id=session_id,
             profile=profile,

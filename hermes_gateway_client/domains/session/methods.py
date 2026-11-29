@@ -6,7 +6,7 @@ from typing import Any, Literal, overload
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import CanonicalClientIdentity
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import CanonicalOnly, PerDialect, RpcCaller, Schema
 
 from .models import (
     CanonicalControlParams,
@@ -152,17 +152,17 @@ class SessionCommand(StrEnum):
 
 
 class SessionMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def account_usage(
         self, *, session_id: str, timeout: float = 30
     ) -> SessionAccountUsage:
         """The /usage account blocks for this session's route: provider plan
         limits, then the Nous balance."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.ACCOUNT_USAGE,
-            Contract(SessionAccountUsageParams, SessionAccountUsage),
+            CanonicalOnly(Schema(SessionAccountUsageParams, SessionAccountUsage)),
             timeout,
             session_id=session_id,
         )
@@ -178,9 +178,9 @@ class SessionMethods:
     ) -> SessionActivateResult:
         """Attach the frontend to a live session without closing the previously
         focused one."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.ACTIVATE,
-            Contract(SessionActivateParams, SessionActivateResult),
+            Schema(SessionActivateParams, SessionActivateResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -196,9 +196,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionActiveListResult:
         """Live sessions in this process, insertion order (not a DB browser)."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.ACTIVE_LIST,
-            Contract(SessionActiveListParams, SessionActiveListResult),
+            Schema(SessionActiveListParams, SessionActiveListResult),
             timeout,
             profile=profile,
             current_session_id=current_session_id,
@@ -215,9 +215,9 @@ class SessionMethods:
     ) -> SessionArchiveResult:
         """Set/clear archived (soft-hide, messages kept) on a session + lineage;
         Desktop PATCH parity."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.ARCHIVE,
-            Contract(SessionArchiveParams, SessionArchiveResult),
+            Schema(SessionArchiveParams, SessionArchiveResult),
             timeout,
             session_id=session_id,
             session_key=session_key,
@@ -238,9 +238,9 @@ class SessionMethods:
         """The classic CLI's /goal, /subgoal, /loop, /heartbeat manager calls
         (state writes, the goal judge, quality gates), run by the owner on the
         session's row."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.AUTOMATION,
-            Contract(SessionAutomationParams, SessionAutomationResult),
+            CanonicalOnly(Schema(SessionAutomationParams, SessionAutomationResult)),
             timeout,
             session_id=session_id,
             kind=kind,
@@ -261,9 +261,9 @@ class SessionMethods:
     ) -> SessionBranchResult:
         """Fork a live session into a new stored child that shares the parent's
         history so far."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.BRANCH,
-            Contract(SessionBranchParams, SessionBranchResult),
+            Schema(SessionBranchParams, SessionBranchResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -286,9 +286,9 @@ class SessionMethods:
         """Whole-session branch of a stored parent: the owning backend reads and
         copies the transcript, which never crosses the wire (a separate method
         so an older gateway fails loudly, not with an empty branch)."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.BRANCH_STORED,
-            Contract(SessionBranchStoredParams, SessionBranchStoredResult),
+            Schema(SessionBranchStoredParams, SessionBranchStoredResult),
             timeout,
             parent_session_id=parent_session_id,
             profile=profile,
@@ -309,9 +309,9 @@ class SessionMethods:
     ) -> SessionBranchWholeResult:
         """session.branch of the whole history without echoing the copied
         transcript back."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.BRANCH_WHOLE,
-            Contract(SessionBranchWholeParams, SessionBranchWholeResult),
+            Schema(SessionBranchWholeParams, SessionBranchWholeResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -327,9 +327,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionCloseResult:
         """Tear down a live session (its stored row stays resumable)."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.CLOSE,
-            Contract(SessionCloseParams, SessionCloseResult),
+            Schema(SessionCloseParams, SessionCloseResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -344,9 +344,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionCompressResult:
         """Manual /compress of an idle session, optionally focused on a topic."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.COMPRESS,
-            Contract(SessionCompressParams, SessionCompressResult),
+            Schema(SessionCompressParams, SessionCompressResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -361,9 +361,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionContextBreakdownResult:
         """Cursor-style split of the context window by category."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.CONTEXT_BREAKDOWN,
-            Contract(SessionContextBreakdownParams, SessionContextBreakdownResult),
+            Schema(SessionContextBreakdownParams, SessionContextBreakdownResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -380,9 +380,9 @@ class SessionMethods:
     ) -> SessionControlResult:
         """Run one allowlisted goal / loop / subgoal / heartbeat action and return
         the exact resulting snapshot."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.CONTROL,
-            Contract(SessionControlParams, SessionControlResult),
+            Schema(SessionControlParams, SessionControlResult),
             timeout,
             session_id=session_id,
             action=action,
@@ -399,9 +399,9 @@ class SessionMethods:
     ) -> SessionControlReadResult:
         """Stable, allowlisted snapshot of one live session's goal / loop /
         heartbeat state."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.CONTROL_READ,
-            Contract(SessionControlReadParams, SessionControlReadResult),
+            Schema(SessionControlReadParams, SessionControlReadResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -455,10 +455,12 @@ class SessionMethods:
     ) -> SessionCreateResult | CanonicalSnapshot:
         """Mint a live session (agent builds after the reply); a DB row appears on
         the first prompt unless seeded."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             SessionCommand.CREATE,
-            Contract(SessionCreateParams, SessionCreateResult),
-            Contract(CanonicalCreateParams, CanonicalSnapshot),
+            PerDialect(
+                legacy=Schema(SessionCreateParams, SessionCreateResult),
+                canonical=Schema(CanonicalCreateParams, CanonicalSnapshot),
+            ),
             timeout,
             profile=profile,
             cols=cols,
@@ -509,9 +511,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionCwdSetResult:
         """Change a live, idle session's working directory."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.CWD_SET,
-            Contract(SessionCwdSetParams, SessionCwdSetResult),
+            Schema(SessionCwdSetParams, SessionCwdSetResult),
             timeout,
             session_id=session_id,
             cwd=cwd,
@@ -526,9 +528,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionDeleteResult:
         """Delete a stored session + transcripts; refused while it is live here."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.DELETE,
-            Contract(SessionDeleteParams, SessionDeleteResult),
+            Schema(SessionDeleteParams, SessionDeleteResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -546,9 +548,9 @@ class SessionMethods:
         detached=false. end_reason (snake_case): the viewer is closing the
         conversation; the last viewer leaving an idle local session ends its row
         with that reason."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.DETACH,
-            Contract(SessionDetachParams, SessionDetachResult),
+            CanonicalOnly(Schema(SessionDetachParams, SessionDetachResult)),
             timeout,
             session_id=session_id,
             subscription_id=subscription_id,
@@ -567,10 +569,12 @@ class SessionMethods:
     ) -> SessionEventsSinceResult | CanonicalEventsResult:
         """Replay events after a seq watermark on WS reconnect; truncated means
         refetch state."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             SessionCommand.EVENTS_SINCE,
-            Contract(SessionEventsSinceParams, SessionEventsSinceResult),
-            Contract(CanonicalEventsParams, CanonicalEventsResult),
+            PerDialect(
+                legacy=Schema(SessionEventsSinceParams, SessionEventsSinceResult),
+                canonical=Schema(CanonicalEventsParams, CanonicalEventsResult),
+            ),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -583,9 +587,9 @@ class SessionMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> SessionEventsStatsResult:
         """Replay-buffer occupancy telemetry (ops/debug)."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.EVENTS_STATS,
-            Contract(SessionEventsStatsParams, SessionEventsStatsResult),
+            Schema(SessionEventsStatsParams, SessionEventsStatsResult),
             timeout,
             profile=profile,
         )
@@ -601,9 +605,9 @@ class SessionMethods:
     ) -> SessionExportResult:
         """The /save transcript rendered for the client to write (the gateway
         writes nothing)."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.EXPORT,
-            Contract(SessionExportParams, SessionExportResult),
+            CanonicalOnly(Schema(SessionExportParams, SessionExportResult)),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -620,9 +624,9 @@ class SessionMethods:
     ) -> SessionForeignImportResult:
         """Import a foreign session into this profile's history (idempotent per
         origin)."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.FOREIGN_IMPORT,
-            Contract(SessionForeignIdParams, SessionForeignImportResult),
+            Schema(SessionForeignIdParams, SessionForeignImportResult),
             timeout,
             profile=profile,
             id=id,
@@ -638,9 +642,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionForeignListResult:
         """One page of Claude Code / Codex sessions found on the serving backend."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.FOREIGN_LIST,
-            Contract(SessionForeignListParams, SessionForeignListResult),
+            Schema(SessionForeignListParams, SessionForeignListResult),
             timeout,
             profile=profile,
             source=source,
@@ -656,9 +660,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionForeignPreviewResult:
         """Preview a foreign session's tail before importing it."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.FOREIGN_PREVIEW,
-            Contract(SessionForeignIdParams, SessionForeignPreviewResult),
+            Schema(SessionForeignIdParams, SessionForeignPreviewResult),
             timeout,
             profile=profile,
             id=id,
@@ -672,9 +676,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionHistoryResult:
         """The durable display transcript (ancestors included, row ids attached)."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.HISTORY,
-            Contract(SessionHistoryParams, SessionHistoryResult),
+            Schema(SessionHistoryParams, SessionHistoryResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -684,9 +688,9 @@ class SessionMethods:
         self, *, session_id: str, timeout: float = 30
     ) -> CanonicalSessionInfo:
         """Frozen launch policy projection of one local session."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.INFO,
-            Contract(CanonicalSessionInfoParams, CanonicalSessionInfo),
+            CanonicalOnly(Schema(CanonicalSessionInfoParams, CanonicalSessionInfo)),
             timeout,
             session_id=session_id,
         )
@@ -722,10 +726,12 @@ class SessionMethods:
     ) -> SessionInterruptResult | CanonicalSessionHandle:
         """Stop the running turn (and streaming TTS); retires the crash-recovery
         marker."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             SessionCommand.INTERRUPT,
-            Contract(SessionInterruptParams, SessionInterruptResult),
-            Contract(CanonicalControlParams, CanonicalSessionHandle),
+            PerDialect(
+                legacy=Schema(SessionInterruptParams, SessionInterruptResult),
+                canonical=Schema(CanonicalControlParams, CanonicalSessionHandle),
+            ),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -750,10 +756,12 @@ class SessionMethods:
     ) -> SessionListResult | CanonicalListResult:
         """Human-facing stored sessions, most recent first (sub-agent / kanban
         sources denied)."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             SessionCommand.LIST,
-            Contract(SessionListParams, SessionListResult),
-            Contract(CanonicalListParams, CanonicalListResult),
+            PerDialect(
+                legacy=Schema(SessionListParams, SessionListResult),
+                canonical=Schema(CanonicalListParams, CanonicalListResult),
+            ),
             timeout,
             profile=profile,
             title=title,
@@ -770,9 +778,9 @@ class SessionMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> SessionMostRecentResult:
         """Most recent human-facing session; errors fold into a null session_id."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.MOST_RECENT,
-            Contract(SessionMostRecentParams, SessionMostRecentResult),
+            Schema(SessionMostRecentParams, SessionMostRecentResult),
             timeout,
             profile=profile,
         )
@@ -791,9 +799,9 @@ class SessionMethods:
         """Revision-fenced, retry-idempotent session edit (rename, archive,
         sidebar, branch, delete, rewind, reset, model, reasoning, workspace,
         edit_policy, compress, import)."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.MUTATE,
-            Contract(SessionMutateParams, SessionMutateResult),
+            CanonicalOnly(Schema(SessionMutateParams, SessionMutateResult)),
             timeout,
             session_id=session_id,
             request_id=request_id,
@@ -813,9 +821,9 @@ class SessionMethods:
         """Local operator only: the owner deletes the ended sessions `hermes
         sessions prune` selected, skipping busy sessions and retained reset
         owners."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.PRUNE,
-            Contract(SessionPruneParams, SessionPruneResult),
+            CanonicalOnly(Schema(SessionPruneParams, SessionPruneResult)),
             timeout,
             filters=filters,
             never_active_days=never_active_days,
@@ -851,10 +859,12 @@ class SessionMethods:
     ) -> SessionCorrectionResult | CanonicalCorrectionResult:
         """Redirect the active turn (queued for the next turn while the agent is
         still building)."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             SessionCommand.REDIRECT,
-            Contract(SessionCorrectionParams, SessionCorrectionResult),
-            Contract(CanonicalCorrectionParams, CanonicalCorrectionResult),
+            PerDialect(
+                legacy=Schema(SessionCorrectionParams, SessionCorrectionResult),
+                canonical=Schema(CanonicalCorrectionParams, CanonicalCorrectionResult),
+            ),
             timeout,
             session_id=session_id,
             text=text,
@@ -885,10 +895,12 @@ class SessionMethods:
     ) -> SessionResumeResult | CanonicalSnapshot:
         """Attach to a stored session: reuse it if live here, else lazy / deferred
         / cold / eager rebuild."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             SessionCommand.RESUME,
-            Contract(SessionResumeParams, SessionResumeResult),
-            Contract(CanonicalResumeParams, CanonicalSnapshot),
+            PerDialect(
+                legacy=Schema(SessionResumeParams, SessionResumeResult),
+                canonical=Schema(CanonicalResumeParams, CanonicalSnapshot),
+            ),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -916,9 +928,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionSaveResult:
         """Export the transcript to ~/.hermes/sessions/saved (classic /save)."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.SAVE,
-            Contract(SessionSaveParams, SessionSaveResult),
+            Schema(SessionSaveParams, SessionSaveResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -934,9 +946,9 @@ class SessionMethods:
     ) -> SessionSetHiddenResult:
         """Set/clear hidden (out of the default list, still resumable by its owner)
         on a session + lineage."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.SET_HIDDEN,
-            Contract(SessionSetHiddenParams, SessionSetHiddenResult),
+            Schema(SessionSetHiddenParams, SessionSetHiddenResult),
             timeout,
             session_id=session_id,
             hidden=hidden,
@@ -946,9 +958,9 @@ class SessionMethods:
     async def stats(self, *, session_id: str, timeout: float = 30) -> SessionStats:
         """The session.usage dict on demand: what main's classic CLI read off its
         agent."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.STATS,
-            Contract(SessionStatsParams, SessionStats),
+            CanonicalOnly(Schema(SessionStatsParams, SessionStats)),
             timeout,
             session_id=session_id,
         )
@@ -961,9 +973,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionStatusResult:
         """Rendered /status text for the session."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.STATUS,
-            Contract(SessionStatusParams, SessionStatusResult),
+            Schema(SessionStatusParams, SessionStatusResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -998,10 +1010,12 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionCorrectionResult | CanonicalCorrectionResult:
         """Inject text into the next tool result without interrupting the turn."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             SessionCommand.STEER,
-            Contract(SessionCorrectionParams, SessionCorrectionResult),
-            Contract(CanonicalCorrectionParams, CanonicalCorrectionResult),
+            PerDialect(
+                legacy=Schema(SessionCorrectionParams, SessionCorrectionResult),
+                canonical=Schema(CanonicalCorrectionParams, CanonicalCorrectionResult),
+            ),
             timeout,
             session_id=session_id,
             text=text,
@@ -1019,9 +1033,9 @@ class SessionMethods:
     ) -> SessionTitleResult:
         """Read or set a live session's title; a title set before the row exists is
         queued."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.TITLE,
-            Contract(SessionTitleParams, SessionTitleResult),
+            Schema(SessionTitleParams, SessionTitleResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -1062,9 +1076,9 @@ class SessionMethods:
         false`. Refusals: invalid_params (a cursor issued for another session,
         child or order, or not by this read), not_found, permission_denied,
         profile_mismatch."""
-        return await self._executor.call_canonical(
+        return await self._call(
             SessionCommand.TRANSCRIPT,
-            Contract(StoredTranscriptParams, StoredTranscriptResult),
+            CanonicalOnly(Schema(StoredTranscriptParams, StoredTranscriptResult)),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -1084,9 +1098,9 @@ class SessionMethods:
         timeout: float = 30,
     ) -> SessionUndoResult:
         """Drop the last user turn (and everything after it) from an idle session."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.UNDO,
-            Contract(SessionUndoParams, SessionUndoResult),
+            Schema(SessionUndoParams, SessionUndoResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -1102,9 +1116,9 @@ class SessionMethods:
     ) -> SessionUsageResult:
         """Token / context / cost counters for the session (+ Nous credit lines
         when available)."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.USAGE,
-            Contract(SessionUsageParams, SessionUsageResult),
+            Schema(SessionUsageParams, SessionUsageResult),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -1120,9 +1134,9 @@ class SessionMethods:
     ) -> SessionWorkspaceMoveResult:
         """Re-home a stored session's workspace; git identity is replaced and a
         live agent follows."""
-        return await self._executor.call(
+        return await self._call(
             SessionCommand.WORKSPACE_MOVE,
-            Contract(SessionWorkspaceMoveParams, SessionWorkspaceMoveResult),
+            Schema(SessionWorkspaceMoveParams, SessionWorkspaceMoveResult),
             timeout,
             session_key=session_key,
             cwd=cwd,

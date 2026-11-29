@@ -7,6 +7,19 @@ async def {{ rpc.function }}(
         {{ rpc.timeout_name }}: float = 30,
     ) -> {{ result }}
 {%- endmacro %}
+{% macro contract(rpc) -%}
+{% set schemas = [] %}
+{% for schema in rpc.schemas %}
+{% set _ = schemas.append("Schema(" ~ schema.params ~ ", " ~ schema.result ~ ")") %}
+{% endfor %}
+{% if rpc.availability == "per_dialect" -%}
+PerDialect(legacy={{ schemas[0] }}, canonical={{ schemas[1] }})
+{%- elif rpc.availability == "canonical_only" -%}
+CanonicalOnly({{ schemas[0] }})
+{%- else -%}
+{{ schemas[0] }}
+{%- endif %}
+{%- endmacro %}
 {% macro method(rpc, command, shadow_list=false) %}
 {% for variant in rpc.overloads %}
     @overload
@@ -16,11 +29,9 @@ async def {{ rpc.function }}(
 {% if rpc.summary %}
         {{ rpc.summary | docstring | indent(8) }}
 {% endif %}
-        return await self._executor.{{ rpc.executor_call }}(
+        return await self._call(
             {{ command }}.{{ rpc.function.upper() }},
-{% for contract in rpc.contracts %}
-            Contract({{ contract.params }}, {{ contract.result }}),
-{% endfor %}
+            {{ contract(rpc) }},
             {{ rpc.timeout_name }},
 {% for field in rpc.fields %}
             {{ field.name }}={{ field.name }},

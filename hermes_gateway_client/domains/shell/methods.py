@@ -4,7 +4,7 @@ from typing import overload
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
 
 from .models import CanonicalShellExecParams, ShellExecParams, ShellExecResult
 
@@ -14,8 +14,8 @@ class ShellCommand(StrEnum):
 
 
 class ShellMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     @overload
     async def exec(
@@ -44,10 +44,12 @@ class ShellMethods:
     ) -> ShellExecResult:
         """Run a safe (non-dangerous) shell command captured for ``!cmd`` / inline
         substitution."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             ShellCommand.EXEC,
-            Contract(ShellExecParams, ShellExecResult),
-            Contract(CanonicalShellExecParams, ShellExecResult),
+            PerDialect(
+                legacy=Schema(ShellExecParams, ShellExecResult),
+                canonical=Schema(CanonicalShellExecParams, ShellExecResult),
+            ),
             timeout,
             command=command,
             profile=profile,

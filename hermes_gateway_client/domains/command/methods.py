@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import CanonicalOnly, RpcCaller, Schema
 
 from .models import (
     CommandDispatchParams,
@@ -22,8 +22,8 @@ class CommandCommand(StrEnum):
 
 
 class CommandMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def dispatch(
         self,
@@ -36,9 +36,9 @@ class CommandMethods:
     ) -> CommandDispatchResult:
         """Run a quick/plugin/bundle/skill/built-in slash command and answer a
         structured directive."""
-        return await self._executor.call(
+        return await self._call(
             CommandCommand.DISPATCH,
-            Contract(CommandDispatchParams, CommandDispatchResult),
+            Schema(CommandDispatchParams, CommandDispatchResult),
             timeout,
             name=name,
             arg=arg,
@@ -58,9 +58,9 @@ class CommandMethods:
         """Fire-only: a recognized command the classic CLI or the TUI runs itself;
         the gateway fires `pre_command` for it in the session's profile after
         replying (`queued` false: not fired)."""
-        return await self._executor.call_canonical(
+        return await self._call(
             CommandCommand.OBSERVE,
-            Contract(CommandObserveParams, CommandObserveResult),
+            CanonicalOnly(Schema(CommandObserveParams, CommandObserveResult)),
             timeout,
             session_id=session_id,
             name=name,
@@ -76,9 +76,9 @@ class CommandMethods:
         timeout: float = 30,
     ) -> CommandResolveResult:
         """Canonical registry command for a name or alias."""
-        return await self._executor.call(
+        return await self._call(
             CommandCommand.RESOLVE,
-            Contract(CommandResolveParams, CommandResolveResult),
+            Schema(CommandResolveParams, CommandResolveResult),
             timeout,
             name=name,
             profile=profile,

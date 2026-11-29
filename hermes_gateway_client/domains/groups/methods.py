@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
 
 from .models import (
     CanonicalGroupsPeerInviteParams,
@@ -91,8 +91,8 @@ class GroupsCommand(StrEnum):
 
 
 class GroupsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def approve(
         self,
@@ -108,10 +108,12 @@ class GroupsMethods:
     ) -> GroupsApproveResult:
         """Resolve one exact pending approval raised by a local or peer room
         member."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             GroupsCommand.APPROVE,
-            Contract(GroupsApproveParams, GroupsApproveResult),
-            Contract(CanonicalRoomApproveParams, GroupsApproveResult),
+            PerDialect(
+                legacy=Schema(GroupsApproveParams, GroupsApproveResult),
+                canonical=Schema(CanonicalRoomApproveParams, GroupsApproveResult),
+            ),
             timeout,
             room_id=room_id,
             member_id=member_id,
@@ -132,9 +134,9 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> RoomAttachmentBytes:
         """Read one committed attachment for a live room viewer."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.ATTACHMENT_DOWNLOAD,
-            Contract(GroupsAttachmentDownloadParams, RoomAttachmentBytes),
+            Schema(GroupsAttachmentDownloadParams, RoomAttachmentBytes),
             timeout,
             room_id=room_id,
             event_id=event_id,
@@ -156,9 +158,9 @@ class GroupsMethods:
     ) -> RoomAttachment:
         """Store one attachment for a later groups.send manifest (idempotent per
         upload_id)."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.ATTACHMENT_UPLOAD,
-            Contract(GroupsAttachmentUploadParams, RoomAttachment),
+            Schema(GroupsAttachmentUploadParams, RoomAttachment),
             timeout,
             room_id=room_id,
             upload_id=upload_id,
@@ -173,9 +175,9 @@ class GroupsMethods:
         self, *, profile: str | None | MISSING = MISSING, timeout: float = 30
     ) -> GroupsCapabilitiesResult:
         """Describe the hosted-room protocol implemented by this gateway."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.CAPABILITIES,
-            Contract(GroupsCapabilitiesParams, GroupsCapabilitiesResult),
+            Schema(GroupsCapabilitiesParams, GroupsCapabilitiesResult),
             timeout,
             profile=profile,
         )
@@ -194,9 +196,9 @@ class GroupsMethods:
     ) -> GroupsContextResult:
         """Set one hosted room's purpose and shared notes; members see them from
         the next message."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.CONTEXT,
-            Contract(GroupsContextParams, GroupsContextResult),
+            Schema(GroupsContextParams, GroupsContextResult),
             timeout,
             room_id=room_id,
             event_id=event_id,
@@ -217,9 +219,9 @@ class GroupsMethods:
     ) -> GroupsContinueResult:
         """Grant a discussion paused at its cap (room.activity bounded) one more
         budget; writes room.continued."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.CONTINUE_,
-            Contract(GroupsContinueParams, GroupsContinueResult),
+            Schema(GroupsContinueParams, GroupsContinueResult),
             timeout,
             room_id=room_id,
             discussion_event_id=discussion_event_id,
@@ -238,10 +240,12 @@ class GroupsMethods:
     ) -> GroupsCreateResult:
         """Create a hosted room idempotently; authority is this gateway's stable
         install identity."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             GroupsCommand.CREATE,
-            Contract(GroupsCreateParams, GroupsCreateResult),
-            Contract(CanonicalRoomCreateParams, GroupsCreateResult),
+            PerDialect(
+                legacy=Schema(GroupsCreateParams, GroupsCreateResult),
+                canonical=Schema(CanonicalRoomCreateParams, GroupsCreateResult),
+            ),
             timeout,
             room_id=room_id,
             name=name,
@@ -260,9 +264,9 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsDemoteResult:
         """Fence this gateway's stale room authority against a proven newer epoch."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.DEMOTE,
-            Contract(GroupsDemoteParams, GroupsDemoteResult),
+            Schema(GroupsDemoteParams, GroupsDemoteResult),
             timeout,
             room_id=room_id,
             observed_gateway_id=observed_gateway_id,
@@ -280,9 +284,9 @@ class GroupsMethods:
     ) -> GroupsDisbandResult:
         """Permanently tombstone a hosted room id after stopping its work and
         revoking peer routes."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.DISBAND,
-            Contract(GroupsDisbandParams, GroupsDisbandResult),
+            Schema(GroupsDisbandParams, GroupsDisbandResult),
             timeout,
             room_id=room_id,
             profile=profile,
@@ -300,9 +304,9 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsDiscardResult:
         """Discard one indeterminate room task after explicit user confirmation."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.DISCARD,
-            Contract(GroupsDiscardParams, GroupsDiscardResult),
+            Schema(GroupsDiscardParams, GroupsDiscardResult),
             timeout,
             room_id=room_id,
             member_id=member_id,
@@ -321,9 +325,9 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsListResult:
         """List rooms hosted by this gateway, most recently changed first."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.LIST,
-            Contract(GroupsListParams, GroupsListResult),
+            Schema(GroupsListParams, GroupsListResult),
             timeout,
             profile=profile,
             include_disbanded=include_disbanded,
@@ -343,9 +347,9 @@ class GroupsMethods:
     ) -> GroupsLogResult:
         """A monotonic room-log delta after since_seq, bounded by count and page
         bytes."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.LOG,
-            Contract(GroupsLogParams, GroupsLogResult),
+            Schema(GroupsLogParams, GroupsLogResult),
             timeout,
             room_id=room_id,
             profile=profile,
@@ -369,10 +373,14 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsPeerInviteResult:
         """Mint one target-issued room/profile grant for a prospective room home."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             GroupsCommand.PEER_INVITE,
-            Contract(GroupsPeerInviteParams, GroupsPeerInviteResult),
-            Contract(CanonicalGroupsPeerInviteParams, GroupsPeerInviteResult),
+            PerDialect(
+                legacy=Schema(GroupsPeerInviteParams, GroupsPeerInviteResult),
+                canonical=Schema(
+                    CanonicalGroupsPeerInviteParams, GroupsPeerInviteResult
+                ),
+            ),
             timeout,
             profile=profile,
             room_id=room_id,
@@ -400,10 +408,14 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsPeerRegisterResult:
         """Register and probe one scoped peer route on the room home."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             GroupsCommand.PEER_REGISTER,
-            Contract(GroupsPeerRegisterParams, GroupsPeerRegisterResult),
-            Contract(CanonicalGroupsPeerRegisterParams, GroupsPeerRegisterResult),
+            PerDialect(
+                legacy=Schema(GroupsPeerRegisterParams, GroupsPeerRegisterResult),
+                canonical=Schema(
+                    CanonicalGroupsPeerRegisterParams, GroupsPeerRegisterResult
+                ),
+            ),
             timeout,
             room_id=room_id,
             member_id=member_id,
@@ -424,10 +436,14 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsPeerRevokeResult:
         """Revoke one target-issued grant using its exact profile scope."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             GroupsCommand.PEER_REVOKE,
-            Contract(GroupsPeerRevokeParams, GroupsPeerRevokeResult),
-            Contract(CanonicalGroupsPeerRevokeParams, GroupsPeerRevokeResult),
+            PerDialect(
+                legacy=Schema(GroupsPeerRevokeParams, GroupsPeerRevokeResult),
+                canonical=Schema(
+                    CanonicalGroupsPeerRevokeParams, GroupsPeerRevokeResult
+                ),
+            ),
             timeout,
             grant=grant,
             profile=profile,
@@ -444,9 +460,9 @@ class GroupsMethods:
     ) -> GroupsPromoteResult:
         """Continue a replicated room on this gateway at epoch + 1; requires
         confirm=true."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.PROMOTE,
-            Contract(GroupsPromoteParams, GroupsPromoteResult),
+            Schema(GroupsPromoteParams, GroupsPromoteResult),
             timeout,
             room_id=room_id,
             profile=profile,
@@ -464,9 +480,9 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsRenameResult:
         """Rename one hosted room atomically with its replay event."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.RENAME,
-            Contract(GroupsRenameParams, GroupsRenameResult),
+            Schema(GroupsRenameParams, GroupsRenameResult),
             timeout,
             room_id=room_id,
             event_id=event_id,
@@ -482,9 +498,9 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsReplicaStateResult:
         """The local replica's coverage and authority lineage for one room."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.REPLICA_STATE,
-            Contract(GroupsReplicaStateParams, GroupsReplicaStateResult),
+            Schema(GroupsReplicaStateParams, GroupsReplicaStateResult),
             timeout,
             room_id=room_id,
             profile=profile,
@@ -502,9 +518,9 @@ class GroupsMethods:
     ) -> GroupsReplicateResult:
         """Persist one authority-stamped replay page into the local replica store;
         idempotent."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.REPLICATE,
-            Contract(GroupsReplicateParams, GroupsReplicateResult),
+            Schema(GroupsReplicateParams, GroupsReplicateResult),
             timeout,
             room_id=room_id,
             room_name=room_name,
@@ -524,10 +540,12 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsRetryResult:
         """Retry one indeterminate room task after explicit user confirmation."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             GroupsCommand.RETRY,
-            Contract(GroupsRetryParams, GroupsRetryResult),
-            Contract(CanonicalRoomAttemptParams, GroupsRetryResult),
+            PerDialect(
+                legacy=Schema(GroupsRetryParams, GroupsRetryResult),
+                canonical=Schema(CanonicalRoomAttemptParams, GroupsRetryResult),
+            ),
             timeout,
             room_id=room_id,
             task_id=task_id,
@@ -547,9 +565,9 @@ class GroupsMethods:
     ) -> GroupsSendResult:
         """Append one inert message.user event idempotently; the actor is server-
         owned."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.SEND,
-            Contract(GroupsSendParams, GroupsSendResult),
+            Schema(GroupsSendParams, GroupsSendResult),
             timeout,
             room_id=room_id,
             payload=payload,
@@ -567,9 +585,9 @@ class GroupsMethods:
     ) -> GroupsStateResult:
         """One hosted room's replay cursor and fenced authority state, plus live
         driver status."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.STATE,
-            Contract(GroupsStateParams, GroupsStateResult),
+            Schema(GroupsStateParams, GroupsStateResult),
             timeout,
             room_id=room_id,
             profile=profile,
@@ -585,9 +603,9 @@ class GroupsMethods:
         timeout: float = 30,
     ) -> GroupsStopResult:
         """Durably cancel queued or running work for one hosted room."""
-        return await self._executor.call(
+        return await self._call(
             GroupsCommand.STOP,
-            Contract(GroupsStopParams, GroupsStopResult),
+            Schema(GroupsStopParams, GroupsStopResult),
             timeout,
             room_id=room_id,
             profile=profile,

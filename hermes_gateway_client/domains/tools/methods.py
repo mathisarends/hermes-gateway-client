@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import FieldSessionScoped, ToolsetsListResult
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import ToolsConfigureParams, ToolsConfigureResult, ToolsShowResult
 
@@ -18,8 +18,8 @@ class ToolsCommand(StrEnum):
 
 
 class ToolsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def configure(
         self,
@@ -32,9 +32,9 @@ class ToolsMethods:
     ) -> ToolsConfigureResult:
         """Persist a toolset / MCP enable-disable change and rebuild the session
         agent so it takes effect now."""
-        return await self._executor.call(
+        return await self._call(
             ToolsCommand.CONFIGURE,
-            Contract(ToolsConfigureParams, ToolsConfigureResult),
+            Schema(ToolsConfigureParams, ToolsConfigureResult),
             timeout,
             action=action,
             names=names,
@@ -47,9 +47,9 @@ class ToolsMethods:
     ) -> ToolsetsListResult:
         """Every toolset with its resolved tool names, flagged against the
         session's (or config's) enabled set."""
-        return await self._executor.call(
+        return await self._call(
             ToolsCommand.LIST,
-            Contract(FieldSessionScoped, ToolsetsListResult),
+            Schema(FieldSessionScoped, ToolsetsListResult),
             timeout,
             session_id=session_id,
         )
@@ -59,9 +59,9 @@ class ToolsMethods:
     ) -> ToolsShowResult:
         """The /tools listing grouped by toolset, including tools deferred behind
         the tool_search bridge."""
-        return await self._executor.call(
+        return await self._call(
             ToolsCommand.SHOW,
-            Contract(FieldSessionScoped, ToolsShowResult),
+            Schema(FieldSessionScoped, ToolsShowResult),
             timeout,
             session_id=session_id,
         )

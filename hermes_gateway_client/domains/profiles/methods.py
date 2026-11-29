@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
 
 from .models import (
     CanonicalProfilesParams,
@@ -35,8 +35,8 @@ class ProfilesCommand(StrEnum):
 
 
 class ProfilesMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def configure(
         self,
@@ -57,9 +57,9 @@ class ProfilesMethods:
     ) -> ProfilesConfigureResult:
         """Editor Save: apply any subset of a profile's sections and report each
         one."""
-        return await self._executor.call(
+        return await self._call(
             ProfilesCommand.CONFIGURE,
-            Contract(ProfilesConfigureParams, ProfilesConfigureResult),
+            Schema(ProfilesConfigureParams, ProfilesConfigureResult),
             timeout,
             profile=profile,
             name=name,
@@ -98,9 +98,9 @@ class ProfilesMethods:
     ) -> ProfilesCreateResult:
         """Create a profile (ws twin of POST /api/profiles), mirroring launch
         credentials by default."""
-        return await self._executor.call(
+        return await self._call(
             ProfilesCommand.CREATE,
-            Contract(ProfilesCreateParams, ProfilesCreateResult),
+            Schema(ProfilesCreateParams, ProfilesCreateResult),
             timeout,
             name=name,
             profile=profile,
@@ -129,9 +129,9 @@ class ProfilesMethods:
     ) -> ProfilesDescribeResult:
         """Everything the profile editor shows: soul, model pin, skills, toolsets,
         MCP servers."""
-        return await self._executor.call(
+        return await self._call(
             ProfilesCommand.DESCRIBE,
-            Contract(ProfileNameParams, ProfilesDescribeResult),
+            Schema(ProfileNameParams, ProfilesDescribeResult),
             timeout,
             profile=profile,
             name=name,
@@ -146,9 +146,9 @@ class ProfilesMethods:
         timeout: float = 30,
     ) -> ProfilesGetAssetResult:
         """A profile asset as a data URL."""
-        return await self._executor.call(
+        return await self._call(
             ProfilesCommand.GET_ASSET,
-            Contract(ProfilesGetAssetParams, ProfilesGetAssetResult),
+            Schema(ProfilesGetAssetParams, ProfilesGetAssetResult),
             timeout,
             profile=profile,
             name=name,
@@ -164,10 +164,12 @@ class ProfilesMethods:
     ) -> ProfilesListResult | CanonicalProfilesResult:
         """Roster of profiles with previews so a client paints without N follow-up
         calls."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             ProfilesCommand.LIST,
-            Contract(ProfilesListParams, ProfilesListResult),
-            Contract(CanonicalProfilesParams, CanonicalProfilesResult),
+            PerDialect(
+                legacy=Schema(ProfilesListParams, ProfilesListResult),
+                canonical=Schema(CanonicalProfilesParams, CanonicalProfilesResult),
+            ),
             timeout,
             profile=profile,
             include_sessions=include_sessions,
@@ -184,9 +186,9 @@ class ProfilesMethods:
         timeout: float = 30,
     ) -> ProfilesSetAssetResult:
         """Store or clear a profile asset (avatar) atomically."""
-        return await self._executor.call(
+        return await self._call(
             ProfilesCommand.SET_ASSET,
-            Contract(ProfilesSetAssetParams, ProfilesSetAssetResult),
+            Schema(ProfilesSetAssetParams, ProfilesSetAssetResult),
             timeout,
             profile=profile,
             name=name,

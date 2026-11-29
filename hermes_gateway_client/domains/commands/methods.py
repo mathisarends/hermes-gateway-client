@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import CommandsCatalogParams, CommandsCatalogResult
 
@@ -13,8 +13,8 @@ class CommandsCommand(StrEnum):
 
 
 class CommandsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def catalog(
         self,
@@ -25,9 +25,9 @@ class CommandsMethods:
     ) -> CommandsCatalogResult:
         """Categorized slash metadata (registry, quick, plugin, skill) for
         completion menus."""
-        return await self._executor.call(
+        return await self._call(
             CommandsCommand.CATALOG,
-            Contract(CommandsCatalogParams, CommandsCatalogResult),
+            Schema(CommandsCatalogParams, CommandsCatalogResult),
             timeout,
             session_id=session_id,
             profile=profile,

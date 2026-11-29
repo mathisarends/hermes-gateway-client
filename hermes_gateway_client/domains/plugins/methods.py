@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import MISSING
 
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import RpcCaller, Schema
 
 from .models import (
     PluginCatalogLookupParams,
@@ -24,8 +24,8 @@ class PluginsCommand(StrEnum):
 
 
 class PluginsMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def catalog_lookup(
         self, *, name: str, profile: str | None | MISSING = MISSING, timeout: float = 30
@@ -33,9 +33,9 @@ class PluginsMethods:
         """One curated plugin-catalog entry by name, from the backend's live
         catalog (cached, with the in-tree fallback and kill list); backs
         hermes://plugin/install?catalog= deep links."""
-        return await self._executor.call(
+        return await self._call(
             PluginsCommand.CATALOG_LOOKUP,
-            Contract(PluginCatalogLookupParams, PluginCatalogLookupResult),
+            Schema(PluginCatalogLookupParams, PluginCatalogLookupResult),
             timeout,
             name=name,
             profile=profile,
@@ -44,8 +44,8 @@ class PluginsMethods:
     async def list(self, *, timeout: float = 30) -> PluginsListResult:
         """Loaded plugin manager entries (legacy flat view); the Plugins Hub uses
         plugins.manage list."""
-        return await self._executor.call(
-            PluginsCommand.LIST, Contract(PluginsListParams, PluginsListResult), timeout
+        return await self._call(
+            PluginsCommand.LIST, Schema(PluginsListParams, PluginsListResult), timeout
         )
 
     async def manage(
@@ -84,9 +84,9 @@ class PluginsMethods:
     ) -> PluginsManageResult:
         """Plugins Hub backend: list installed plugins, toggle, git-install, re-pin
         a catalog install, or remove a user install."""
-        return await self._executor.call(
+        return await self._call(
             PluginsCommand.MANAGE,
-            Contract(PluginsManageParams, PluginsManageResult),
+            Schema(PluginsManageParams, PluginsManageResult),
             timeout,
             profile=profile,
             action=action,

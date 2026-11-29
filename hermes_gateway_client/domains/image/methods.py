@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import MISSING
 
 from hermes_gateway_client.domains.models import AttachedImageResult
-from hermes_gateway_client.rpc import Contract, RpcExecutor
+from hermes_gateway_client.rpc import PerDialect, RpcCaller, Schema
 
 from .models import (
     CanonicalAttachedImageResult,
@@ -29,8 +29,8 @@ class ImageCommand(StrEnum):
 
 
 class ImageMethods:
-    def __init__(self, executor: RpcExecutor) -> None:
-        self._executor = executor
+    def __init__(self, call: RpcCaller) -> None:
+        self._call = call
 
     async def attach(
         self,
@@ -41,9 +41,9 @@ class ImageMethods:
         timeout: float = 30,
     ) -> AttachedImageResult:
         """Queue a gateway-visible image file for the next turn."""
-        return await self._executor.call(
+        return await self._call(
             ImageCommand.ATTACH,
-            Contract(ImageAttachParams, AttachedImageResult),
+            Schema(ImageAttachParams, AttachedImageResult),
             timeout,
             session_id=session_id,
             path=path,
@@ -63,10 +63,12 @@ class ImageMethods:
     ) -> AttachedImageResult | CanonicalAttachedImageResult:
         """Queue an image uploaded as base64 (remote client); reply mirrors
         image.attach."""
-        return await self._executor.call_negotiated(
+        return await self._call(
             ImageCommand.ATTACH_BYTES,
-            Contract(ImageAttachBytesParams, AttachedImageResult),
-            Contract(ImageAttachBytesParams, CanonicalAttachedImageResult),
+            PerDialect(
+                legacy=Schema(ImageAttachBytesParams, AttachedImageResult),
+                canonical=Schema(ImageAttachBytesParams, CanonicalAttachedImageResult),
+            ),
             timeout,
             session_id=session_id,
             profile=profile,
@@ -85,9 +87,9 @@ class ImageMethods:
         timeout: float = 30,
     ) -> ImageDetachResult:
         """Drop a queued image before the turn is sent."""
-        return await self._executor.call(
+        return await self._call(
             ImageCommand.DETACH,
-            Contract(ImageDetachParams, ImageDetachResult),
+            Schema(ImageDetachParams, ImageDetachResult),
             timeout,
             session_id=session_id,
             path=path,
@@ -105,9 +107,9 @@ class ImageMethods:
     ) -> ImageGenerateResult:
         """Generate an image through the tool's provider dispatcher and hand the
         renderer a data URL."""
-        return await self._executor.call(
+        return await self._call(
             ImageCommand.GENERATE,
-            Contract(ImageGenerateParams, ImageGenerateResult),
+            Schema(ImageGenerateParams, ImageGenerateResult),
             timeout,
             prompt=prompt,
             aspect_ratio=aspect_ratio,
@@ -127,9 +129,9 @@ class ImageMethods:
     ) -> ImageRenderResult:
         """Lay out a local image for an inline terminal preview (kitty placeholders
         or half-blocks)."""
-        return await self._executor.call(
+        return await self._call(
             ImageCommand.RENDER,
-            Contract(ImageRenderParams, ImageRenderResult),
+            Schema(ImageRenderParams, ImageRenderResult),
             timeout,
             path=path,
             cols=cols,
