@@ -1,0 +1,5 @@
+# Events and server requests
+
+`hermes_gateway_client.events.GatewayEvent` is a Pydantic union discriminated by `type`. All 80 variants have a named `EventType` member, a typed payload and session metadata. For example, `EventType.CONNECTION_UPDATE.value` is `"connection.update"`. Use `client.events()` to iterate over known notifications across the connection. A prompt yields `TurnEvent`, which also includes answerable approval and clarification requests.
+
+The client advertises server-request support during the handshake. Approvals and questions for an active turn go to its iterator. The client replies with JSON-RPC method-not-found for other inbound requests or when the session has no active turn. The gateway's handshake response is available as `client.capabilities` and its initial settings as `client.ready`. To identify your application, call `client.client.capabilities(client=...)` after connecting. When heartbeat support is advertised, the client pings every 15 seconds and closes the connection after 45 seconds without a response.

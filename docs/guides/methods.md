@@ -1,0 +1,7 @@
+# Gateway methods
+
+The generated RPC namespaces expose every method of the contract. For example, use `await client.session.list(limit=5)` to list sessions or `await client.session.events_since(session_id="s", last_seen=0, replay_epoch="epoch")` for replay. Pass request fields as keyword arguments, for example `await client.voice.tts(text="Hello")`. Omitted fields stay absent on the wire. Explicit `None` sends JSON null when the contract permits it. Methods accept a per-call `timeout`. For `cli.exec`, `timeout` is a gateway parameter and `rpc_timeout` controls the client deadline. Request and result models live next to their namespace, for example `hermes_gateway_client.domains.voice.models`. Use `await client.call_untyped(method, params)` for plugin RPCs.
+
+The client connects to hosts with a session authority, such as the gateway that `hermes gateway run` starts. `connect` refuses other hosts, for example a standalone dashboard, with a `GatewayConnectError`. Where the contract defines a method differently for hosts with and without a session authority, only the former is generated.
+
+The contract covers every Hermes host and does not say which of them serves a method. A gateway answers a method it lacks with a `GatewayRPCError` whose `method_not_found` is true. Methods act on the real system: some spend money, upload diagnostics or start a login, so never call them indiscriminately.
